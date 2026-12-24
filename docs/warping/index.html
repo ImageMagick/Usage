@@ -1,947 +1,481 @@
 ---
-title: Warping Images
+title: "Simple Image Warping"
+description: "Flip, rotate, shear, roll, implode, swirl, and wave images with the simple built-in operators."
+sample: |
+  magick koala.gif -flip flip.gif
+  magick koala.gif -flop flop.gif
 ---
-        <div>
-          <dl>
-            <dt><b>Index</b><br></dt>
-            <dt>
-              <a href="../"><img src="../img_www/granitesm_left.gif" border="0" width="15" height="15"> ImageMagick Examples Preface and Index</a>
-            </dt>
-            <dd>
-              <a href="#simple"><img src="../img_www/granitesm_right.gif" border="0" width="15" height="15"> Simple Image Warping</a> (rearrange pixel order)
-              <ul>
-                <li>
-                  <a href="#flip">Flipping and Mirroring Images</a>
-                </li>
-                <li>
-                  <a href="#transpose">Transpose and Transverse, Diagonally</a>
-                </li>
-                <li>
-                  <a href="#rect_rotates">Rectangular Rotates</a>
-                </li>
-                <li>
-                  <a href="#roll">Rolling Images</a> <font size="-1">(like a bad TV)</font>
-                </li>
-                <li>
-                  <a href="#simple_summary">Simple Image Warping Summary</a>
-                </li>
-              </ul>
-            </dd>
-            <dd>
-              <a href="#rot_n_shear"><img src="../img_www/granitesm_right.gif" border="0" width="15" height="15"> Rotate and Shearing</a>
-              <ul>
-                <li>
-                  <a href="#rotate">Rotating Images</a> <font size="-1">(Simple Image Rotations)</font>
-                  <ul>
-                    <li>
-                      <a href="#rotate_internals">Rotate Operator Internals</a>
-                    </li>
-                  </ul>
-                </li>
-                <li>
-                  <a href="#shear">Shearing Images</a> <font size="-1">(Linear Displacement)</font>
-                  <ul>
-                    <li>
-                      <a href="#sheared_cube">Isometric Cube using Shears</a>
-                    </li>
-                  </ul>
-                </li>
-                <li>
-                  <a href="#wave">Waving Images</a> <font size="-1">(Sine Wave Displacement)</font>
-                </li>
-              </ul>
-            </dd>
-            <dd>
-              <a href="#circular"><img src="../img_www/granitesm_right.gif" border="0" width="15" height="15"> Circular Warping</a>
-              <ul>
-                <li>
-                  <a href="#implode">Imploding Images</a>
-                </li>
-                <li>
-                  <a href="#explode">Exploding Images</a>
-                </li>
-                <li>
-                  <a href="#swirl">Swirling Image Whirlpools</a>
-                </li>
-              </ul>
-            </dd>
-            <dd>
-              <a href="#animations"><img src="../img_www/granitesm_right.gif" border="0" width="15" height="15"> Animations</a> <font size="-1">(fun examples)</font>
-            </dd>
-          </dl>In this section we will look at general and simplier image warping and distortion operators that are provided by ImageMagick. This is as a way of wetting your appetite for the more advanced and complex distortions which we will look at in later sections.
-          <hr>
-          <!-- ---------------------------------------------------------------- -->
-          <a name="simple" id="simple"></a>
-          <h2>Simple Image Warping</h2>Simple Image Warping Operators just rearrange the pixels in the image. The number of pixels and even the size of the image remains the same. The key feature is that the image does not loose any information, it is just rearranged, and could very easilly be returned to normal without any loss of quality (excluding JPEG-like lossy-compression on save). Basically it just rearranges the pixels, without destroying, overwriting, copying, or color merging or otherwise modifying the contents of the original image. Just moving the pixel postions withing in the image. <a href="../images/koala.gif"><img src="../images/koala.gif" width="75" height="75" align="right" vspace="5" hspace="5" border="1" alt="[IM Output]"></a> <a name="flip" id="flip"></a>
-          <h3>Flipping, and Mirroring</h3>For these examples lets use this cute looking koala image...
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                The simplest image distortion is to rearrange the pixels in the image so as to "<a href="https://imagemagick.org/command-line-options/#flip"><code>-flip</code></a>" it upside-down.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -flip  flip.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="flip.gif"><img src="flip.gif" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                Or by using "<a href="https://imagemagick.org/command-line-options/#flop"><code>-flop</code></a>" you can generate a mirror image.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -flop  flop.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="flop.gif"><img src="flop.gif" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="90%" align="center">
-            <tr valign="top">
-              <td><img src="../img_www/warning.gif" width="28" height="28"><img src="../img_www/space.gif" width="12" height="16"></td>
-              <td align="justify" width="100%"><font size="-1"><i>Before IM v6.6.6-5 both the "<code><a href="https://imagemagick.org/command-line-options/#flip">-flip</a></code>" and the "<code><a href="https://imagemagick.org/command-line-options/#flop">-flop</a></code>" operators did not modify the virtual canvas offset of the image, relative to a larger virtual canvas that may have been present</i></font></td>
-            </tr>
-          </table><a name="transpose" id="transpose"></a> <a name="transverse" id="transverse"></a>
-          <h3>Transpose and Transverse, Diagonally</h3>The "<a href="https://imagemagick.org/command-line-options/#transpose"><code>-transpose</code></a>" and "<a href="https://imagemagick.org/command-line-options/#transverse"><code>-transverse</code></a>" image operations produce diagonal mirrors of the image.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                The "<a href="https://imagemagick.org/command-line-options/#transpose"><code>-transpose</code></a>" mirrors the image along the image top-left to bottom-right diagonal.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -transpose  transpose.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="transpose.gif"><img src="transpose.gif" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                While "<a href="https://imagemagick.org/command-line-options/#transverse"><code>-transverse</code></a>" mirrors the image along the image bottom-left to top-right diagonal.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -transverse  transverse.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="transverse.gif"><img src="transverse.gif" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="90%" align="center">
-            <tr valign="top">
-              <td><img src="../img_www/warning.gif" width="28" height="28"><img src="../img_www/space.gif" width="12" height="16"></td>
-              <td align="justify" width="100%"><font size="-1"><i>Before IM v6.6.6-5 both the "<code><a href="https://imagemagick.org/command-line-options/#transpose">-transpose</a></code>" and the "<code><a href="https://imagemagick.org/command-line-options/#transverse">-transverse</a></code>" operators did not modify the virtual canvas offset of the image, relative to a larger virtual canvas that may have been present</i></font></td>
-            </tr>
-          </table><a name="rect_rotates" id="rect_rotates"></a>
-          <h3>Rectangular Rotates</h3>All four types of operations shown above, will essentially produce a mirror image of the original. The "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" operator provides the other non-mirrored versions of the image, including the original image itself.
-          <div align="center">
-            <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="90%" bgcolor="#F8F8F8">
-              <tr>
-                <td>
-                  <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -rotate   0  rotate_0.gif
-  magick koala.gif  -rotate  90  rotate_90.gif
-  magick koala.gif  -rotate 180  rotate_180.gif
-  magick koala.gif  -rotate -90  rotate-90.gif
-  magick koala.gif  -rotate 360  rotate_360.gif
-</samp></pre>
-                </td>
-              </tr>
-            </table><a href="rotate_0.gif"><img src="rotate_0.gif" width="75" height="75" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a> <a href="rotate_90.gif"><img src="rotate_90.gif" width="75" height="75" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a> <a href="rotate_180.gif"><img src="rotate_180.gif" width="75" height="75" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a> <a href="rotate-90.gif"><img src="rotate-90.gif" width="75" height="75" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a> <a href="rotate_360.gif"><img src="rotate_360.gif" width="75" height="75" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a>
-          </div>Note that "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" is a simple distort only if you use a rotation angle of a multiple of 90 degrees. Any other angle will introduce other more complex pixel level distortions into the image. See <a href="#rotate">Rotate</a> below.
-          <table border="0" cellspacing="0" cellpadding="0" width="90%" align="center">
-            <tr valign="top">
-              <td><img src="../img_www/expert.gif" width="23" height="26"><img src="../img_www/space.gif" width="17" height="16"></td>
-              <td align="justify" width="100%"><font size="-1"><i>You may notice that a positive angle of rotation is clock-wise, which seems to be logically incorrect. Internally however, it is mathematically correct and is caused by use an of negated Y-axis. That is, the Y-axis goes from 0 at the top and positive downward. Because of this the coordinate system in reversed, and thus the angle of rotation is also reversed mathematically.</i></font></td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="90%" align="center">
-            <tr valign="top">
-              <td><img src="../img_www/reminder.gif" width="20" height="16"><img src="../img_www/space.gif" width="20" height="16"></td>
-              <td align="justify" width="100%"><font size="-1"><i>Digital photos can also be rotated to match the recorded <a href="../photos/#orient">Camera Orientation</a> by using the "<a href="https://imagemagick.org/command-line-options/#auto-orient"><code>-auto-orient</code></a>" operator. This was added in IM v6.2.7-8.</i></font></td>
-            </tr>
-          </table><a name="roll" id="roll"></a>
-          <h3>Rolling Images like a bad TV</h3>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                You can also "<a href="https://imagemagick.org/command-line-options/#roll"><code>-roll</code></a>" an image horizontally (like a TV that is out of sync). The amount of the roll (displacement of the image) is given in pixels.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -roll +0+20  roll_horiz.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="roll_horiz.gif"><img src="roll_horiz.gif" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                Of course you can also roll the image sideways...
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -roll +30+0  roll_vert.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="roll_vert.gif"><img src="roll_vert.gif" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                Or by using a negative number of pixels, you can roll it in the opposite direction.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -roll +0-20  roll-horiz.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="roll-horiz.gif"><img src="roll-horiz.gif" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>Rolls are particularly important for <a href="../canvas/#tile">Tiled Images</a> as it repositions the tile origin, without destroying the images 'tilability'. In fact that is exactly what the "<a href="https://imagemagick.org/command-line-options/#tile-offset"><code>-tile-offset</code></a>" setting defines, how much roll to apply to a tiling image as it is read in by the "<a href="https://imagemagick.org/command-line-options/#tile"><code>-tile</code></a>" option. <a name="simple_summary" id="simple_summary"></a>
-          <h3>Simple Image Warping Summary</h3>The most important aspect of all these operators is that you can add them all together in many different ways such that the result will be <i>exactly</i> as if no operation was performed at all.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -roll +25+0 -rotate 90  -flop \
-          -roll +0-25  -flip  -rotate 90    original.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="original.gif"><img src="original.gif" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table><!-- <CODE EXECUTE ASSERT>
+<p>In this section we will look at general and simpler image warping and distortion operators that are provided by ImageMagick. This is a way of whetting your appetite for the more advanced and complex distortions which we will look at in later sections.</p>
+
+<h2 id="simple">Simple Image Warping</h2>
+<p>Simple Image Warping Operators just rearrange the pixels in the image. The number of pixels and even the size of the image remains the same. The key feature is that the image does not lose any information, it is just rearranged, and could very easily be returned to normal without any loss of quality (excluding JPEG-like lossy-compression on save).</p>
+<p>Basically it just rearranges the pixels, without destroying, overwriting, copying, or color merging or otherwise modifying the contents of the original image. Just moving the pixel positions within in the image.</p>
+<figure class="im-figure"><a href="../images/koala.gif"><img src="../images/koala.gif" width="75" height="75" alt="Example output: koala.gif" loading="lazy"></a></figure>
+
+<h3 id="flip">Flipping, and Mirroring</h3>
+<p>For these examples let's use this cute looking koala image...</p>
+<p>The simplest image distortion is to rearrange the pixels in the image so as to "<a href="https://imagemagick.org/command-line-options/#flip"><code>-flip</code></a>" it upside-down.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif  -flip  flip.gif</code></pre>
+</div>
+<figure class="im-output"><a href="flip.gif"><img src="flip.gif" width="75" height="75" alt="Example output: flip.gif" loading="lazy"></a></figure>
+</div>
+<p>Or by using "<a href="https://imagemagick.org/command-line-options/#flop"><code>-flop</code></a>" you can generate a mirror image.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif  -flop  flop.gif</code></pre>
+</div>
+<figure class="im-output"><a href="flop.gif"><img src="flop.gif" width="75" height="75" alt="Example output: flop.gif" loading="lazy"></a></figure>
+</div>
+<aside class="im-note im-note-warning" aria-label="Version note">
+<p>Before IM v6.6.6-5 both the <code><a href="https://imagemagick.org/command-line-options/#flip">-flip</a></code> and the <code><a href="https://imagemagick.org/command-line-options/#flop">-flop</a></code> operators did not modify the virtual canvas offset of the image, relative to a larger virtual canvas that may have been present</p>
+</aside>
+
+<h3 id="transpose"><span id="transverse"></span>Transpose and Transverse, Diagonally</h3>
+<p>The "<a href="https://imagemagick.org/command-line-options/#transpose"><code>-transpose</code></a>" and "<a href="https://imagemagick.org/command-line-options/#transverse"><code>-transverse</code></a>" image operations produce diagonal mirrors of the image.</p>
+<p>The "<a href="https://imagemagick.org/command-line-options/#transpose"><code>-transpose</code></a>" mirrors the image along the image top-left to bottom-right diagonal.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif  -transpose  transpose.gif</code></pre>
+</div>
+<figure class="im-output"><a href="transpose.gif"><img src="transpose.gif" width="75" height="75" alt="Example output: transpose.gif" loading="lazy"></a></figure>
+</div>
+<p>While "<a href="https://imagemagick.org/command-line-options/#transverse"><code>-transverse</code></a>" mirrors the image along the image bottom-left to top-right diagonal.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif  -transverse  transverse.gif</code></pre>
+</div>
+<figure class="im-output"><a href="transverse.gif"><img src="transverse.gif" width="75" height="75" alt="Example output: transverse.gif" loading="lazy"></a></figure>
+</div>
+<aside class="im-note im-note-warning" aria-label="Version note">
+<p>Before IM v6.6.6-5 both the <code><a href="https://imagemagick.org/command-line-options/#transpose">-transpose</a></code> and the <code><a href="https://imagemagick.org/command-line-options/#transverse">-transverse</a></code> operators did not modify the virtual canvas offset of the image, relative to a larger virtual canvas that may have been present</p>
+</aside>
+
+<h3 id="rect_rotates">Rectangular Rotates</h3>
+<p>All four types of operations shown above, will essentially produce a mirror image of the original. The "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" operator provides the other non-mirrored versions of the image, including the original image itself.</p>
+<pre class="im-code"><code>magick koala.gif  -rotate   0  rotate_0.gif
+magick koala.gif  -rotate  90  rotate_90.gif
+magick koala.gif  -rotate 180  rotate_180.gif
+magick koala.gif  -rotate -90  rotate-90.gif
+magick koala.gif  -rotate 360  rotate_360.gif</code></pre>
+<figure class="im-figure"><a href="rotate_0.gif"><img src="rotate_0.gif" width="75" height="75" alt="Example output: rotate_0.gif" loading="lazy"></a> <a href="rotate_90.gif"><img src="rotate_90.gif" width="75" height="75" alt="Example output: rotate_90.gif" loading="lazy"></a> <a href="rotate_180.gif"><img src="rotate_180.gif" width="75" height="75" alt="Example output: rotate_180.gif" loading="lazy"></a> <a href="rotate-90.gif"><img src="rotate-90.gif" width="75" height="75" alt="Example output: rotate-90.gif" loading="lazy"></a> <a href="rotate_360.gif"><img src="rotate_360.gif" width="75" height="75" alt="Example output: rotate_360.gif" loading="lazy"></a></figure>
+<p>Note that "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" is a simple distort only if you use a rotation angle of a multiple of 90 degrees. Any other angle will introduce other more complex pixel level distortions into the image. See <a href="#rotate">Rotate</a> below.</p>
+<aside class="im-note im-note-expert" aria-label="Expert">
+<p>You may notice that a positive angle of rotation is clock-wise, which seems to be logically incorrect. Internally however, it is mathematically correct and is caused by use an of negated Y-axis. That is, the Y-axis goes from 0 at the top and positive downward. Because of this, the coordinate system in reversed, and thus the angle of rotation is also reversed mathematically.</p>
+</aside>
+<aside class="im-note im-note-tip" aria-label="Note">
+<p>Digital photos can also be rotated to match the recorded <a href="../photos/#orient">Camera Orientation</a> by using the "<a href="https://imagemagick.org/command-line-options/#auto-orient"><code>-auto-orient</code></a>" operator. This was added in IM v6.2.7-8.</p>
+</aside>
+
+<h3 id="roll">Rolling Images like a bad TV</h3>
+<p>You can also "<a href="https://imagemagick.org/command-line-options/#roll"><code>-roll</code></a>" an image horizontally (like a TV that is out of sync). The amount of the roll (displacement of the image) is given in pixels.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif  -roll +0+20  roll_horiz.gif</code></pre>
+</div>
+<figure class="im-output"><a href="roll_horiz.gif"><img src="roll_horiz.gif" width="75" height="75" alt="Example output: roll_horiz.gif" loading="lazy"></a></figure>
+</div>
+<p>Of course you can also roll the image sideways:</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif  -roll +30+0  roll_vert.gif</code></pre>
+</div>
+<figure class="im-output"><a href="roll_vert.gif"><img src="roll_vert.gif" width="75" height="75" alt="Example output: roll_vert.gif" loading="lazy"></a></figure>
+</div>
+<p>Or by using a negative number of pixels, you can roll it in the opposite direction.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif  -roll +0-20  roll-horiz.gif</code></pre>
+</div>
+<figure class="im-output"><a href="roll-horiz.gif"><img src="roll-horiz.gif" width="75" height="75" alt="Example output: roll-horiz.gif" loading="lazy"></a></figure>
+</div>
+<p>Rolls are particularly important for <a href="../canvas/#tile">Tiled Images</a> as it repositions the tile origin, without destroying the images 'tileability'. In fact that is exactly what the "<a href="https://imagemagick.org/command-line-options/#tile-offset"><code>-tile-offset</code></a>" setting defines, how much roll to apply to a tiling image as it is read in by the "<a href="https://imagemagick.org/command-line-options/#tile"><code>-tile</code></a>" option.</p>
+
+<h3 id="simple_summary">Simple Image Warping Summary</h3>
+<p>The most important aspect of all these operators is that you can add them all together in many different ways such that the result will be <em>exactly</em> as if no operation was performed at all.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -roll +25+0 -rotate 90  -flop \
+        -roll +0-25  -flip  -rotate 90    original.gif</code></pre>
+</div>
+<figure class="im-output"><a href="original.gif"><img src="original.gif" width="75" height="75" alt="Example output: original.gif" loading="lazy"></a></figure>
+</div>
+<!-- <CODE EXECUTE ASSERT>
   [ `compare -metric PAE koala.gif original.gif null: 2>&1 |\
         sed 's/ .*//'` != '0' ] && echo >&2 \
     "ASSERTION FAILURE: Simple Distorts distorted image when it shouldn't\!"
 </CODE> -->
-          <hr>
-          <!-- ---------------------------------------------------------------- -->
-          <a name="rot_n_shear" id="rot_n_shear"></a>
-          <h2>Rotating and Shearing</h2>While the <a href="#simple">Simple Distortion Operators</a> (above) preserve the images size and color, the next set does not. The results of these operators do not fit in the original size, or even the original raster grid of the image. <a name="rotate" id="rotate"></a>
-          <h3>Rotating Images -- <font size="-1">Simple Image Rotation</font></h3>As you saw above the "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" operator can perform simple, image preserving distorts, when you rotate image in units of 90 degrees.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                With other angles however, the rotated image will not fit nicely into a rectangular image. Consequently to ensure that no image data is lost, the size of the final image is enlarged just enough to accommodate the rotated image.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -rotate 30 rotate.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="rotate.jpg"><img src="rotate.jpg" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>Note that the direction of rotate is clock-wise. This may seem illogical mathematically, until you realise that the image coordinate system is relative to the top-left of the image instead of the mathematical norm of the bottom-left. The result is the angle of rotation is the oppisite of what you may logically expect. This is important to keep in mind when dealing with any form of image rotation, compared to a mathematical rotation.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                The extra space added by ImageMagick is colored with the current "<a href="https://imagemagick.org/command-line-options/#background"><code>-background</code></a>" color setting. Allowing you to specify the color to fill into the corners.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -background lightskyblue -rotate 30 rotate_color.png
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="rotate_color.png"><img src="rotate_color.png" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr>
-              <td width="100%" align="justify">
-                Of course if you want to fill with the transparent color, you will need to ensure the image can handle transparency (by enabling adding an <a href="../basics/#alpha">Alpha Channel</a>), and is saved to an image format that can handle transparency.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -alpha set -background none -rotate 30 rotate_trans.png
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="rotate_trans.png"><img src="rotate_trans.png" align="middle" vspace="0" hspace="5" border="0" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>If the extra space comes out black, then your output image output format does not allow the use of an alpha channel, (most likely the JPEG format), so the transparency defaults to black.
-          <table border="0" cellspacing="0" cellpadding="0" width="90%" align="center">
-            <tr valign="top">
-              <td><img src="../img_www/warning.gif" width="28" height="28"><img src="../img_www/space.gif" width="12" height="16"></td>
-              <td align="justify" width="100%"><font size="-1"><i>Before version 6.1.2, "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" did not handle transparency correctly, producing stripes of black and transparent in the corners of the rotated image. The workaround for this problem was rather complex, involving rotating the alpha channel separately to the colors.</i></font></td>
-            </tr>
-          </table>But what if you don't what that extra space, wanting to preserve the images original size? Well you can use a centered "<a href="https://imagemagick.org/command-line-options/#crop"><code>-crop</code></a>" to return the image to its original size. If you don't know what the original size was, you can use an alpha composition trick (see the '<code><a href="../compose/#src">Src</a></code>' compose method) to restore the image back to its original size.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-    magick koala.gif -alpha set \( +clone -background none -rotate 30 \) \
-            -gravity center  -compose Src -composite   rotate_resized.png
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="rotate_resized.png"><img src="rotate_resized.png" width="75" height="75" align="middle" vspace="0" hspace="5" border="0" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>The "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" operator also understands two extra flags. If a '<code>&gt;</code>' symbol is added to the rotate argument (before or after the number), then the image will only be rotated if the image is wider than it is taller. That is a '<code>90&gt;</code>' will only rotate 'landscape' (wide) style images into 'portrait' (tall) style images, so that all th images are 'portrait' style. The other flag '<code>&lt;</code>' does the opposite, only rotate images that are taller than it is wide. For example '<code>90&lt;</code>' will make sure all images are 'landscape'. Another use of this flag is to rotate 'portrait' and 'landscape' images by different amounts. That is, you can just give two different "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" operations such that you angle 'portrait' one direction, and angle 'landscape' another direction. Digital photos can also be rotated to match the <a href="../photos/#orient">Camera Orientation</a> (based on the images EXIF meta-data) by using the "<a href="https://imagemagick.org/command-line-options/#auto-orient"><code>-auto-orient</code></a>" operator. However remember saving back to JPEG format may not be a good idea. <a name="rotate_internals" id="rotate_internals"></a>
-          <h4>Rotate Operator Internals</h4>As of IMv6.7.3-4 the <a href="#rotate">Rotate Operator</a> is now using <a href="../distorts/#distort">Distort Operator</a> and <a href="../distorts/#srt">Scale-Rotate-Translate (SRT) Distortion</a>.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="top">
-              <td width="100%" align="justify">
-                Here is the more direct rotation using the underlying <a href="../distorts/#srt">SRT Distortion</a>.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -virtual-pixel background -background lightskyblue \
-          -distort SRT 30 +repage rotate_srt.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="rotate_srt.jpg"><img src="rotate_srt.jpg" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="top">
-              <td width="100%" align="justify">
-                Or using the '+' version of the distort operator to adjust the cavas size.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr valign="top">
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -virtual-pixel background -background lightskyblue \
-          +distort SRT 30 +repage rotate_srt2.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="rotate_srt2.jpg"><img src="rotate_srt2.jpg" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>There are many other controls provided by the <a href="../distorts/#distort">General Distort Operator</a> for things like exact positioning of the center of rotation, scaling, filter control, output image size, and controls for <a href="../layers/">Image Layering</a>, that the simplier <a href="#rotate">Rotate Operator</a>, does not provide. Before IMv6.7.3-4 the <a href="#rotate">Rotate Operator</a> was implemented using <a href="#simple">Simple 90 rotation Distorts</a> followed by three <a href="#shear">Image Shears</a>, a technique known as 'Rotate by Shear' (RBS). A technique first publish in research papers by Alan Paeth. Unfortuanteally because this requires 3 separate shearing operations, you get highly variable and sever bluring effects, especially when shearing thin lines, which is why rotate is now implemented using Distort. You can see the detremental effects of this in the rotation <a href="#animations">Animations</a> below. The library function that did rotates as 'shears' is still available in the API, but no longer available from the command line, unless you do the shears yourself. See <a href="#shear">Shear Operator</a> below the full deatils of the technique.For a more deeper understanding of the various image rotation algorithms, how they work, and the issues involved see <a href="http://www.leptonica.com/rotation.html">Leptonica Rotation</a>. And the examples used in <a href="../distorts/#summary">General Distortion Techniques</a>. <a name="shear" id="shear"></a>
-          <h3>Shearing Images -- <font size="-1">Linear displacement</font></h3>The "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" operator takes each row (or column) of pixels and slides them along so that each row (or column) is displaced by the same amount relative to the neighbouring row (or column). Its two arguments are given in terms of angles. Just as with "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" the operation increases the size of the resulting image so as not to loose any information. However shear is more complex in that it is really a double operation.
-          <div align="center">
-            <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="90%" bgcolor="#F8F8F8">
-              <tr>
-                <td>
-                  <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -background Blue  -shear 20      shear_rot.gif
-  magick koala.gif -background Blue  -shear 20x0    shear_x.gif
-  magick koala.gif -background Blue  -shear 0x50    shear_y.gif
-  magick koala.gif -background Blue  -shear 20x50   shear_xy.gif
-  magick koala.gif -background Blue  -shear 20x0  -shear 0x50   shear_xy2.gif
-  magick koala.gif -background Blue  -shear 0x50  -shear 20x0   shear_yx.gif
-</samp></pre>
-                </td>
-              </tr>
-            </table><a href="shear_rot.gif"><img src="shear_rot.gif" align="middle" vspace="5" hspace="2" border="1" alt="[IM Output]"></a> <a href="shear_x.gif"><img src="shear_x.gif" align="middle" vspace="5" hspace="2" border="1" alt="[IM Output]"></a> <a href="shear_y.gif"><img src="shear_y.gif" align="middle" vspace="5" hspace="2" border="1" alt="[IM Output]"></a> <a href="shear_xy.gif"><img src="shear_xy.gif" align="middle" vspace="5" hspace="2" border="1" alt="[IM Output]"></a> <a href="shear_xy2.gif"><img src="shear_xy2.gif" align="middle" vspace="5" hspace="2" border="1" alt="[IM Output]"></a> <a href="shear_yx.gif"><img src="shear_yx.gif" align="middle" vspace="5" hspace="2" border="1" alt="[IM Output]"></a>
-          </div>If you look at the results you will see that a full X-Y "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" (fourth image) is actually equivelent to the doing the the X shear first, followed by the Y shear (with an appropriate image trimming), as showin in the fifth or second last image). Note that the ordering of the shears produce different results. If only one number is provided (without any '<code>x</code>' in the argument, as in the first image) then "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" will apply it in both the X and Y directions as a sort of poor mans rotate.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                The "<a href="https://imagemagick.org/command-line-options/#background"><code>-background</code></a>" color setting is of course used as the color for the extra space added.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -background none  -shear 30  shear_trans.png
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="shear_trans.png"><img src="shear_trans.png" align="middle" vspace="0" hspace="5" border="0" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="90%" align="center">
-            <tr valign="top">
-              <td><img src="../img_www/warning.gif" width="28" height="28"><img src="../img_www/space.gif" width="12" height="16"></td>
-              <td align="justify" width="100%"><font size="-1"><i>Before IM version 6.1.2 "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" did not handle transparency. The workaround for for this problem was rather complex, involving shearing the alpha channel separately to the colors.</i></font></td>
-            </tr>
-          </table>Note that using a "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" in this way is not a correct method for rotating an image. To actually use shear to rotate an image properly, you would need to perform multiple shearing operations in the form of "<code>-shear {X}x{Y} -shear {X}x0 -crop ...</code> ", however working out the proper values for the '<code>{X}</code>', '<code>{Y}</code>' and final trim requires some trigonometry. The "<a href="#rotate">Rotate Operator</a>" actually used to be implemented in this way, and the API function to do this is still available, but no longer from the command line.
-          <table border="0" cellspacing="0" cellpadding="0" width="90%" align="center">
-            <tr valign="top">
-              <td><img src="../img_www/reminder.gif" width="20" height="16"><img src="../img_www/space.gif" width="20" height="16"></td>
-              <td align="justify" width="100%"><font size="-1"><i>Note that shearing in the X direction will not affect an images height, while shearing the the Y direction will not effect the images width. The result is that the area covered by some object within the image will not change (only the surrounding container holding the image).</i></font></td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="90%" align="center">
-            <tr valign="top">
-              <td><img src="../img_www/warning.gif" width="28" height="28"><img src="../img_www/space.gif" width="12" height="16"></td>
-              <td align="justify" width="100%"><font size="-1"><i>The <a href="#shear">Shear Operator</a> is implemented as a direct 'warping' (distorting pixels in individual rows and columns only) of the source image. As a consequence it does not use the <a href="../misc/#interpolate">Interpolation Setting</a> or the the <a href="../misc/#virtual-pixel">Virtual Pixel Setting</a>.<br>
-              <br>
-              As a result the areas added to the image is only filled by the current "<a href="https://imagemagick.org/command-line-options/#background"><code>-background</code></a>" color, and there is no method provided to preserve the original colors of the image.</i></font></td>
-            </tr>
-          </table>For an alternative method that allows the use of image filters, interpolation, and virtual pixels see <a href="../distorts/#affine">Affine Distortion</a>. For information on using Affine Matrices to implement shears, see <a href="../distorts/affine/#affine_shear">Affine Shearing</a>. Neither method however allow you to specify the shears using angles arguments. <a name="sheared_cube" id="sheared_cube"></a>
-          <h4>Isometric Cube using Shears</h4>While shears aren't the nicest or simplist of operators to use, that does not mean you can't do fancy things with them. The following is an example of using "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" to create a isometric cube.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  # Create some square images for the cube
-  magick logo: -resize 256x256^ -gravity center -extent 256x256 top.jpg
-  magick ../img_photos/pagoda_sm.jpg           -resize 256x256 left.jpg
-  magick ../img_photos/mandrill_orig.png       -resize 256x256 right.jpg
 
-  # top image shear.
-  magick top.jpg -resize  260x301! -alpha set -background none \
-          -shear 0x30 -rotate -60 -gravity center -crop 520x301+0+0 \
-          top_shear.png
+<h2 id="rot_n_shear">Rotating and Shearing</h2>
+<p>While the <a href="#simple">Simple Distortion Operators</a> (above) preserve the images size and color, the next set does not. The results of these operators do not fit in the original size, or even the original raster grid of the image.</p>
 
-  # left image shear
-  magick left.jpg  -resize  260x301! -alpha set -background none \
-          -shear 0x30  left_shear.png
+<h3 id="rotate">Rotating Images — Simple Image Rotation</h3>
+<p>As you saw above the "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" operator can perform simple, image preserving distorts, when you rotate image in units of 90 degrees.</p>
+<p>With other angles however, the rotated image will not fit nicely into a rectangular image. Consequently to ensure that no image data is lost, the size of the final image is enlarged just enough to accommodate the rotated image.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -rotate 30 rotate.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="rotate.jpg"><img src="rotate.jpg" alt="Example output: rotate.jpg" loading="lazy"></a></figure>
+</div>
+<p>Note that the direction of rotate is clock-wise. This may seem illogical mathematically, until you realise that the image coordinate system is relative to the top-left of the image instead of the mathematical norm of the bottom-left. The result is the angle of rotation is the opposite of what you may logically expect. This is important to keep in mind when dealing with any form of image rotation, compared to a mathematical rotation.</p>
+<p>The extra space added by ImageMagick is colored with the current "<a href="https://imagemagick.org/command-line-options/#background"><code>-background</code></a>" color setting. Allowing you to specify the color to fill into the corners.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -background lightskyblue -rotate 30 rotate_color.png</code></pre>
+</div>
+<figure class="im-output"><a href="rotate_color.png"><img src="rotate_color.png" alt="Example output: rotate_color.png" loading="lazy"></a></figure>
+</div>
+<p>Of course if you want to fill with the transparent color, you will need to ensure the image can handle transparency (by enabling adding an <a href="../basics/#alpha">Alpha Channel</a>), and is saved to an image format that can handle transparency.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -alpha set -background none -rotate 30 rotate_trans.png</code></pre>
+</div>
+<figure class="im-output"><a href="rotate_trans.png"><img src="rotate_trans.png" alt="Example output: rotate_trans.png" loading="lazy"></a></figure>
+</div>
+<p>If the extra space comes out black, then your output image output format does not allow the use of an alpha channel, (most likely the JPEG format), so the transparency defaults to black.</p>
+<aside class="im-note im-note-warning" aria-label="Version note">
+<p>Before version 6.1.2, "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" did not handle transparency correctly, producing stripes of black and transparent in the corners of the rotated image. The workaround for this problem was rather complex, involving rotating the alpha channel separately to the colors.</p>
+</aside>
+<p>But what if you don't what that extra space, wanting to preserve the images original size? Well you can use a centered "<a href="https://imagemagick.org/command-line-options/#crop"><code>-crop</code></a>" to return the image to its original size.</p>
+<p>If you don't know what the original size was, you can use an alpha composition trick (see the <code><a href="../compose/#src">Src</a></code> compose method) to restore the image back to its original size.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -alpha set \( +clone -background none -rotate 30 \) \
+        -gravity center  -compose Src -composite   rotate_resized.png</code></pre>
+</div>
+<figure class="im-output"><a href="rotate_resized.png"><img src="rotate_resized.png" width="75" height="75" alt="Example output: rotate_resized.png" loading="lazy"></a></figure>
+</div>
+<p>The "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" operator also understands two extra flags. If a <code>&gt;</code> symbol is added to the rotate argument (before or after the number), then the image will only be rotated if the image is wider than it is taller. That is a <code>90&gt;</code> will only rotate 'landscape' (wide) style images into 'portrait' (tall) style images, so that all th images are 'portrait' style.</p>
+<p>The other flag <code>&lt;</code> does the opposite, only rotate images that are taller than it is wide. For example <code>90&lt;</code> will make sure all images are 'landscape'.</p>
+<p>Another use of this flag is to rotate 'portrait' and 'landscape' images by different amounts. That is, you can just give two different "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" operations such that you angle 'portrait' one direction, and angle 'landscape' another direction.</p>
+<p>Digital photos can also be rotated to match the <a href="../photos/#orient">Camera Orientation</a> (based on the images EXIF meta-data) by using the "<a href="https://imagemagick.org/command-line-options/#auto-orient"><code>-auto-orient</code></a>" operator. However remember saving back to JPEG format may not be a good idea.</p>
+<h4 id="rotate_internals">Rotate Operator Internals</h4>
+<p>As of IMv6.7.3-4 the <a href="#rotate">Rotate Operator</a> is now using <a href="../distorts/#distort">Distort Operator</a> and <a href="../distorts/#srt">Scale-Rotate-Translate (SRT) Distortion</a>.</p>
+<p>Here is the more direct rotation using the underlying <a href="../distorts/#srt">SRT Distortion</a>.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -virtual-pixel background -background lightskyblue \
+        -distort SRT 30 +repage rotate_srt.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="rotate_srt.jpg"><img src="rotate_srt.jpg" alt="Example output: rotate_srt.jpg" loading="lazy"></a></figure>
+</div>
+<p>Or using the '+' version of the distort operator to adjust the canvas size.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -virtual-pixel background -background lightskyblue \
+        +distort SRT 30 +repage rotate_srt2.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="rotate_srt2.jpg"><img src="rotate_srt2.jpg" alt="Example output: rotate_srt2.jpg" loading="lazy"></a></figure>
+</div>
+<p>There are many other controls provided by the <a href="../distorts/#distort">General Distort Operator</a> for things like exact positioning of the center of rotation, scaling, filter control, output image size, and controls for <a href="../layers/">Image Layering</a>, that the simpler <a href="#rotate">Rotate Operator</a>, does not provide.</p>
+<p>Before IMv6.7.3-4 the <a href="#rotate">Rotate Operator</a> was implemented using <a href="#simple">Simple 90 rotation Distorts</a> followed by three <a href="#shear">Image Shears</a>, a technique known as 'Rotate by Shear' (RBS). A technique first publish in research papers by Alan Paeth.</p>
+<p>Unfortunately because this requires 3 separate shearing operations, you get highly variable and sever blurring effects, especially when shearing thin lines, which is why rotate is now implemented using Distort. You can see the detrimental effects of this in the rotation <a href="#animations">Animations</a> below.</p>
+<p>The library function that did rotates as 'shears' is still available in the API, but no longer available from the command line, unless you do the shears yourself. See <a href="#shear">Shear Operator</a> below the full details of the technique.</p>
+<p>For a more deeper understanding of the various image rotation algorithms, how they work, and the issues involved see <a href="http://www.leptonica.com/rotation.html">Leptonica Rotation</a>. And the examples used in <a href="../distorts/#summary">General Distortion Techniques</a>.</p>
 
-  # right image shear
-  magick right.jpg  -resize  260x301! -alpha set -background none \
-          -shear 0x-30  right_shear.png
+<h3 id="shear">Shearing Images — Linear displacement</h3>
+<p>The "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" operator takes each row (or column) of pixels and slides them along so that each row (or column) is displaced by the same amount relative to the neighbouring row (or column). Its two arguments are given in terms of angles.</p>
+<p>Just as with "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" the operation increases the size of the resulting image so as not to lose any information.</p>
+<p>However shear is more complex in that it is really a double operation.</p>
+<pre class="im-code"><code>magick koala.gif -background Blue  -shear 20      shear_rot.gif
+magick koala.gif -background Blue  -shear 20x0    shear_x.gif
+magick koala.gif -background Blue  -shear 0x50    shear_y.gif
+magick koala.gif -background Blue  -shear 20x50   shear_xy.gif
+magick koala.gif -background Blue  -shear 20x0  -shear 0x50   shear_xy2.gif
+magick koala.gif -background Blue  -shear 0x50  -shear 20x0   shear_yx.gif</code></pre>
+<figure class="im-figure"><a href="shear_rot.gif"><img src="shear_rot.gif" alt="Example output: shear_rot.gif" loading="lazy"></a> <a href="shear_x.gif"><img src="shear_x.gif" alt="Example output: shear_x.gif" loading="lazy"></a> <a href="shear_y.gif"><img src="shear_y.gif" alt="Example output: shear_y.gif" loading="lazy"></a> <a href="shear_xy.gif"><img src="shear_xy.gif" alt="Example output: shear_xy.gif" loading="lazy"></a> <a href="shear_xy2.gif"><img src="shear_xy2.gif" alt="Example output: shear_xy2.gif" loading="lazy"></a> <a href="shear_yx.gif"><img src="shear_yx.gif" alt="Example output: shear_yx.gif" loading="lazy"></a></figure>
+<p>If you look at the results you will see that a full X-Y "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" (fourth image) is actually equivalent to the doing the X shear first, followed by the Y shear (with an appropriate image trimming), as shown in the fifth or second last image).</p>
+<p>Note that the ordering of the shears produce different results.</p>
+<p>If only one number is provided (without any <code>x</code> in the argument, as in the first image) then "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" will apply it in both the X and Y directions as a sort of poor mans rotate.</p>
+<p>The "<a href="https://imagemagick.org/command-line-options/#background"><code>-background</code></a>" color setting is of course used as the color for the extra space added.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif  -background none  -shear 30  shear_trans.png</code></pre>
+</div>
+<figure class="im-output"><a href="shear_trans.png"><img src="shear_trans.png" alt="Example output: shear_trans.png" loading="lazy"></a></figure>
+</div>
+<aside class="im-note im-note-warning" aria-label="Version note">
+<p>Before IM version 6.1.2 "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" did not handle transparency. The workaround for this problem was rather complex, involving shearing the alpha channel separately to the colors.</p>
+</aside>
+<p>Note that using a "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" in this way is not a correct method for rotating an image.</p>
+<p>To actually use shear to rotate an image properly, you would need to perform multiple shearing operations in the form of "<code>-shear {X}x{Y} -shear {X}x0 -crop ...</code> ", however working out the proper values for the <code>{X}</code>, <code>{Y}</code> and final trim requires some trigonometry. The "<a href="#rotate">Rotate Operator</a>" actually used to be implemented in this way, and the API function to do this is still available, but no longer from the command line.</p>
+<aside class="im-note im-note-tip" aria-label="Note">
+<p>Note that shearing in the X direction will not affect an images height, while shearing the Y direction will not affect the images width. The result is that the area covered by some object within the image will not change (only the surrounding container holding the image).</p>
+</aside>
+<aside class="im-note im-note-warning" aria-label="Version note">
+<p>The <a href="#shear">Shear Operator</a> is implemented as a direct 'warping' (distorting pixels in individual rows and columns only) of the source image. As a consequence it does not use the <a href="../misc/#interpolate">Interpolation Setting</a> or the <a href="../misc/#virtual-pixel">Virtual Pixel Setting</a>.</p>
+<p>As a result the areas added to the image is only filled by the current "<a href="https://imagemagick.org/command-line-options/#background"><code>-background</code></a>" color, and there is no method provided to preserve the original colors of the image.</p>
+</aside>
+<p>For an alternative method that allows the use of image filters, interpolation, and virtual pixels see <a href="../distorts/#affine">Affine Distortion</a>. For information on using Affine Matrices to implement shears, see <a href="../distorts/affine/#affine_shear">Affine Shearing</a>. Neither method however allow you to specify the shears using angles arguments.</p>
+<h4 id="sheared_cube">Isometric Cube using Shears</h4>
+<p>While shears aren't the nicest or simplest of operators to use, that does not mean you can't do fancy things with them. The following is an example of using "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" to create an isometric cube.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code># Create some square images for the cube
+magick logo: -resize 256x256^ -gravity center -extent 256x256 top.jpg
+magick ../img_photos/pagoda_sm.jpg           -resize 256x256 left.jpg
+magick ../img_photos/mandrill_orig.png       -resize 256x256 right.jpg
 
-  # combine them.
-  magick left_shear.png right_shear.png +append \
-          \( top_shear.png -repage +0-149 \) \
-          -background none -layers merge +repage \
-          -resize 30%  isometric_shears.png
+# top image shear.
+magick top.jpg -resize  260x301! -alpha set -background none \
+        -shear 0x30 -rotate -60 -gravity center -crop 520x301+0+0 \
+        top_shear.png
 
-  # cleanup
-  rm -f top.jpg left.jpg right.jpg
-  rm -f top_shear.png left_shear.png right_shear.png
+# left image shear
+magick left.jpg  -resize  260x301! -alpha set -background none \
+        -shear 0x30  left_shear.png
 
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="isometric_shears.png"><img src="isometric_shears.png" align="middle" vspace="0" hspace="5" border="0" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>The above was developed from a simular <a href="../windows/#cube">Windows Batch Example</a> by Wolfgang Hugemann &lt;ImageMagick@Hugemann.de&gt; in his <a href="../windows/">Using IM under Windows</a> contribution to IM Examples. Note that the above images are NOT correctly joined together. They should use <a href="../compose/#plus">Plus Alpha Composition</a>, but are using over instead. For more information see <a href="../masking/#aligning">Aligning Two Masked Images</a>. As a result you can have problems aligning the three images correctly, producing gaps or image overlaps. As the positioning is restricted to integer positioning this problem can be especially bad. Using a much larger size with easier to manage coordinates, and a little fudging of the maths, can help in this case. After the images have been merged together, resizing the result down to its final size will sharpen and clean up any slight mis-alignments along the joins. Another simular example but using <a href="../distorts/#affine">Affine Distorts</a>, and using correct alpha composition, is <a href="../distorts/#cube3d">3d Cubes, using Affine Layering</a>. A method that greatly simplifies the image processing needed to generate cubes like the above. <a name="wave" id="wave"></a>
-          <h3>Waving Images - Sine Wave Displacement</h3>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                The "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" operator is like "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" in that it adds a 'linear displacement' to images. However this operator will only displace columns of pixels vertically according to a sine wave function. There are two arguments to the "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" operator. The first is the maximum height or <i>amplitude</i> the pixels will be displace either up or down, while the second is the <i>wavelength</i> of the sine function in pixels.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -background Blue  -wave 10x64  wave.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="wave.jpg"><img src="wave.jpg" width="75" height="95" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                Note that because pixels can be displaced up to the given <i>amplitude</i>, that much extra space will always be added to both the top and bottom of the image, even if that space is not actually needed. For example by adjusting the arguments so that the <i>wavelength</i> is double the width of the image, you can make the image into an arc.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -background Blue  -wave 20x150  arched.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="arched.jpg"><img src="arched.jpg" width="75" height="115" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                In this sort of case the unused space can be removed using either a "<a href="https://imagemagick.org/command-line-options/#chop"><code>-chop</code></a>", "<a href="https://imagemagick.org/command-line-options/#shave"><code>-shave</code></a>", or possibly even a "<a href="https://imagemagick.org/command-line-options/#trim"><code>-trim</code></a>" operation. Lets clean up the previous example by using a negative amplitude to flip the arc over, and use "<a href="https://imagemagick.org/command-line-options/#chop"><code>-chop</code></a>" to remove the unused space the "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" operator added.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -background Blue  -wave -20x150  \
-          -gravity South -chop 0x20 arched_2.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="arched_2.jpg"><img src="arched_2.jpg" width="75" height="95" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                Of course the "<a href="https://imagemagick.org/command-line-options/#background"><code>-background</code></a>" color setting can be used to define the extra space added to the image.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -alpha set -background none  -wave 10x75  wave_trans.png
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="wave_trans.png"><img src="wave_trans.png" width="75" height="95" align="middle" vspace="0" hspace="5" border="0" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                As you can see from the above examples "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" only applies in the vertical or 'Y' direction. If you want to add a wave in the X direction, you'll need to rotate the image before and after you apply the wave.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -rotate -90 -background Blue  -wave -10x75 \
-                     -rotate +90  wave_y.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="wave_y.jpg"><img src="wave_y.jpg" width="95" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>The technique can be used to add a wave pattern or vibration to an image at any angle. Examples of this is given in the <a href="../fonts/#vibrato">Vibrato Font</a> and in the <a href="../fonts/#smoking">Smoking Font</a>. One other limitation with "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>", is that the wave only starts at zero. That is the left most column is not displaced, while the next few rows are displaced downward (positive X direction), unless you give a negative <i>amplitude</i> for an initial vertical offset.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                Basically the "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" operator does not (at this time) allow you to specify an offset for the start of the sine function. This can be rectified however by adding, then removing, an image offset using "<a href="https://imagemagick.org/command-line-options/#splice"><code>-splice</code></a>".
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif  -splice 19x0+0+0 -background Blue  -wave 10x75 \
-                     -chop   19x0+0+0     wave_offset.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="wave_offset.jpg"><img src="wave_offset.jpg" width="75" height="95" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>While "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" will not make use of the current <a href="../misc/#virtual-pixel">Virtual Pixel Setting</a> to define the color of the added areas, it will look at the current <a href="..misc/#interpolation">Interpolation Setting</a> to map the colors from the source to the image generated. This means wave will tend to blur pixels slightly in vertical bands across the image.
-          <hr>
-          <!-- ---------------------------------------------------------------- -->
-          <a name="circular" id="circular"></a>
-          <h2>Circular Distortions</h2>So far the image distortions have been rather mild, with very little stretching, expanding or compressing of the image data. That is, the data remains pretty well unchanged. These next few image operators can result in an image that is so distorted, the original image can not be determined. The colors are twisted into a blurry mess. It also happens that they limit the distorting effects to a circular area with little to no distortion of the original image at the edge of the image rectangle. That means, you can use these operators on a smaller area using the <a href="../masking/#region">Region Operator</a>, and the result will still blend into the original image without it looking like it was: cut out, warped and pasted back into place. That is, they the operators are known as a 'local' distortion, as they could be used to warp smaller areas of an image. <a name="implode" id="implode"></a>
-          <h3>Imploding Images</h3>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                The "<a href="https://imagemagick.org/command-line-options/#implode"><code>-implode</code></a>" operator warps the image so as to pull all the pixels toward the center. Its sort of like sticking a vacuum, or 'black hole' in the center of the image and sucking the pixels toward it. Caution however is advised to only use very small values, to start with, and slowly increase those values until you get the desired result. Most novice users tend to use too large a value and get disappointed by the result. For example this is a typical image implosion...
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -implode .6 implode.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="implode.gif"><img src="implode.gif" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                Using increasingly larger values will essentially suck all the pixels in the circle, into oblivion.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -implode 5 implode_big.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="implode_big.gif"><img src="implode_big.gif" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>However be warned that using any "<a href="https://imagemagick.org/command-line-options/#implode"><code>-implode</code></a>" value larger than '<code>1.0</code>' is also effected by the <a href="../misc/#virtual-pixel">Virtual Pixel Setting</a>, as the algorithm starts to make color references beyond the boundaries of actual image itself. As the default the "<a href="https://imagemagick.org/command-line-options/#virtual-pixel"><code>-virtual-pixel</code></a>" setting is 'edge', the edge color or surrounding frame on an image can have a major effect on the result. For example these two images are the same except one had white border added to it. this basically shows the area which is using colors looked up from beyond the bounds of the image proper. The area normally defined by the "<a href="https://imagemagick.org/command-line-options/#virtual-pixel"><code>-virtual-pixel</code></a>" setting.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick rose: -gravity center -crop 46x46+0+0 +repage \
-                                              -implode 3   implode_rose.gif
-  magick rose: -gravity center -crop 44x44+0+0 +repage \
-                -bordercolor white -border 1  -implode 3   implode_rose_2.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="implode_rose.gif"><img src="implode_rose.gif" width="46" height="46" align="middle" vspace="0" hspace="2" border="1" alt="[IM Output]"></a> <a href="implode_rose_2.gif"><img src="implode_rose_2.gif" width="46" height="46" align="middle" vspace="0" hspace="2" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>Using different <a href="../misc/#virtual-pixel">Virtual Pixel</a> settings such as '<code><a href="../misc/#background">Background</a></code>' will produce the same effect as adding "<a href="https://imagemagick.org/command-line-options/#border"><code>-border</code></a>", but without enlarging the image. Other <a href="../misc/#virtual-pixel">Virtual Pixel</a> settings can produce much more interesting effects in the central imploded region. For example using a '<code><a href="../misc/#tile">Tile</a></code>' setting can add highly distorted copies of the image. For example, here I implode simple box image using this setting...
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="top">
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick -size 94x94 xc:red -bordercolor white -border 3 \
-          -virtual-pixel tile     -implode 4   implode_tiled_box.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="implode_tiled_box.gif"><img src="implode_tiled_box.gif" width="100" height="100" align="middle" vspace="0" hspace="2" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>More "<a href="https://imagemagick.org/command-line-options/#virtual-pixel"><code>-virtual-pixel</code></a>" effects are explored on <a href="../misc/#virtual_implode">Implosion Effects of Virtual Pixels</a>. As the number of pixels being imploded into a small area increases, and the size of the implosion parameter gets very large, the results start to get a 'pixelated' look. To get a better more consistent result, you can increase the number of pixels implode works with, using a technique called <a href="../distorts/#super_sample">Super-Sampling</a>. Basically by using a larger image (enlarging the source image if necessary), doing the distortion, then shrinking the result to its final size you will produce a much better result.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick -size 94x94 xc:red -bordercolor white -border 3 \
-          -virtual-pixel tile  -resize 400%  -implode 4 -resize 25% \
-          implode_tiled_ss.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="implode_tiled_ss.gif"><img src="implode_tiled_ss.gif" width="100" height="100" align="middle" vspace="0" hspace="2" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>As you can see you get a much smoother and more realistic result that shows the internal detail of the distortion much better. However even super-sampling wil break down in extreme images like this, as it involved infinities. If you look carefully you will see that a 'dotty' look returns, but only closer into the center.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                By using a larger "<a href="https://imagemagick.org/command-line-options/#border"><code>-border</code></a>" around the image being imploded, and later removing it again, you can also warp the edges of an image, inward toward the center.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -bordercolor blue -border 20x20 \
-          -implode .5   -shave 18x18  implode_border.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="implode_border.jpg"><img src="implode_border.jpg" width="79" height="79" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                As of IM version 6.2.1 you can also use a transparent border, or image with transparency...
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -bordercolor none -border 20x20 \
-          -implode .5   -shave 18x18  implode_border_trans.png
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="implode_border_trans.png"><img src="implode_border_trans.png" width="79" height="79" align="middle" vspace="0" hspace="5" border="0" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table><a name="explode" id="explode"></a>
-          <h3>Exploding Images</h3>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                By using a negative value with the "<a href="https://imagemagick.org/command-line-options/#implode"><code>-implode</code></a>" operator, you can explode the image. This is however more like magnifying the center of the image pushing all the mid-radius pixels out toward the edge, rather than a true explosion.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -implode -2 explode.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="explode.jpg"><img src="explode.jpg" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                Using larger value will essentially enlarge the center most pixels of the image into a circle two-thirds the size of the smallest image dimension.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -implode -30 explode_big.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="explode_big.jpg"><img src="explode_big.jpg" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>And here is a '<a href="..distorts/#super_sample">Super-Sampled</a>', version.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -resize 400% -implode -30 \
-          -resize 25% explode_big_ss.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="explode_big_ss.jpg"><img src="explode_big_ss.jpg" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>The central color of the internal 'explosion' is set by the color of the center of the image (or region). This means that by changing the colors around that point before exploding, you can control a 'flash' effect of the explosion. See <a href="#animations">Animations</a> below, for an animated example of this color control. For another example of imploded images see user <a href="http://www.flickr.com/photos/ericosur/2708859259/">hh</a> contributions on Flickr. <a name="swirl" id="swirl"></a>
-          <h3>Swirling Image Whirlpools</h3>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                The "<a href="https://imagemagick.org/command-line-options/#swirl"><code>-swirl</code></a>" operator acts like a cake mixer. It will warp the image around in a circle the number of degrees you give it as an argument.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -swirl 180 swirl.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="swirl.jpg"><img src="swirl.jpg" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="bottom">
-              <td width="100%" align="justify">
-                By adding a border, and combining with "<a href="https://imagemagick.org/command-line-options/#implode"><code>-implode</code></a>" you can give the look of a whirlpool sucking the image up to oblivion.
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick koala.gif -bordercolor white -border 20x20 \
-          -swirl 180 -implode .3  -shave 20x20   whirlpool.jpg
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="whirlpool.jpg"><img src="whirlpool.jpg" width="75" height="75" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>The key nature o fthis distortion is that the image will become rotated in the center by the angle you specify, while the circlur edge (like the <a href="#implode">Implode Operator</a> above) remains uneffected. At this time there is no parameter to specifiy an 'inner radius' to limit the swirl to a ring, rather than to a full disk. I have animated these swirling effects, which you can see below in <a href="#animations">Animations</a>.
-          <hr>
-          <!-- ---------------------------------------------------------------- -->
-          <a name="animations" id="animations"></a>
-          <h2>Animations <font size="-1">(fun examples)</font></h2>To finish off with lets generate some GIF animations of some of these distorts. For these I generated some simple shells scripts to generate the animated image, which you can also download and play with, using your own test images. This brings me to an important point. If generating a series of images using these distorts, it is better to always distort from the original starting image, rather than incrementally distort the image over-n-over. This is especially true of rotated images where there is some blurring of the result, though minimal in any individual operation, If you do it over an over however, this is the results. All the scripts use a '<b>Generated "<code>magick</code>" Command</b>' technique, to create the animation. That is, a shell script creates a long single command, which is then executed. This avoids the need to generate temporary files, though can be difficult to debug. Another alernative is to use a method known as a <a href="../files/#miff_stream">MIFF Image Streaming</a>, which generates an individual images in a loop, and 'pipes' it into a final 'merging' command. This is demonstrated more clearly in the examples <a href="../layers/#layer_prog">Programmed Positioning of Layered Images</a> and <a href="../layers/#layer_pins">Pins in a Map</a>.
-          <table cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="top">
-              <td>
-                <a href="animated_mixer.gif"><img src="animated_mixer.gif" width="75" height="75" align="middle" vspace="2" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-              <td width="100%" align="justify">
-                The shell script "<a href="animate_mixer"><code>animate_mixer</code></a>" each frame is generated by using "<a href="https://imagemagick.org/command-line-options/#swirl"><code>-swirl</code></a>" on the original image. The swirl is animated in one direction, then back again to form a continuous cycle. This is actually a very typical example warping animation in IM. A variation of this is to have the animation un-warp into a different but similar image.
-              </td>
-            </tr>
-          </table>
-          <table cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="top">
-              <td>
-                <a href="animated_whirlpool.gif"><img src="animated_whirlpool.gif" width="75" height="75" align="middle" vspace="2" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-              <td width="100%" align="justify">
-                The shell script "<code><a href="animate_whirlpool">animate_whirlpool</a></code>", not only uses "<code><a href="https://imagemagick.org/command-line-options/#swirl">-swirl</a></code>" on each image frame, but also uses "<a href="https://imagemagick.org/command-line-options/#implode"><code>-implode</code></a>" with an increasing argument size, as well. I used a '<code>lightblue</code>' border color for the added space used to show that the whole image will be 'sucked down the drain', though I should have used the same white background color instead, for a better, more realistic effect.
-              </td>
-            </tr>
-          </table>
-          <table cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="middle">
-              <td>
-                <a href="animated_explode.gif"><img src="animated_explode.gif" width="75" height="75" align="middle" vspace="2" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-              <td width="100%" align="justify">
-                An explosion in the middle of the image (see script "<a href="animate_explode"><code>animate_explode</code></a>". The image is again enlarged so the whole image is exploded, and a colored dot is drawn at the center to define the final color.
-              </td>
-            </tr>
-          </table>
-          <table cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="middle">
-              <td>
-                <a href="animated_flex.gif"><img src="animated_flex.gif" width="75" height="98" align="middle" vspace="2" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-              <td width="100%" align="justify">
-                Using the shell script "<a href="animate_flex"><code>animate_flex</code></a>" the center of the image is flexed up and down by changing the amplitude of the "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" function both positive and negative.
-              </td>
-            </tr>
-          </table>
-          <table cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="top">
-              <td>
-                <a href="animated_flag.gif"><img src="animated_flag.gif" width="85" height="99" align="middle" vspace="2" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-              <td width="100%" align="justify">
-                Using the shell script "<a href="animate_flag"><code>animate_flag</code></a>" I create a 'offset wave' animation to make the image wave like a flag. The animation can be improved by also vertically offsetting each frame of the image so the left hand edge remains constant, and maybe adding a flag pole. However that requires you to mathematically determine that offset, which can be tricky.
-              </td>
-            </tr>
-          </table>
-          <table cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="middle">
-              <td>
-                <a href="animated_rotate.gif"><img src="animated_rotate.gif" width="75" height="75" align="middle" vspace="2" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-              <td width="100%" align="justify">
-                The script "<a href="animate_rotate"><code>animate_rotate</code></a>" generated this rotating animation, but crops each frame with the original image as described above to preserve the original image size.
-                <table border="0" cellspacing="0" cellpadding="0" width="90%" align="center">
-                  <tr valign="top">
-                    <td><img src="../img_www/warning.gif" width="28" height="28"><img src="../img_www/space.gif" width="12" height="16"></td>
-                    <td align="justify" width="100%"><font size="-1"><i>Update: As of IMv6.7.3-4 the <a href="#rotate">Rotate Operator</a> is now using <a href="../distorts/#distort">Distort Operator</a> and <a href="../distorts/#srt">SRT Distortion</a>. As such the previous example will now produce the much less blury result of the next example.</i></font></td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-          <table cellspacing="0" cellpadding="0" width="100%">
-            <tr valign="middle">
-              <td>
-                <a href="animated_distort_rot.gif"><img src="animated_distort_rot.gif" width="75" height="75" align="middle" vspace="2" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-              <td width="100%" align="justify">
-                As a comparison here is a koala rotation generated using the default settings and the "<code>-distort SRT {angle}</code>" command. The script use to generate it is "<a href="animate_distort_rot"><code>animate_distort_rot</code></a>". Note how much sharper the image is using this method of rotation, and the lack of rotational 'jitter' that is evident in the previous version.
-              </td>
-            </tr>
-          </table><!--
+# right image shear
+magick right.jpg  -resize  260x301! -alpha set -background none \
+        -shear 0x-30  right_shear.png
+
+# combine them.
+magick left_shear.png right_shear.png +append \
+        \( top_shear.png -repage +0-149 \) \
+        -background none -layers merge +repage \
+        -resize 30%  isometric_shears.png
+
+# cleanup
+rm -f top.jpg left.jpg right.jpg
+rm -f top_shear.png left_shear.png right_shear.png</code></pre>
+</div>
+<figure class="im-output"><a href="isometric_shears.png"><img src="isometric_shears.png" alt="Example output: isometric_shears.png" loading="lazy"></a></figure>
+</div>
+<p>The above was developed from a similar <a href="../windows/#cube">Windows Batch Example</a> by Wolfgang Hugemann &lt;ImageMagick@Hugemann.de&gt; in his <a href="../windows/">Using IM under Windows</a> contribution to IM Examples.</p>
+<p>Note that the above images are <em>not</em> correctly joined together. They should use <a href="../compose/#plus">Plus Alpha Composition</a>, but are using over instead. For more information see <a href="../masking/#aligning">Aligning Two Masked Images</a>. As a result you can have problems aligning the three images correctly, producing gaps or image overlaps.</p>
+<p>As the positioning is restricted to integer positioning this problem can be especially bad. Using a much larger size with easier to manage coordinates, and a little fudging of the maths, can help in this case. After the images have been merged together, resizing the result down to its final size will sharpen and clean up any slight mis-alignments along the joins.</p>
+<p>Another similar example but using <a href="../distorts/#affine">Affine Distorts</a>, and using correct alpha composition, is <a href="../distorts/#cube3d">3d Cubes, using Affine Layering</a>. A method that greatly simplifies the image processing needed to generate cubes like the above.</p>
+
+<h3 id="wave">Waving Images - Sine Wave Displacement</h3>
+<p>The "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" operator is like "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" in that it adds a 'linear displacement' to images. However this operator will only displace columns of pixels vertically according to a sine wave function.</p>
+<p>There are two arguments to the "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" operator. The first is the maximum height or <em>amplitude</em> the pixels will be displace either up or down, while the second is the <em>wavelength</em> of the sine function in pixels.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -background Blue  -wave 10x64  wave.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="wave.jpg"><img src="wave.jpg" width="75" height="95" alt="Example output: wave.jpg" loading="lazy"></a></figure>
+</div>
+<p>Note that because pixels can be displaced up to the given <em>amplitude</em>, that much extra space will always be added to both the top and bottom of the image, even if that space is not actually needed.</p>
+<p>For example by adjusting the arguments so that the <em>wavelength</em> is double the width of the image, you can make the image into an arc.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -background Blue  -wave 20x150  arched.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="arched.jpg"><img src="arched.jpg" width="75" height="115" alt="Example output: arched.jpg" loading="lazy"></a></figure>
+</div>
+<p>In this sort of case the unused space can be removed using either a "<a href="https://imagemagick.org/command-line-options/#chop"><code>-chop</code></a>", "<a href="https://imagemagick.org/command-line-options/#shave"><code>-shave</code></a>", or possibly even a "<a href="https://imagemagick.org/command-line-options/#trim"><code>-trim</code></a>" operation.</p>
+<p>Let's clean up the previous example by using a negative amplitude to flip the arc over, and use "<a href="https://imagemagick.org/command-line-options/#chop"><code>-chop</code></a>" to remove the unused space the "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" operator added.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -background Blue  -wave -20x150  \
+        -gravity South -chop 0x20 arched_2.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="arched_2.jpg"><img src="arched_2.jpg" width="75" height="95" alt="Example output: arched_2.jpg" loading="lazy"></a></figure>
+</div>
+<p>Of course the "<a href="https://imagemagick.org/command-line-options/#background"><code>-background</code></a>" color setting can be used to define the extra space added to the image.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -alpha set -background none  -wave 10x75  wave_trans.png</code></pre>
+</div>
+<figure class="im-output"><a href="wave_trans.png"><img src="wave_trans.png" width="75" height="95" alt="Example output: wave_trans.png" loading="lazy"></a></figure>
+</div>
+<p>As you can see from the above examples "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" only applies in the vertical or 'Y' direction. If you want to add a wave in the X direction, you'll need to rotate the image before and after you apply the wave.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif  -rotate -90 -background Blue  -wave -10x75 \
+                   -rotate +90  wave_y.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="wave_y.jpg"><img src="wave_y.jpg" width="95" height="75" alt="Example output: wave_y.jpg" loading="lazy"></a></figure>
+</div>
+<p>The technique can be used to add a wave pattern or vibration to an image at any angle. Examples of this is given in the <a href="../fonts/#vibrato">Vibrato Font</a> and in the <a href="../fonts/#smoking">Smoking Font</a>.</p>
+<p>One other limitation with "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>", is that the wave only starts at zero. That is the left most column is not displaced, while the next few rows are displaced downward (positive X direction), unless you give a negative <em>amplitude</em> for an initial vertical offset.</p>
+<p>Basically the "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" operator does not (at this time) allow you to specify an offset for the start of the sine function. This can be rectified however by adding, then removing, an image offset using "<a href="https://imagemagick.org/command-line-options/#splice"><code>-splice</code></a>".</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif  -splice 19x0+0+0 -background Blue  -wave 10x75 \
+                   -chop   19x0+0+0     wave_offset.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="wave_offset.jpg"><img src="wave_offset.jpg" width="75" height="95" alt="Example output: wave_offset.jpg" loading="lazy"></a></figure>
+</div>
+<p>While "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" will not make use of the current <a href="../misc/#virtual-pixel">Virtual Pixel Setting</a> to define the color of the added areas, it will look at the current <a href="../misc/#interpolate">Interpolation Setting</a> to map the colors from the source to the image generated. This means wave will tend to blur pixels slightly in vertical bands across the image.</p>
+
+<h2 id="circular">Circular Distortions</h2>
+<p>So far the image distortions have been rather mild, with very little stretching, expanding or compressing of the image data. That is, the data remains pretty well unchanged.</p>
+<p>These next few image operators can result in an image that is so distorted, the original image cannot be determined. The colors are twisted into a blurry mess.</p>
+<p>It also happens that they limit the distorting effects to a circular area with little to no distortion of the original image at the edge of the image rectangle. That means, you can use these operators on a smaller area using the <a href="../masking/#regions">Region Operator</a>, and the result will still blend into the original image without it looking like it was: cut out, warped and pasted back into place.</p>
+<p>That is, they the operators are known as a 'local' distortion, as they could be used to warp smaller areas of an image.</p>
+
+<h3 id="implode">Imploding Images</h3>
+<p>The "<a href="https://imagemagick.org/command-line-options/#implode"><code>-implode</code></a>" operator warps the image so as to pull all the pixels toward the center. Its sort of like sticking a vacuum, or 'black hole' in the center of the image and sucking the pixels toward it.</p>
+<p>Caution however is advised to only use very small values, to start with, and slowly increase those values until you get the desired result. Most novice users tend to use too large a value and get disappointed by the result.</p>
+<p>For example this is a typical image implosion:</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -implode .6 implode.gif</code></pre>
+</div>
+<figure class="im-output"><a href="implode.gif"><img src="implode.gif" width="75" height="75" alt="Example output: implode.gif" loading="lazy"></a></figure>
+</div>
+<p>Using increasingly larger values will essentially suck all the pixels in the circle, into oblivion.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -implode 5 implode_big.gif</code></pre>
+</div>
+<figure class="im-output"><a href="implode_big.gif"><img src="implode_big.gif" width="75" height="75" alt="Example output: implode_big.gif" loading="lazy"></a></figure>
+</div>
+<p>However be warned that using any "<a href="https://imagemagick.org/command-line-options/#implode"><code>-implode</code></a>" value larger than <code>1.0</code> is also affected by the <a href="../misc/#virtual-pixel">Virtual Pixel Setting</a>, as the algorithm starts to make color references beyond the boundaries of actual image itself. As the default the "<a href="https://imagemagick.org/command-line-options/#virtual-pixel"><code>-virtual-pixel</code></a>" setting is 'edge', the edge color or surrounding frame on an image can have a major effect on the result.</p>
+<p>For example these two images are the same except one had white border added to it. This basically shows the area which is using colors looked up from beyond the bounds of the image proper. The area normally defined by the "<a href="https://imagemagick.org/command-line-options/#virtual-pixel"><code>-virtual-pixel</code></a>" setting.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick rose: -gravity center -crop 46x46+0+0 +repage \
+                                            -implode 3   implode_rose.gif
+magick rose: -gravity center -crop 44x44+0+0 +repage \
+              -bordercolor white -border 1  -implode 3   implode_rose_2.gif</code></pre>
+</div>
+<figure class="im-output"><a href="implode_rose.gif"><img src="implode_rose.gif" width="46" height="46" alt="Example output: implode_rose.gif" loading="lazy"></a> <a href="implode_rose_2.gif"><img src="implode_rose_2.gif" width="46" height="46" alt="Example output: implode_rose_2.gif" loading="lazy"></a></figure>
+</div>
+<p>Using different <a href="../misc/#virtual-pixel">Virtual Pixel</a> settings such as <code><a href="../misc/#background">Background</a></code> will produce the same effect as adding "<a href="https://imagemagick.org/command-line-options/#border"><code>-border</code></a>", but without enlarging the image.</p>
+<p>Other <a href="../misc/#virtual-pixel">Virtual Pixel</a> settings can produce much more interesting effects in the central imploded region. For example using a <code><a href="../misc/#tile">Tile</a></code> setting can add highly distorted copies of the image.</p>
+<p>For example, here I implode simple box image using this setting:</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 94x94 xc:red -bordercolor white -border 3 \
+        -virtual-pixel tile     -implode 4   implode_tiled_box.gif</code></pre>
+</div>
+<figure class="im-output"><a href="implode_tiled_box.gif"><img src="implode_tiled_box.gif" width="100" height="100" alt="Example output: implode_tiled_box.gif" loading="lazy"></a></figure>
+</div>
+<p>More "<a href="https://imagemagick.org/command-line-options/#virtual-pixel"><code>-virtual-pixel</code></a>" effects are explored on <a href="../misc/#virtual_implode">Implosion Effects of Virtual Pixels</a>.</p>
+<p>As the number of pixels being imploded into a small area increases, and the size of the implosion parameter gets very large, the results start to get a 'pixelated' look. To get a better more consistent result, you can increase the number of pixels implode works with, using a technique called <a href="../distorts/#super_sample">Super-Sampling</a>.</p>
+<p>Basically by using a larger image (enlarging the source image if necessary), doing the distortion, then shrinking the result to its final size you will produce a much better result.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 94x94 xc:red -bordercolor white -border 3 \
+        -virtual-pixel tile  -resize 400%  -implode 4 -resize 25% \
+        implode_tiled_ss.gif</code></pre>
+</div>
+<figure class="im-output"><a href="implode_tiled_ss.gif"><img src="implode_tiled_ss.gif" width="100" height="100" alt="Example output: implode_tiled_ss.gif" loading="lazy"></a></figure>
+</div>
+<p>As you can see you get a much smoother and more realistic result that shows the internal detail of the distortion much better. However even super-sampling will break down in extreme images like this, as it involved infinities. If you look carefully you will see that a 'dotty' look returns, but only closer into the center.</p>
+<p>By using a larger "<a href="https://imagemagick.org/command-line-options/#border"><code>-border</code></a>" around the image being imploded, and later removing it again, you can also warp the edges of an image, inward toward the center.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -bordercolor blue -border 20x20 \
+        -implode .5   -shave 18x18  implode_border.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="implode_border.jpg"><img src="implode_border.jpg" width="79" height="79" alt="Example output: implode_border.jpg" loading="lazy"></a></figure>
+</div>
+<p>As of IM version 6.2.1 you can also use a transparent border, or image with transparency:</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -bordercolor none -border 20x20 \
+        -implode .5   -shave 18x18  implode_border_trans.png</code></pre>
+</div>
+<figure class="im-output"><a href="implode_border_trans.png"><img src="implode_border_trans.png" width="79" height="79" alt="Example output: implode_border_trans.png" loading="lazy"></a></figure>
+</div>
+
+<h3 id="explode">Exploding Images</h3>
+<p>By using a negative value with the "<a href="https://imagemagick.org/command-line-options/#implode"><code>-implode</code></a>" operator, you can explode the image. This is however more like magnifying the center of the image pushing all the mid-radius pixels out toward the edge, rather than a true explosion.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -implode -2 explode.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="explode.jpg"><img src="explode.jpg" width="75" height="75" alt="Example output: explode.jpg" loading="lazy"></a></figure>
+</div>
+<p>Using larger value will essentially enlarge the center most pixels of the image into a circle two-thirds the size of the smallest image dimension.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -implode -30 explode_big.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="explode_big.jpg"><img src="explode_big.jpg" width="75" height="75" alt="Example output: explode_big.jpg" loading="lazy"></a></figure>
+</div>
+<p>And here is a '<a href="../distorts/#super_sample">Super-Sampled</a>', version.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -resize 400% -implode -30 \
+        -resize 25% explode_big_ss.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="explode_big_ss.jpg"><img src="explode_big_ss.jpg" width="75" height="75" alt="Example output: explode_big_ss.jpg" loading="lazy"></a></figure>
+</div>
+<p>The central color of the internal 'explosion' is set by the color of the center of the image (or region). This means that by changing the colors around that point before exploding, you can control a 'flash' effect of the explosion. See <a href="#animations">Animations</a> below, for an animated example of this color control.</p>
+<p>For another example of imploded images see user <a href="http://www.flickr.com/photos/ericosur/2708859259/">hh</a> contributions on Flickr.</p>
+
+<h3 id="swirl">Swirling Image Whirlpools</h3>
+<p>The "<a href="https://imagemagick.org/command-line-options/#swirl"><code>-swirl</code></a>" operator acts like a cake mixer. It will warp the image around in a circle the number of degrees you give it as an argument.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -swirl 180 swirl.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="swirl.jpg"><img src="swirl.jpg" width="75" height="75" alt="Example output: swirl.jpg" loading="lazy"></a></figure>
+</div>
+<p>By adding a border, and combining with "<a href="https://imagemagick.org/command-line-options/#implode"><code>-implode</code></a>" you can give the look of a whirlpool sucking the image up to oblivion.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick koala.gif -bordercolor white -border 20x20 \
+        -swirl 180 -implode .3  -shave 20x20   whirlpool.jpg</code></pre>
+</div>
+<figure class="im-output"><a href="whirlpool.jpg"><img src="whirlpool.jpg" width="75" height="75" alt="Example output: whirlpool.jpg" loading="lazy"></a></figure>
+</div>
+<p>The key nature o f this distortion is that the image will become rotated in the center by the angle you specify, while the circular edge (like the <a href="#implode">Implode Operator</a> above) remains unaffected.</p>
+<p>At this time there is no parameter to specify an 'inner radius' to limit the swirl to a ring, rather than to a full disk.</p>
+<p>I have animated these swirling effects, which you can see below in <a href="#animations">Animations</a>.</p>
+
+<h2 id="animations">Animations (fun examples)</h2>
+<p>To finish off with let's generate some GIF animations of some of these distorts. For these I generated some simple shells scripts to generate the animated image, which you can also download and play with, using your own test images.</p>
+<p>This brings me to an important point. If generating a series of images using these distorts, it is better to always distort from the original starting image, rather than incrementally distort the image over-n-over.</p>
+<p>This is especially true of rotated images where there is some blurring of the result, though minimal in any individual operation, If you do it over an over however, this is the results.</p>
+<p>All the scripts use a '<strong>Generated <code>magick</code> Command</strong>' technique, to create the animation. That is, a shell script creates a long single command, which is then executed. This avoids the need to generate temporary files, though can be difficult to debug.</p>
+<p>Another alternative is to use a method known as a <a href="../files/#miff_stream">MIFF Image Streaming</a>, which generates an individual images in a loop, and 'pipes' it into a final 'merging' command. This is demonstrated more clearly in the examples <a href="../layers/#layer_prog">Programmed Positioning of Layered Images</a> and <a href="../layers/#layer_pins">Pins in a Map</a>.</p>
+<div class="im-example">
+<figure class="im-output"><a href="animated_mixer.gif"><img src="animated_mixer.gif" width="75" height="75" alt="Example output: animated_mixer.gif" loading="lazy"></a></figure>
+<div class="im-example-main">
+<p>The shell script "<a href="animate_mixer"><code>animate_mixer</code></a>" each frame is generated by using "<a href="https://imagemagick.org/command-line-options/#swirl"><code>-swirl</code></a>" on the original image.</p>
+<p>The swirl is animated in one direction, then back again to form a continuous cycle. This is actually a very typical example warping animation in IM.</p>
+<p>A variation of this is to have the animation un-warp into a different but similar image.</p>
+</div>
+</div>
+<div class="im-example">
+<figure class="im-output"><a href="animated_whirlpool.gif"><img src="animated_whirlpool.gif" width="75" height="75" alt="Example output: animated_whirlpool.gif" loading="lazy"></a></figure>
+<div class="im-example-main">
+<p>The shell script <code><a href="animate_whirlpool">animate_whirlpool</a></code>, not only uses <code><a href="https://imagemagick.org/command-line-options/#swirl">-swirl</a></code> on each image frame, but also uses "<a href="https://imagemagick.org/command-line-options/#implode"><code>-implode</code></a>" with an increasing argument size, as well.</p>
+<p>I used a <code>lightblue</code> border color for the added space used to show that the whole image will be 'sucked down the drain', though I should have used the same white background color instead, for a better, more realistic effect.</p>
+</div>
+</div>
+<div class="im-example">
+<figure class="im-output"><a href="animated_explode.gif"><img src="animated_explode.gif" width="75" height="75" alt="Example output: animated_explode.gif" loading="lazy"></a></figure>
+<div class="im-example-main">
+<p>An explosion in the middle of the image (see script "<a href="animate_explode"><code>animate_explode</code></a>". The image is again enlarged so the whole image is exploded, and a colored dot is drawn at the center to define the final color.</p>
+</div>
+</div>
+<div class="im-example">
+<figure class="im-output"><a href="animated_flex.gif"><img src="animated_flex.gif" width="75" height="98" alt="Example output: animated_flex.gif" loading="lazy"></a></figure>
+<div class="im-example-main">
+<p>Using the shell script "<a href="animate_flex"><code>animate_flex</code></a>" the center of the image is flexed up and down by changing the amplitude of the "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" function both positive and negative.</p>
+</div>
+</div>
+<div class="im-example">
+<figure class="im-output"><a href="animated_flag.gif"><img src="animated_flag.gif" width="85" height="99" alt="Example output: animated_flag.gif" loading="lazy"></a></figure>
+<div class="im-example-main">
+<p>Using the shell script "<a href="animate_flag"><code>animate_flag</code></a>" I create a 'offset wave' animation to make the image wave like a flag.</p>
+<p>The animation can be improved by also vertically offsetting each frame of the image so the left hand edge remains constant, and maybe adding a flag pole. However that requires you to mathematically determine that offset, which can be tricky.</p>
+</div>
+</div>
+<div class="im-example">
+<figure class="im-output"><a href="animated_rotate.gif"><img src="animated_rotate.gif" width="75" height="75" alt="Example output: animated_rotate.gif" loading="lazy"></a></figure>
+<div class="im-example-main">
+<p>The script "<a href="animate_rotate"><code>animate_rotate</code></a>" generated this rotating animation, but crops each frame with the original image as described above to preserve the original image size.</p>
+<aside class="im-note im-note-warning" aria-label="Version note">
+<p>Update: As of IMv6.7.3-4 the <a href="#rotate">Rotate Operator</a> is now using <a href="../distorts/#distort">Distort Operator</a> and <a href="../distorts/#srt">SRT Distortion</a>. As such the previous example will now produce the much less blurry result of the next example.</p>
+</aside>
+</div>
+</div>
+<div class="im-example">
+<figure class="im-output"><a href="animated_distort_rot.gif"><img src="animated_distort_rot.gif" width="75" height="75" alt="Example output: animated_distort_rot.gif" loading="lazy"></a></figure>
+<div class="im-example-main">
+<p>As a comparison here is a koala rotation generated using the default settings and the <code>-distort SRT {angle}</code> command. The script use to generate it is "<a href="animate_distort_rot"><code>animate_distort_rot</code></a>". Note how much sharper the image is using this method of rotation, and the lack of rotational 'jitter' that is evident in the previous version.</p>
+</div>
+</div>
+<!--
 <TABLE CELLSPACING=0 CELLPADDING=0 width="100%"><TR VALIGN=middle><TD>
 <A HREF="animated_affine_rot.gif"
    ><IMG SRC="animated_affine_rot.gif"          WIDTH=75 HEIGHT=75
@@ -950,9 +484,8 @@ title: Warping Images
 
 An demonstration of rotations using affine matrix transformations.  (See
 script "<A HREF="animate_affine_rot" ><CODE>animate_affine_rot</CODE></A>")
-</P>
+<pbreak></pbreak>
 -->
-          <h4>Bonus Animations and Movies</h4><a href="../images/swirl_video.mpg"><img src="../images/swirl_video.gif" width="200" height="140" align="right" vspace="2" hspace="5" border="1" alt="[IM Output]"></a> As a bonus <i>Florent Monnier</i> from France created a neat video using the "<code><a href="https://imagemagick.org/command-line-options/#swirl">-swirl</a></code>" distortion operator, made using an IM OCaml API script. Select the GIF animation to the right to download the full version of the video. <i>Can you make a good video demonstrating a distortion map technique? Do you know of one elsewhere on the net? Mail me.</i>
-          <hr>
-          <!-- ---------------------------------------------------------------- -->
-        </div>
+<h4 id="bonus-animations-and-movies">Bonus Animations and Movies</h4>
+<p><a href="../images/swirl_video.mpg"><img src="../images/swirl_video.gif" width="200" height="140" alt="Example output: swirl_video.gif" loading="lazy"></a> As a bonus <em>Florent Monnier</em> from France created a neat video using the <code><a href="https://imagemagick.org/command-line-options/#swirl">-swirl</a></code> distortion operator, made using an IM OCaml API script. Select the GIF animation to the right to download the full version of the video.</p>
+<p><em>Can you make a good video demonstrating a distortion map technique? Do you know of one elsewhere on the net? Mail me.</em></p>

@@ -1,645 +1,195 @@
-<html lang="en"><HEAD>
-<meta charset="utf-8" >
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, shrink-to-fit=no" >
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"/>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-<TITLE>Ordered Dither Upgrade -- ImageMagick Examples</TITLE>
-<LINK REL="icon" HREF="../../img_www/favicon.ico" type="image/x-icon">
-<LINK REL="shortcut" HREF="../../img_www/favicon.ico" type="image/x-icon">
-<LINK REL="canonical"
-      HREF="https://usage.imagemagick.org/bugs/ordered-dither/">
-<!--[if gte IE 5.5000]><![if lt IE 7.0000]>
-<script type="text/javascript" src="../../img_www/pngfix.js"></script>
-<![endif]><![endif]-->
-</HEAD><BODY BGCOLOR="#B0C4DE">
-
-<H1>ImageMagick Examples -- <BR>
-    <IMG SRC="../../img_www/space.gif" width=50 height=1>
-    Ordered Dither Upgrade</H1>
-
-<div>
-
-<DL>
-<DT><B>Index</B>
-<DT><A HREF="../../"
-    ><IMG SRC="../../img_www/granitesm_left.gif" BORDER=0 WIDTH=15 HEIGHT=15
-    > ImageMagick Examples Preface and Index</A>
-<DT><A HREF="../"
-    ><IMG SRC="../../img_www/granitesm_left.gif" BORDER=0 WIDTH=15 HEIGHT=15
-    > Known and Fixed Bugs Index</A>
-</DL>
-
-The following is a demonstration before and after results and IM Examples
-development examples of a new or exapnded aspect of ImageMagick. </P>
-
-During the creation of the IM Examples for <A HREF="../../quantize/"
->Quantization and Dithering</A> I saw an oppertunity to expand the ordered
-dither functionality to not only provide more ordered dither patterns, but
-also expand it to provide an ordered dithered posterization functionality.
-</P>
-
-That is, allow not only bitmap dithering, but dithering between multiple color
-levels as per the "<CODE><A HREF="https://imagemagick.org/command-line-options/#posterize"
->-posterize</A></CODE>" operator.  See <A HREF="../../quantize/#posterize"
->Posterize, recolor using primary colors</A> for examples. </P>
-
-<HR><!-- ---------------------------------------------------------------- -->
-
-<H2>Original Ordered Dither Threshold Maps</H2>
-
-<I>This is section is a reference and will not be updated. </I> </P>
-
-This is what the IM "<CODE><A HREF="https://imagemagick.org/command-line-options/#ordered-dither"
->-ordered-dither</A></CODE>" operator provided before the expandion of this
-operators functionality. </P>
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick logo: -resize 40% -crop 100x100+105+50\!   logo.png
-    magick logo.png    -ordered-dither 2x2    logo_2x2.gif
-    magick logo.png    -ordered-dither 3x3    logo_3x3.gif
-    magick logo.png    -ordered-dither 4x4    logo_4x4.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="logo.png"
-       ><IMG SRC="logo.png"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-<IMG SRC="../../img_www/right.gif" WIDTH=20 HEIGHT=20 ALIGN=middle ALT="==>">
-    <A HREF="logo_2x2.gif"
-       ><IMG SRC="logo_2x2.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="logo_3x3.gif"
-       ><IMG SRC="logo_3x3.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="logo_4x4.gif"
-       ><IMG SRC="logo_4x4.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-Note that ordered dither was able to, by default so a level 2 posterization of
-images.  This will be the last time I look at this. </P>
-
-Notice that it only provided these three ordered dither patterns, and these
-patterns had to be specified as numbers, representing the patterns tile size.
-</P>
-
-Lets look at these patterns using gradients.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick gradient:'[640x1]' -scale 640x30\! -negate    gradient.png
-    magick gradient.png  -ordered-dither 2x2  orig_2x2.gif
-    magick gradient.png  -ordered-dither 3x3  orig_3x3.gif
-    magick gradient.png  -ordered-dither 4x4  orig_4x4.gif
-    magick gradient.png  -ordered-dither 8x8  orig_8x8.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="orig_2x2.gif"
-       ><IMG SRC="orig_2x2.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="orig_3x3.gif"
-       ><IMG SRC="orig_3x3.gif"
-             ALIGN=middle VSPACE=0 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="orig_4x4.gif"
-       ><IMG SRC="orig_4x4.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="orig_8x8.gif"
-       ><IMG SRC="orig_8x8.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-The extra '<CODE>8x8</CODE>' ordered dither pattern was an existing ordered
-dither function that was only linked into the "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#ordered-dither" >-ordered-dither</A></CODE>"
-operator with IM v6.2.9-2, under my suggestion. </P>
-
-In version  IM v6.2.8-6 some digital-halftone dither patterns was added
-by Glenn Randers-Pehrson.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick gradient.png  -ordered-dither 2x1  orig_2x1.gif
-    magick gradient.png  -ordered-dither 4x1  orig_4x1.gif
-    magick gradient.png  -ordered-dither 6x1  orig_6x1.gif
-    magick gradient.png  -ordered-dither 8x1  orig_8x1.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="orig_2x1.gif"
-       ><IMG SRC="orig_2x1.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="orig_4x1.gif"
-       ><IMG SRC="orig_4x1.gif"
-             ALIGN=middle VSPACE=0 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="orig_6x1.gif"
-       ><IMG SRC="orig_6x1.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="orig_8x1.gif"
-       ><IMG SRC="orig_8x1.gif"
-             ALIGN=middle VSPACE=0 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-Note the 'hack'-like nature using a '<CODE>x1</CODE>' number to allow the
-addition of these dithering patterns. </P>
-
-Also note that at this time "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#ordered-dither" >-ordered-dither</A></CODE>" and
-"<CODE><A HREF="https://imagemagick.org/command-line-options/#random-dither"
->-random-dither</A></CODE>" operators were aliases for each other, which is
-why this restriction existed.   But it also created a horrible 'fall-back'
-situation, in that if the arguments for "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#ordered-dither" >-ordered-dither</A></CODE>" was
-wrong, IM would do a "<CODE><A HREF="https://imagemagick.org/command-line-options/#random-dither"
->-random-dither</A></CODE>" using a very bad set of argument, rather than give
-the user an error. </P>
-
-<HR><!-- ---------------------------------------------------------------- -->
-
-<H2>Ordered Dither Threshold Maps Expansion (and naming)</H2>
-
-From IM v6.2.9-7, the above changed, to allow the use of more symbolic
-selection of the ordered dither threshold maps, with IM returning an error if
-no map was selected rather than falling back to the disasterious "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#random-dither" >-random-dither</A></CODE>"
-operator.  </P>
-
-First of all, all the threshold maps used for the ordered dither patterns were
-checked and updated to produce a better result for the specified style. </P>
-
-For example compare these new "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#ordered-dither" >-ordered-dither</A></CODE>"
-threshold map results...
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick logo.png    -ordered-dither o3x3    logo_o3x3.gif
-    magick logo.png    -ordered-dither o4x4    logo_o4x4.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="logo_o3x3.gif"
-       ><IMG SRC="logo_o3x3.gif"
-             ALIGN=middle VSPACE=5 HSPACE=25 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="logo_o4x4.gif"
-       ><IMG SRC="logo_o4x4.gif"
-             ALIGN=middle VSPACE=5 HSPACE=25 BORDER=1 ALT="[IM Output]"></A>
-</DIV>
-...to what the previous threshold maps produced...
-<DIV ALIGN=center>
-    <A HREF="logo_3x3.gif"
-       ><IMG SRC="logo_3x3.gif"
-             ALIGN=middle VSPACE=5 HSPACE=25 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="logo_4x4.gif"
-       ><IMG SRC="logo_4x4.gif"
-             ALIGN=middle VSPACE=5 HSPACE=25 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-As you can see the re-developed and checked threshold maps produce a distictly
-better diffused pixel dither pattern. </P>
-
-And here is the new expanded set of  built-in ordered dither threshold map
-arguments, and the new names for selecting the threshold map to use.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    # Threshold Non-Dither / Minimal Checkerboard Dither
-    magick gradient.png   -ordered-dither threshold  od_threshold.gif
-    magick gradient.png   -ordered-dither checks     od_checks.gif
-    # Diffused Pixel Dither
-    magick gradient.png   -ordered-dither o2x2       od_o2x2.gif
-    magick gradient.png   -ordered-dither o3x3       od_o3x3.gif
-    magick gradient.png   -ordered-dither o4x4       od_o4x4.gif
-    magick gradient.png   -ordered-dither o8x8       od_o8x8.gif
-    # Halftone Screen (45 degree angle)
-    magick gradient.png   -ordered-dither h4x4a      od_h4x4a.gif
-    magick gradient.png   -ordered-dither h6x6a      od_h6x6a.gif
-    magick gradient.png   -ordered-dither h8x8a      od_h8x8a.gif
-    # Halftone Screen (orthogonal)
-    magick gradient.png   -ordered-dither h4x4o      od_h4x4o.gif
-    magick gradient.png   -ordered-dither h6x6o      od_h6x6o.gif
-    magick gradient.png   -ordered-dither h8x8o      od_h8x8o.gif
-    magick gradient.png   -ordered-dither h16x16o    od_h16x16o.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="od_threshold.gif"
-       ><IMG SRC="od_threshold.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_checks.gif"
-       ><IMG SRC="od_checks.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-<HR WIDTH=20% ALIGN=center>
-    <A HREF="od_o2x2.gif"
-       ><IMG SRC="od_o2x2.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_o3x3.gif"
-       ><IMG SRC="od_o3x3.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_o4x4.gif"
-       ><IMG SRC="od_o4x4.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_o8x8.gif"
-       ><IMG SRC="od_o8x8.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-<HR WIDTH=20% ALIGN=center>
-    <A HREF="od_h4x4a.gif"
-       ><IMG SRC="od_h4x4a.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_h6x6a.gif"
-       ><IMG SRC="od_h6x6a.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_h8x8a.gif"
-       ><IMG SRC="od_h8x8a.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-<HR WIDTH=20% ALIGN=center>
-    <A HREF="od_h4x4o.gif"
-       ><IMG SRC="od_h4x4o.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_h6x6o.gif"
-       ><IMG SRC="od_h6x6o.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_h8x8o.gif"
-       ><IMG SRC="od_h8x8o.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_h16x16o.gif"
-       ><IMG SRC="od_h16x16o.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-That is, a total of 13 different types of threshold maps.  Internally the code
-was designed to allow simple addition of more such maps in the future, and the
-development of the use of XML data file to read in such maps in a later stage.
-</P>
-
-Note the "<CODE>checks</CODE>" used to be called "<CODE>2x1</CODE>", as a
-halftone 2x2 pattern, however it is more than that. It represents the most
-minimal dither pattern posible, for all ordered dither patterns, one that only
-adds a single dither pattern between any two colors. </P>
-
-The "<CODE>threshold</CODE>" pattern is supplied as an equivelent to using a
-undithered "<CODE><A HREF="https://imagemagick.org/command-line-options/#posterize"
->-posterize</A></CODE>" operator, as well as a test map on the posterization
-aspects of the new "<CODE><A HREF="https://imagemagick.org/command-line-options/#ordered-dither"
->-ordered-dither</A></CODE>" function. (See next section)  </P>
-
-As part of backward compatibility, all the old
-'<CODE><I>{number}</I>x<I>{number}</I></CODE>' arguments have been made
-aliases to the appropriate 'named' threshold map above. They are now
-depreciated, but will always remain. </P>
-
-
-<HR><!-- ---------------------------------------------------------------- -->
-
-<A NAME="posterize"></A>
-<H2>Posterized Ordered Dither Expansion</H2>
-
-The above consolidation of "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#ordered-dither" >-ordered-dither</A></CODE>" code
-and the addition of the extra threshold mappings was not the primary purpose
-of the re-development of the operator.  </P>
-
-With some initial 'proof of concept' work using the "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#fx" >-fx</A></CODE>" operator (see below), I
-wanted to provide a ordered dithering between multiple levels of colors (as
-per the "<CODE><A HREF="https://imagemagick.org/command-line-options/#posterize"
->-posterize</A></CODE>"). </P>
-
-WHY? Because then you can generate a more deterministic dithering of images
-than you can achieve with 'error correction dithering'.  This is especially
-important for color reductions involving animations as you will not get
-problems from color differences between frames. </P>
-
-The posterization level is added to "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#ordered-dither" >-ordered-dither</A></CODE>"
-argument using commas, making this addition backward compatible with previous
-usage of the operator. </P>
-
-For example 'checks,6' will use a classic "web-safe" color map (see the
-"netscape:" built-in), but add one extra pseudo-level of color dithering the
-'checks' dither map between each level.  In other words even though only 6
-levels of color per channel is being used (producing 6^3 or 216 colors) the
-single dither pattern between levels increases the dither to and effective 11
-levels (producing and effective 11^3 or 1331 colors). </P>
-
-In this I plan to implement the extra levels with the following proprieties.
-<UL>
-<LI>What channels are operated on is controlled by the "-channels" setting.
-<LI>A single number is for all channels. EG: '6' for the "web-safe colormap".
-<LI>Multiple numbers allows you to use different level counts for each
-    channel.  EG: '8,8,4'  will implement a '332' ordered dithered colormap.
-<LI>If no numbers are given, fall back to a 2 level bitmap dither.
-<LI>A value of zero disables posterization of that color channel.
-</UL></P>
-
-For example, here is the same gray scale gradient first dithered using a 6 grey
-levels.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    # dithering between 6 grey levels
-    magick gradient.png   -ordered-dither threshold,6  od_threshold_6.gif
-    magick gradient.png   -ordered-dither checks,6     od_checks_6.gif
-    magick gradient.png   -ordered-dither o2x2,6       od_o2x2_6.gif
-    magick gradient.png   -ordered-dither o4x4,6       od_o4x4_6.gif
-    magick gradient.png   -ordered-dither o8x8,6       od_o8x8_6.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="od_threshold_6.gif"
-       ><IMG SRC="od_threshold_6.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_checks_6.gif"
-       ><IMG SRC="od_checks_6.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_o2x2_6.gif"
-       ><IMG SRC="od_o2x2_6.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_o4x4_6.gif"
-       ><IMG SRC="od_o4x4_6.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="od_o8x8_6.gif"
-       ><IMG SRC="od_o8x8_6.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV>
-
-Compare that to the original gradient...
-
-<DIV ALIGN=center>
-    <A HREF="gradient.png"
-       ><IMG SRC="gradient.png"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-As you can see even though only 6 colors are used, with ordered dithering you
-increase the effective number of colors used to define the gradient, to a
-point where you can be hard pressed to notice just how few colors were used!
-</P>
-
-Not only can you define the number of posterization levels for all channels,
-but you can specify the levels for each channel (as specified in "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#channels" >-channels</A></CODE>". For example, here
-we dithered the gradient using a special 332 color map (8 levels or red and
-green, 4 of blue) which defines a total of 256 colors.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick gradient.png   -ordered-dither o8x8,8,8,4   od_o8x8_884.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="od_o8x8_884.gif"
-       ><IMG SRC="od_o8x8_884.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-Because of the different number of color levels per channel, the above image
-is not made up of pure grey colors, but includes some bluish and yellowish
-pixels which cancels each other out to produce extra levels of greys. </P>
-
-Now compare a 'error correction dithered' posterization, with an 'ordered
-dithered' posterization of the IM logo at level 2, and level 6.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick logo.png   -posterize 2             logo_posterize_2.gif
-    magick logo.png   -ordered-dither o8x8     logo_o8x8_2.gif
-    magick logo.png   -posterize 6             logo_posterize_6.gif
-    magick logo.png   -ordered-dither o8x8,6   logo_o8x8_6.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="logo_posterize_2.gif"
-       ><IMG SRC="logo_posterize_2.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="logo_o8x8_2.gif"
-       ><IMG SRC="logo_o8x8_2.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    &nbsp; &nbsp; &nbsp; &nbsp;
-    <A HREF="logo_posterize_6.gif"
-       ><IMG SRC="logo_posterize_6.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-    <A HREF="logo_o8x8_6.gif"
-       ><IMG SRC="logo_o8x8_6.gif"
-             ALIGN=middle VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-Each set of images use the same set of colors, the first pair using the simple
-threshold set of 8 colors, with the second using the 6 level 'web-safe' color
-map.  The first image in each pair is pseudo-randomly 'error correction'
-dithered, the second is ordered dithered. </P>
-
-That means if a small change occurs the first will have almost the whole
-pattern of dithered colors within the image will change, while the second will
-only be modified wherever it was actually changed. In other words an ordered
-dithered posterization is much better for animations, that rely on finding the
-areas of change in images to reduce the overall animation size. </P>
-
-The 'error correction dithered' version however is generally regarded as
-better as it is more 'correct' color wise, and there is less patterns to
-attract the eye. </P>
-
-Also at this time you can not use ordered dithering between a random set of
-colors as you can with an 'error correction dither', but only between
-mathematically determined 'posterized' colors. </P>
-
-<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0 WIDTH=100%>
-<TR VALIGN=bottom><TD WIDTH=100% ALIGN=justify>
-
-Here is the logo ordered dithered against a '332' colormap
-
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 WIDTH=100% bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick logo.png   -ordered-dither o8x8,8,8,4     logo_o8x8_332.gif
-</samp></pre></TD></TR></TABLE></TD><TD>
-  <A HREF="logo_o8x8_332.gif"
-      ><IMG SRC="logo_o8x8_332.gif"
-            ALIGN=middle VSPACE=0 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</TD></TR></TABLE></P>
-
-The '332' colormap (8 levels of red and green, 4 levels of blue) is regarded
-as probably the best posterize colormap for a 256 color limit image. The off
-difference in channel levels producing a slightly better shading of colors for
-this cartoon like image. </P>
-
-Unfortunately this is not currently reproducible using the error correction
-dithered "<CODE><A HREF="https://imagemagick.org/command-line-options/#posterize"
->-posterize</A></CODE>" operator. </P>
-
-It was to produce this color map that the expansion of the "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#ordered-dither" >-ordered-dither</A></CODE>"
-operator, included the ability to specify separate levels for each color
-channel.  </P>
-
-<HR><!-- ---------------------------------------------------------------- -->
-
-<H2>XML data source for threshold maps</H2>
-
-This was a final addition to the Ordered Dither Upgrade, and combined with a
-revisement of all the XML data handling within IM by Cristy. </P>
-
-With this development you can now use a "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#list" >-list</A> threshold</CODE>" command to see
-exactly what maps are available to the "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#ordered-dither" >-ordered-dither</A></CODE>"
-operator. as well as use personal "<CODE>threshold.xml</CODE>" data files to
-define your own maps. </P>
-
-<HR><!-- ---------------------------------------------------------------- -->
-
-<A NAME="diy"></A>
-<H2>DIY New Othered-Dither Replacement</H2>
-
-<I>This is provided as a reference to the source and prototyping of the new
-posterized form of ordered dither functionality that was shown above. </I>
-</P>
-
-As part of using ImageMagick for my own images, I wanted to be able to design
-and use my own ordered dither patterns.  As such I figured out a equivalent
-ordered dither method using the extremely slow "<CODE><A
-HREF="https://imagemagick.org/command-line-options/#fx" >-fx</A></CODE>" operator. </P>
-
-For example  (repeat of <A HREF="../../quantize/#diy_horizontal" >DIY
-Horizontal Dither</A>)... </P>
-
-Here I created another set of dither pattern images, specifically to produce a
-interesting shadow shading effect.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    montage dpat_hlines.gif   -filter box   -geometry 30x20+5+0 \
-            -tile x1 -background none  -frame 3   dpat_hlines_images.gif
-    magick gradient:'[600x1]' -scale 600x24\! -negate \
-            dpat_hlines.gif   -virtual-pixel tile  -fx 'u[floor(13*u)+1]' \
-            dpat_hlines_gradient.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="dpat_hlines_images.gif"
-       ><IMG SRC="dpat_hlines_images.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=0 ALT="[IM Output]"></A>
-<BR><A HREF="dpat_hlines_gradient.gif"
-       ><IMG SRC="dpat_hlines_gradient.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-And here I apply it to generate a shadow pattern.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick -size 120x55 xc:white  -draw 'fill #777 ellipse 50,43 30,5 0,360' \
-            -motion-blur 0x15+180   -blur 0x2      sphere_shadow.png
-    magick sphere_shadow.png \
-            dpat_hlines.gif   -virtual-pixel tile  -fx 'u[floor(13*u)+1]' \
-            sphere_shadow_dither.gif
-    magick sphere_shadow_dither.gif   -fill red  -stroke firebrick \
-            -draw 'circle 35,25 35,5'     sphere_shadow_hlines.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="sphere_shadow.png"
-       ><IMG SRC="sphere_shadow.png"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-<IMG SRC="../../img_www/right.gif" WIDTH=20 HEIGHT=20 ALIGN=middle ALT="==>">
-    <A HREF="sphere_shadow_dither.gif"
-       ><IMG SRC="sphere_shadow_dither.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-<IMG SRC="../../img_www/right.gif" WIDTH=20 HEIGHT=20 ALIGN=middle ALT="==>">
-    <A HREF="sphere_shadow_hlines.gif"
-       ><IMG SRC="sphere_shadow_hlines.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-Now I converted Multi-Image Dither patterns, into and ordered dither threshold
-map.  Though this only works properly for complete sets of ordered dithered
-images.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    montage dpat_o2x2.gif   -filter box   -geometry 30x30+5+0 \
-            -tile x1 -background none  -frame 3   dpat_o2x2_images.gif
-    magick dpat_o2x2.gif  -delete 0 +append \
-            \( gradient:'[6x1]' -chop 1x0 -flop -chop 1x0 -scale 200% \) \
-            +matte +swap -compose CopyOpacity -composite \
-            -background none -crop 2x2 +repage -compose DstOver -flatten \
-            +matte dmap_o2x2.png
-    montage dmap_o2x2.png -filter box -geometry 30x30 -frame 3 dmap_o2x2_mag.png
-</samp></pre></TD></TR></TABLE>
-    <A HREF="dpat_o2x2.gif"
-       ><IMG SRC="dpat_o2x2_images.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=0 ALT="[IM Output]"></A>
-  <IMG SRC="../../img_www/right.gif" WIDTH=20 HEIGHT=20 ALIGN=middle ALT="==>">
-    <A HREF="dmap_o2x2.png"
-       ><IMG SRC="dmap_o2x2_mag.png"
-             ALIGN=middle VSPACE=0 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-Which can be applied using "<CODE><A HREF="https://imagemagick.org/command-line-options/#fx"
->-fx</A></CODE>". </P>
-
-Now we can dither our images using, just a single image, and a much simpler
-threshold comparison for each pixel rather than multiple images.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick gradient:'[600x1]' -scale 600x24\! -negate \
-            dmap_o2x2.png   -virtual-pixel tile  -fx 'u>=v' \
-            dmap_o2x2_gradient.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="dmap_o2x2.png"
-       ><IMG SRC="dmap_o2x2_mag.png"    WIDTH=20 HEIGHT=20
-             ALIGN=middle VSPACE=2 HSPACE=2 BORDER=1 ALT="[IM Output]"></A>
-<IMG SRC="../../img_www/right.gif" WIDTH=20 HEIGHT=20 ALIGN=middle ALT="==>">
-    <A HREF="dmap_o2x2_gradient.gif"
-       ><IMG SRC="dmap_o2x2_gradient.gif"
-             ALIGN=middle VSPACE=2 HSPACE=2 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-And an example of applying this map.
-
-<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0 WIDTH=100%>
-<TR VALIGN=top><TD WIDTH=100% ALIGN=justify>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 WIDTH=100% bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick logo.png \
-            dmap_o2x2.png   -virtual-pixel tile  -fx 'u>=v' \
-            diy_map_o2x2.gif
-</samp></pre></TD></TR></TABLE></TD><TD>
-  <A HREF="diy_map_o2x2.gif"
-      ><IMG SRC="diy_map_o2x2.gif"
-            ALIGN=middle VSPACE=0 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</TD></TR></TABLE></P>
-
-These were then expanded into posterized forms.
-
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    montage dpat_o2x2x6.gif   -filter box   -geometry 20x20+3+3 \
-            -tile x1 -background none  -frame 2   dpat_o2x2x6_images.gif
-    magick gradient:'[600x1]' -scale 600x20\! -negate \
-            dpat_o2x2x6.gif   -virtual-pixel tile  -fx 'u[floor(21*u)+1]' \
-            dpat_o2x2x6_gradient.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="dpat_o2x2x6.gif"
-       ><IMG SRC="dpat_o2x2x6_images.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=0 ALT="[IM Output]"></A>
-<BR><A HREF="dpat_o2x2x6_gradient.gif"
-       ><IMG SRC="dpat_o2x2x6_gradient.gif"
-             ALIGN=middle VSPACE=2 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0 WIDTH=100%>
-<TR VALIGN=bottom><TD WIDTH=100% ALIGN=justify>
-
-And here I apply it to each color channel of IM logo test image.
-
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 WIDTH=100% bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick logo.png \
-            dpat_o2x2x6.gif   -virtual-pixel tile  -fx 'u[floor(21*u)+1]' \
-            diy_ordered_2x2x6.gif
-</samp></pre></TD></TR></TABLE></TD><TD>
-  <A HREF="diy_ordered_2x2x6.gif"
-      ><IMG SRC="diy_ordered_2x2x6.gif"
-            ALIGN=middle VSPACE=0 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</TD></TR></TABLE></P>
-
-And finally I created a posterized form of ordered dither using a single
-binary threshold map.
-
+---
+title: "Ordered Dither Expansion Notes"
+description: "Study notes behind the ordered dither improvements added in version 6.2.9-8."
+parent_path: "/bugs/"
+---
+<p>The following is a demonstration before and after results and IM Examples development examples of a new or expanded aspect of ImageMagick.</p>
+<p>During the creation of the IM Examples for <a href="../../quantize/">Quantization and Dithering</a> I saw an opportunity to expand the ordered dither functionality to not only provide more ordered dither patterns, but also expand it to provide an ordered dithered posterization functionality.</p>
+<p>That is, allow not only bitmap dithering, but dithering between multiple color levels as per the <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> operator. See <a href="../../quantize/#posterize">Posterize, recolor using primary colors</a> for examples.</p>
+
+<h2 id="original-ordered-dither-threshold-maps">Original Ordered Dither Threshold Maps</h2>
+<p><em>This is section is a reference and will not be updated.</em></p>
+<p>This is what the IM <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator provided before the expansion of this operators functionality.</p>
+<pre class="im-code"><code>magick logo: -resize 40% -crop 100x100+105+50\!   logo.png
+magick logo.png    -ordered-dither 2x2    logo_2x2.gif
+magick logo.png    -ordered-dither 3x3    logo_3x3.gif
+magick logo.png    -ordered-dither 4x4    logo_4x4.gif</code></pre>
+<figure class="im-figure"><a href="logo.png"><img src="logo.png" alt="Example output: logo.png" loading="lazy"></a> <span class="im-op">→</span> <a href="logo_2x2.gif"><img src="logo_2x2.gif" alt="Example output: logo_2x2.gif" loading="lazy"></a> <a href="logo_3x3.gif"><img src="logo_3x3.gif" alt="Example output: logo_3x3.gif" loading="lazy"></a> <a href="logo_4x4.gif"><img src="logo_4x4.gif" alt="Example output: logo_4x4.gif" loading="lazy"></a></figure>
+<p>Note that ordered dither was able to, by default so a level 2 posterization of images. This will be the last time I look at this.</p>
+<p>Notice that it only provided these three ordered dither patterns, and these patterns had to be specified as numbers, representing the patterns tile size.</p>
+<p>Let's look at these patterns using gradients.</p>
+<pre class="im-code"><code>magick gradient:'[640x1]' -scale 640x30\! -negate    gradient.png
+magick gradient.png  -ordered-dither 2x2  orig_2x2.gif
+magick gradient.png  -ordered-dither 3x3  orig_3x3.gif
+magick gradient.png  -ordered-dither 4x4  orig_4x4.gif
+magick gradient.png  -ordered-dither 8x8  orig_8x8.gif</code></pre>
+<figure class="im-figure"><a href="orig_2x2.gif"><img src="orig_2x2.gif" alt="Example output: orig_2x2.gif" loading="lazy"></a> <a href="orig_3x3.gif"><img src="orig_3x3.gif" alt="Example output: orig_3x3.gif" loading="lazy"></a> <a href="orig_4x4.gif"><img src="orig_4x4.gif" alt="Example output: orig_4x4.gif" loading="lazy"></a> <a href="orig_8x8.gif"><img src="orig_8x8.gif" alt="Example output: orig_8x8.gif" loading="lazy"></a></figure>
+<p>The extra <code>8x8</code> ordered dither pattern was an existing ordered dither function that was only linked into the <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator with IM v6.2.9-2, under my suggestion.</p>
+<p>In version IM v6.2.8-6 some digital-halftone dither patterns was added by Glenn Randers-Pehrson.</p>
+<pre class="im-code"><code>magick gradient.png  -ordered-dither 2x1  orig_2x1.gif
+magick gradient.png  -ordered-dither 4x1  orig_4x1.gif
+magick gradient.png  -ordered-dither 6x1  orig_6x1.gif
+magick gradient.png  -ordered-dither 8x1  orig_8x1.gif</code></pre>
+<figure class="im-figure"><a href="orig_2x1.gif"><img src="orig_2x1.gif" alt="Example output: orig_2x1.gif" loading="lazy"></a> <a href="orig_4x1.gif"><img src="orig_4x1.gif" alt="Example output: orig_4x1.gif" loading="lazy"></a> <a href="orig_6x1.gif"><img src="orig_6x1.gif" alt="Example output: orig_6x1.gif" loading="lazy"></a> <a href="orig_8x1.gif"><img src="orig_8x1.gif" alt="Example output: orig_8x1.gif" loading="lazy"></a></figure>
+<p>Note the 'hack'-like nature using a <code>x1</code> number to allow the addition of these dithering patterns.</p>
+<p>Also note that at this time <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> and <code><a href="https://imagemagick.org/command-line-options/#random-dither">-random-dither</a></code> operators were aliases for each other, which is why this restriction existed. But it also created a horrible 'fall-back' situation, in that if the arguments for <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> was wrong, IM would do a <code><a href="https://imagemagick.org/command-line-options/#random-dither">-random-dither</a></code> using a very bad set of argument, rather than give the user an error.</p>
+
+<h2 id="ordered-dither-threshold-maps-expansion-and-naming">Ordered Dither Threshold Maps Expansion (and naming)</h2>
+<p>From IM v6.2.9-7, the above changed, to allow the use of more symbolic selection of the ordered dither threshold maps, with IM returning an error if no map was selected rather than falling back to the disastrous <code><a href="https://imagemagick.org/command-line-options/#random-dither">-random-dither</a></code> operator.</p>
+<p>First of all, all the threshold maps used for the ordered dither patterns were checked and updated to produce a better result for the specified style.</p>
+<p>For example compare these new <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> threshold map results:</p>
+<pre class="im-code"><code>magick logo.png    -ordered-dither o3x3    logo_o3x3.gif
+magick logo.png    -ordered-dither o4x4    logo_o4x4.gif</code></pre>
+<figure class="im-figure"><a href="logo_o3x3.gif"><img src="logo_o3x3.gif" alt="Example output: logo_o3x3.gif" loading="lazy"></a> <a href="logo_o4x4.gif"><img src="logo_o4x4.gif" alt="Example output: logo_o4x4.gif" loading="lazy"></a></figure>
+<p>...to what the previous threshold maps produced:</p>
+<figure class="im-figure"><a href="logo_3x3.gif"><img src="logo_3x3.gif" alt="Example output: logo_3x3.gif" loading="lazy"></a> <a href="logo_4x4.gif"><img src="logo_4x4.gif" alt="Example output: logo_4x4.gif" loading="lazy"></a></figure>
+<p>As you can see the re-developed and checked threshold maps produce a distinctly better diffused pixel dither pattern.</p>
+<p>And here is the new expanded set of built-in ordered dither threshold map arguments, and the new names for selecting the threshold map to use.</p>
+<pre class="im-code"><code># Threshold Non-Dither / Minimal Checkerboard Dither
+magick gradient.png   -ordered-dither threshold  od_threshold.gif
+magick gradient.png   -ordered-dither checks     od_checks.gif
+# Diffused Pixel Dither
+magick gradient.png   -ordered-dither o2x2       od_o2x2.gif
+magick gradient.png   -ordered-dither o3x3       od_o3x3.gif
+magick gradient.png   -ordered-dither o4x4       od_o4x4.gif
+magick gradient.png   -ordered-dither o8x8       od_o8x8.gif
+# Halftone Screen (45 degree angle)
+magick gradient.png   -ordered-dither h4x4a      od_h4x4a.gif
+magick gradient.png   -ordered-dither h6x6a      od_h6x6a.gif
+magick gradient.png   -ordered-dither h8x8a      od_h8x8a.gif
+# Halftone Screen (orthogonal)
+magick gradient.png   -ordered-dither h4x4o      od_h4x4o.gif
+magick gradient.png   -ordered-dither h6x6o      od_h6x6o.gif
+magick gradient.png   -ordered-dither h8x8o      od_h8x8o.gif
+magick gradient.png   -ordered-dither h16x16o    od_h16x16o.gif</code></pre>
+<figure class="im-figure"><a href="od_threshold.gif"><img src="od_threshold.gif" alt="Example output: od_threshold.gif" loading="lazy"></a> <a href="od_checks.gif"><img src="od_checks.gif" alt="Example output: od_checks.gif" loading="lazy"></a></figure>
+<hr>
+<figure class="im-figure"><a href="od_o2x2.gif"><img src="od_o2x2.gif" alt="Example output: od_o2x2.gif" loading="lazy"></a> <a href="od_o3x3.gif"><img src="od_o3x3.gif" alt="Example output: od_o3x3.gif" loading="lazy"></a> <a href="od_o4x4.gif"><img src="od_o4x4.gif" alt="Example output: od_o4x4.gif" loading="lazy"></a> <a href="od_o8x8.gif"><img src="od_o8x8.gif" alt="Example output: od_o8x8.gif" loading="lazy"></a></figure>
+<hr>
+<figure class="im-figure"><a href="od_h4x4a.gif"><img src="od_h4x4a.gif" alt="Example output: od_h4x4a.gif" loading="lazy"></a> <a href="od_h6x6a.gif"><img src="od_h6x6a.gif" alt="Example output: od_h6x6a.gif" loading="lazy"></a> <a href="od_h8x8a.gif"><img src="od_h8x8a.gif" alt="Example output: od_h8x8a.gif" loading="lazy"></a></figure>
+<hr>
+<figure class="im-figure"><a href="od_h4x4o.gif"><img src="od_h4x4o.gif" alt="Example output: od_h4x4o.gif" loading="lazy"></a> <a href="od_h6x6o.gif"><img src="od_h6x6o.gif" alt="Example output: od_h6x6o.gif" loading="lazy"></a> <a href="od_h8x8o.gif"><img src="od_h8x8o.gif" alt="Example output: od_h8x8o.gif" loading="lazy"></a> <a href="od_h16x16o.gif"><img src="od_h16x16o.gif" alt="Example output: od_h16x16o.gif" loading="lazy"></a></figure>
+<p>That is, a total of 13 different types of threshold maps. Internally the code was designed to allow simple addition of more such maps in the future, and the development of the use of XML data file to read in such maps in a later stage.</p>
+<p>Note the <code>checks</code> used to be called <code>2x1</code>, as a halftone 2x2 pattern, however it is more than that. It represents the most minimal dither pattern possible, for all ordered dither patterns, one that only adds a single dither pattern between any two colors.</p>
+<p>The <code>threshold</code> pattern is supplied as an equivalent to using an undithered <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> operator, as well as a test map on the posterization aspects of the new <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> function. (See next section)</p>
+<p>As part of backward compatibility, all the old <code><em>{number}</em>x<em>{number}</em></code> arguments have been made aliases to the appropriate 'named' threshold map above. They are now depreciated, but will always remain.</p>
+
+<h2 id="posterize">Posterized Ordered Dither Expansion</h2>
+<p>The above consolidation of <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> code and the addition of the extra threshold mappings was not the primary purpose of the re-development of the operator.</p>
+<p>With some initial 'proof of concept' work using the <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code> operator (see below), I wanted to provide an ordered dithering between multiple levels of colors (as per the <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code>).</p>
+<p>WHY? Because then you can generate a more deterministic dithering of images than you can achieve with 'error correction dithering'. This is especially important for color reductions involving animations as you will not get problems from color differences between frames.</p>
+<p>The posterization level is added to <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> argument using commas, making this addition backward compatible with previous usage of the operator.</p>
+<p>For example 'checks,6' will use a classic "web-safe" color map (see the "Netscape:" built-in), but add one extra pseudo-level of color dithering the 'checks' dither map between each level. In other words even though only 6 levels of color per channel is being used (producing 6^3 or 216 colors) the single dither pattern between levels increases the dither to and effective 11 levels (producing and effective 11^3 or 1331 colors).</p>
+<p>In this I plan to implement the extra levels with the following proprieties.</p>
+<ul>
+<li>What channels are operated on is controlled by the "-channels" setting.</li>
+<li>A single number is for all channels. For example, '6' for the "web-safe colormap".</li>
+<li>Multiple numbers allows you to use different level counts for each channel. For example, '8,8,4' will implement a '332' ordered dithered colormap.</li>
+<li>If no numbers are given, fall back to a 2 level bitmap dither.</li>
+<li>A value of zero disables posterization of that color channel.</li>
+</ul>
+<p>For example, here is the same gray scale gradient first dithered using a 6 grey levels.</p>
+<pre class="im-code"><code># dithering between 6 grey levels
+magick gradient.png   -ordered-dither threshold,6  od_threshold_6.gif
+magick gradient.png   -ordered-dither checks,6     od_checks_6.gif
+magick gradient.png   -ordered-dither o2x2,6       od_o2x2_6.gif
+magick gradient.png   -ordered-dither o4x4,6       od_o4x4_6.gif
+magick gradient.png   -ordered-dither o8x8,6       od_o8x8_6.gif</code></pre>
+<figure class="im-figure"><a href="od_threshold_6.gif"><img src="od_threshold_6.gif" alt="Example output: od_threshold_6.gif" loading="lazy"></a> <a href="od_checks_6.gif"><img src="od_checks_6.gif" alt="Example output: od_checks_6.gif" loading="lazy"></a> <a href="od_o2x2_6.gif"><img src="od_o2x2_6.gif" alt="Example output: od_o2x2_6.gif" loading="lazy"></a> <a href="od_o4x4_6.gif"><img src="od_o4x4_6.gif" alt="Example output: od_o4x4_6.gif" loading="lazy"></a> <a href="od_o8x8_6.gif"><img src="od_o8x8_6.gif" alt="Example output: od_o8x8_6.gif" loading="lazy"></a></figure>
+<p>Compare that to the original gradient:</p>
+<figure class="im-figure"><a href="gradient.png"><img src="gradient.png" alt="Example output: gradient.png" loading="lazy"></a></figure>
+<p>As you can see even though only 6 colors are used, with ordered dithering you increase the effective number of colors used to define the gradient, to a point where you can be hard pressed to notice just how few colors were used!</p>
+<p>Not only can you define the number of posterization levels for all channels, but you can specify the levels for each channel (as specified in <code><a href="https://imagemagick.org/command-line-options/#channel">-channels</a></code>. For example, here we dithered the gradient using a special 332 color map (8 levels or red and green, 4 of blue) which defines a total of 256 colors.</p>
+<pre class="im-code"><code>magick gradient.png   -ordered-dither o8x8,8,8,4   od_o8x8_884.gif</code></pre>
+<figure class="im-figure"><a href="od_o8x8_884.gif"><img src="od_o8x8_884.gif" alt="Example output: od_o8x8_884.gif" loading="lazy"></a></figure>
+<p>Because of the different number of color levels per channel, the above image is not made up of pure grey colors, but includes some bluish and yellowish pixels which cancels each other out to produce extra levels of greys.</p>
+<p>Now compare a 'error correction dithered' posterization, with an 'ordered dithered' posterization of the IM logo at level 2, and level 6.</p>
+<pre class="im-code"><code>magick logo.png   -posterize 2             logo_posterize_2.gif
+magick logo.png   -ordered-dither o8x8     logo_o8x8_2.gif
+magick logo.png   -posterize 6             logo_posterize_6.gif
+magick logo.png   -ordered-dither o8x8,6   logo_o8x8_6.gif</code></pre>
+<figure class="im-figure"><a href="logo_posterize_2.gif"><img src="logo_posterize_2.gif" alt="Example output: logo_posterize_2.gif" loading="lazy"></a> <a href="logo_o8x8_2.gif"><img src="logo_o8x8_2.gif" alt="Example output: logo_o8x8_2.gif" loading="lazy"></a> &nbsp; <a href="logo_posterize_6.gif"><img src="logo_posterize_6.gif" alt="Example output: logo_posterize_6.gif" loading="lazy"></a> <a href="logo_o8x8_6.gif"><img src="logo_o8x8_6.gif" alt="Example output: logo_o8x8_6.gif" loading="lazy"></a></figure>
+<p>Each set of images use the same set of colors, the first pair using the simple threshold set of 8 colors, with the second using the 6 level 'web-safe' color map. The first image in each pair is pseudo-randomly 'error correction' dithered, the second is ordered dithered.</p>
+<p>That means if a small change occurs the first will have almost the whole pattern of dithered colors within the image will change, while the second will only be modified wherever it was actually changed. In other words an ordered dithered posterization is much better for animations, that rely on finding the areas of change in images to reduce the overall animation size.</p>
+<p>The 'error correction dithered' version however is generally regarded as better as it is more 'correct' color wise, and there is less patterns to attract the eye.</p>
+<p>Also at this time you cannot use ordered dithering between a random set of colors as you can with an 'error correction dither', but only between mathematically determined 'posterized' colors.</p>
+<p>Here is the logo ordered dithered against a '332' colormap</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick logo.png   -ordered-dither o8x8,8,8,4     logo_o8x8_332.gif</code></pre>
+</div>
+<figure class="im-output"><a href="logo_o8x8_332.gif"><img src="logo_o8x8_332.gif" alt="Example output: logo_o8x8_332.gif" loading="lazy"></a></figure>
+</div>
+<p>The '332' colormap (8 levels of red and green, 4 levels of blue) is regarded as probably the best posterize colormap for a 256 color limit image. The off difference in channel levels producing a slightly better shading of colors for this cartoon like image.</p>
+<p>Unfortunately this is not currently reproducible using the error correction dithered <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> operator.</p>
+<p>It was to produce this color map that the expansion of the <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator, included the ability to specify separate levels for each color channel.</p>
+
+<h2 id="xml-data-source-for-threshold-maps">XML data source for threshold maps</h2>
+<p>This was a final addition to the Ordered Dither Upgrade, and combined with a revision of all the XML data handling within IM by Cristy.</p>
+<p>With this development you can now use a <code><a href="https://imagemagick.org/command-line-options/#list">-list</a> threshold</code> command to see exactly what maps are available to the <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator. As well as use personal <code>threshold.xml</code> data files to define your own maps.</p>
+
+<h2 id="diy">DIY New Othered-Dither Replacement</h2>
+<p><em>This is provided as a reference to the source and prototyping of the new posterized form of ordered dither functionality that was shown above.</em></p>
+<p>As part of using ImageMagick for my own images, I wanted to be able to design and use my own ordered dither patterns. As such I figured out an equivalent ordered dither method using the extremely slow <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code> operator.</p>
+<p>For example (repeat of <a href="../../quantize/#diy_horizontal">DIY Horizontal Dither</a>)...</p>
+<p>Here I created another set of dither pattern images, specifically to produce an interesting shadow shading effect.</p>
+<pre class="im-code"><code>montage dpat_hlines.gif   -filter box   -geometry 30x20+5+0 \
+        -tile x1 -background none  -frame 3   dpat_hlines_images.gif
+magick gradient:'[600x1]' -scale 600x24\! -negate \
+        dpat_hlines.gif   -virtual-pixel tile  -fx 'u[floor(13*u)+1]' \
+        dpat_hlines_gradient.gif</code></pre>
+<figure class="im-figure"><a href="dpat_hlines_images.gif"><img src="dpat_hlines_images.gif" alt="Example output: dpat_hlines_images.gif" loading="lazy"></a> <br><a href="dpat_hlines_gradient.gif"><img src="dpat_hlines_gradient.gif" alt="Example output: dpat_hlines_gradient.gif" loading="lazy"></a></figure>
+<p>And here I apply it to generate a shadow pattern.</p>
+<pre class="im-code"><code>magick -size 120x55 xc:white  -draw 'fill #777 ellipse 50,43 30,5 0,360' \
+        -motion-blur 0x15+180   -blur 0x2      sphere_shadow.png
+magick sphere_shadow.png \
+        dpat_hlines.gif   -virtual-pixel tile  -fx 'u[floor(13*u)+1]' \
+        sphere_shadow_dither.gif
+magick sphere_shadow_dither.gif   -fill red  -stroke firebrick \
+        -draw 'circle 35,25 35,5'     sphere_shadow_hlines.gif</code></pre>
+<figure class="im-figure"><a href="sphere_shadow.png"><img src="sphere_shadow.png" alt="Example output: sphere_shadow.png" loading="lazy"></a> <span class="im-op">→</span> <a href="sphere_shadow_dither.gif"><img src="sphere_shadow_dither.gif" alt="Example output: sphere_shadow_dither.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="sphere_shadow_hlines.gif"><img src="sphere_shadow_hlines.gif" alt="Example output: sphere_shadow_hlines.gif" loading="lazy"></a></figure>
+<p>Now I converted Multi-Image Dither patterns, into and ordered dither threshold map. Though this only works properly for complete sets of ordered dithered images.</p>
+<pre class="im-code"><code>montage dpat_o2x2.gif   -filter box   -geometry 30x30+5+0 \
+        -tile x1 -background none  -frame 3   dpat_o2x2_images.gif
+magick dpat_o2x2.gif  -delete 0 +append \
+        \( gradient:'[6x1]' -chop 1x0 -flop -chop 1x0 -scale 200% \) \
+        +matte +swap -compose CopyOpacity -composite \
+        -background none -crop 2x2 +repage -compose DstOver -flatten \
+        +matte dmap_o2x2.png
+montage dmap_o2x2.png -filter box -geometry 30x30 -frame 3 dmap_o2x2_mag.png</code></pre>
+<figure class="im-figure"><a href="dpat_o2x2.gif"><img src="dpat_o2x2_images.gif" alt="Example output: dpat_o2x2_images.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="dmap_o2x2.png"><img src="dmap_o2x2_mag.png" alt="Example output: dmap_o2x2_mag.png" loading="lazy"></a></figure>
+<p>Which can be applied using <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code>.</p>
+<p>Now we can dither our images using, just a single image, and a much simpler threshold comparison for each pixel rather than multiple images.</p>
+<pre class="im-code"><code>magick gradient:'[600x1]' -scale 600x24\! -negate \
+        dmap_o2x2.png   -virtual-pixel tile  -fx 'u&gt;=v' \
+        dmap_o2x2_gradient.gif</code></pre>
+<figure class="im-figure"><a href="dmap_o2x2.png"><img src="dmap_o2x2_mag.png" width="20" height="20" alt="Example output: dmap_o2x2_mag.png" loading="lazy"></a> <span class="im-op">→</span> <a href="dmap_o2x2_gradient.gif"><img src="dmap_o2x2_gradient.gif" alt="Example output: dmap_o2x2_gradient.gif" loading="lazy"></a></figure>
+<p>And an example of applying this map.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick logo.png \
+        dmap_o2x2.png   -virtual-pixel tile  -fx 'u&gt;=v' \
+        diy_map_o2x2.gif</code></pre>
+</div>
+<figure class="im-output"><a href="diy_map_o2x2.gif"><img src="diy_map_o2x2.gif" alt="Example output: diy_map_o2x2.gif" loading="lazy"></a></figure>
+</div>
+<p>These were then expanded into posterized forms.</p>
+<pre class="im-code"><code>montage dpat_o2x2x6.gif   -filter box   -geometry 20x20+3+3 \
+        -tile x1 -background none  -frame 2   dpat_o2x2x6_images.gif
+magick gradient:'[600x1]' -scale 600x20\! -negate \
+        dpat_o2x2x6.gif   -virtual-pixel tile  -fx 'u[floor(21*u)+1]' \
+        dpat_o2x2x6_gradient.gif</code></pre>
+<figure class="im-figure"><a href="dpat_o2x2x6.gif"><img src="dpat_o2x2x6_images.gif" alt="Example output: dpat_o2x2x6_images.gif" loading="lazy"></a> <br><a href="dpat_o2x2x6_gradient.gif"><img src="dpat_o2x2x6_gradient.gif" alt="Example output: dpat_o2x2x6_gradient.gif" loading="lazy"></a></figure>
+<p>And here I apply it to each color channel of IM logo test image.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick logo.png \
+        dpat_o2x2x6.gif   -virtual-pixel tile  -fx 'u[floor(21*u)+1]' \
+        diy_ordered_2x2x6.gif</code></pre>
+</div>
+<figure class="im-output"><a href="diy_ordered_2x2x6.gif"><img src="diy_ordered_2x2x6.gif" alt="Example output: diy_ordered_2x2x6.gif" loading="lazy"></a></figure>
+</div>
+<p>And finally I created a posterized form of ordered dither using a single binary threshold map.</p>
 <!--
 Debugging Commands for multi-level
     # l = level                   p = levels in threhold map
@@ -666,40 +216,15 @@ Debugging Commands for multi-level
             -fx "((v&lt;(u*$d-floor(u*$d/$p)*$p)/$t)+floor(u*$d/$p))/$g" \
             dpat_o2x2x3_gradient.gif
 -->
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    map=dmap_o2x2.png;    levels=6; \
-    g=`expr $levels - 1`; \
-    p=`magick $map -unique-colors -format %w info:`; \
-    t=`expr $p + 1`;  d=`expr $g \* $p + 1`; \
-    magick gradient:'[600x1]' -scale 600x20\! -negate \
-            -virtual-pixel tile    $map  \
-            -fx "((((u*$d-floor(u*$d/$p)*$p)/$t)>=v)+floor(u*$d/$p))/$g" \
-            diy_o2x2_l6_gradient.gif
-</samp></pre></TD></TR></TABLE>
-    <A HREF="dmap_o2x2.png"
-       ><IMG SRC="dmap_o2x2_mag.png"    WIDTH=20 HEIGHT=20
-             ALIGN=middle VSPACE=2 HSPACE=2 BORDER=1 ALT="[IM Output]"></A>
-<IMG SRC="../../img_www/right.gif" WIDTH=20 HEIGHT=20 ALIGN=middle ALT="==>">
-    <A HREF="diy_o2x2_l6_gradient.gif"
-       ><IMG SRC="diy_o2x2_l6_gradient.gif"
-             ALIGN=middle VSPACE=2 HSPACE=2 BORDER=1 ALT="[IM Output]"></A>
-</DIV></P>
-
-It is the mathematics developed for this final, posterization ordered dither
-from a single threshold map, that was encoded to produce the new
-<CODE>OrderedPosterizeImage()</CODE>, function defined above.  </P>
-
-</DIV></P>
-<HR><!-- ---------------------------------------------------------------- -->
-<ADDRESS>
-Created: 18 September 2006 (from 'quantize' example page) <BR>
-Updated: 24 September 2006 <BR>
-Author: <A HREF="https://antofthy.gitlab.io/anthony.html"
-        >Anthony Thyssen</A>, &lt;Anthony.Thyssen&#64;gmail.com&gt;<BR>
-Examples Generated with:
-        <IMG SRC="version.gif" ALIGN=absmiddle ALT="[version image]"><BR>
-URL: <CODE>https://usage.imagemagick.org/bug/ordered-dither/</CODE>
-</ADDRESS></BODY></HTML>
-
+<pre class="im-code"><code>map=dmap_o2x2.png;    levels=6; \
+g=`expr $levels - 1`; \
+p=`magick $map -unique-colors -format %w info:`; \
+t=`expr $p + 1`;  d=`expr $g \* $p + 1`; \
+magick gradient:'[600x1]' -scale 600x20\! -negate \
+        -virtual-pixel tile    $map  \
+        -fx "((((u*$d-floor(u*$d/$p)*$p)/$t)&gt;=v)+floor(u*$d/$p))/$g" \
+        diy_o2x2_l6_gradient.gif</code></pre>
+<figure class="im-figure"><a href="dmap_o2x2.png"><img src="dmap_o2x2_mag.png" width="20" height="20" alt="Example output: dmap_o2x2_mag.png" loading="lazy"></a> <span class="im-op">→</span> <a href="diy_o2x2_l6_gradient.gif"><img src="diy_o2x2_l6_gradient.gif" alt="Example output: diy_o2x2_l6_gradient.gif" loading="lazy"></a></figure>
+<p>It is the mathematics developed for this final, posterization ordered dither from a single threshold map, that was encoded to produce the new <code>OrderedPosterizeImage()</code>, function defined above.</p>
+<hr>
+<p>Created: 18 September 2006 (from 'quantize' example page) <br> Updated: 24 September 2006 <br> Author: <a href="https://antofthy.gitlab.io/anthony.html">Anthony Thyssen</a>, &lt;Anthony.Thyssen@gmail.com&gt;<br> Examples Generated with: <img src="version.gif" alt="version image: version.gif" loading="lazy"><br> URL: <code>https://usage.imagemagick.org/bug/ordered-dither/</code></p>

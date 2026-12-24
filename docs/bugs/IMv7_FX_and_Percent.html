@@ -1,94 +1,83 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"/>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  <title>Future Development -- ImageMagick Examples</title>
-  <link rel="icon" href="../../img_www/favicon.ico" type="image/x-icon">
-  <link rel="shortcut" href="../../img_www/favicon.ico" type="image/x-icon">
-  <link rel="canonical" href="https://usage.imagemagick.org/bugs/future/"><!--[if gte IE 5.5000]><![if lt IE 7.0000]>
-<script type="text/javascript" src="../../img_www/pngfix.js"></script>
-<![endif]><![endif]-->
-</head>
-<body>
-  <main class="container mx-auto px-3 py-4" style="max-width: 800px" role="main">
-    <div class="magick-template">
-      <div class="magick-header">
-        <h1>ImageMagick v7 --<br>
-        <img src="../../img_www/space.gif" width="50" height="1"> Percent Escapes and FX Expression Development</h1>
-        <dl>
-          <dt><b>Index</b></dt>
-          <dt>
-            <a href="../"><img src="../img_www/granitesm_left.gif" border="0" width="15" height="15"> ImageMagick Examples Preface and Index</a>
-          </dt>
-          <dt>
-            <a href="./"><img src="../img_www/granitesm_left.gif" border="0" width="15" height="15"> Known and Fixed Bugs Index</a>
-          </dt>
-        </dl>
-        <hr>
-        <!-- ---------------------------------------------------------------- -->
-        <a name="settings" id="settings"></a>
-        <h2>Use of percent escapes in ALL arguments (implemented in IMv7)</h2>This is a suggestion that popped up from quite a large number of sources, in many different forms. Basically it is a way of retrieving colors, and image widths and heights from images either in memory or on disk. Basically allow users to make use of escape substitution in all option arguments. The problem is, that 'percents' are also often used as special 'flags' in things like 'geometry' expressions, and as such should not expand. Settings could be used to hold... numbers, colors, arguments, method names, filenames, and even operational sequences (like a complex function).<br>
-        WARNING: some options have delayed percent escape expansion: For example "<code>-define</code>", "<code>-label</code>", "<code>-caption</code>", "<code>-comment</code>", "<code>-format</code>".&nbsp; These must store the given string, including all percent escapes, without modification. Note that "<code>-label</code>" is equivalent to "<code>-define label=...</code>" which does NOT perform any percent escapes until the define is actually used. (delayed escaping).
-        <h4>The Implemented Proposal....</h4>Proposal, allow percent escapes in all arguments, but restricts exactly when a percent escape is recognised. Specifically if the % is after a number, don't expand it, as it is a number percentage.
-        <pre>100%x30       rgb(100%,100%,100%,.5)</pre>More specifically: Expand percent escapes when there is no digit before it, unless followed by a '[' or escaped by another '%'. That allows you to override the percent after number rule. That is, these are expanded, or escaped... But these are expanded as percent escapes...
-        <pre>100%%     %wx%h      max=%[maximum]  100%[x]30 </pre>That is, the double percent is shrunk to a single percent (escape).<br>
-        While the others do not have a digit before it, or is followed by '['. Note that '<code>100%x30</code>' did not expand the '<code>x</code>', but '<code>100%[x]30</code>' does expand '<code>%[x]</code>' (X resolution or density). The BIG problem is it is overly complex, and may cause a few problems for DOS users which also use percent escapes in its scripting. However in general it will mean things just work as the user would expect in most situations. The only time it fails is if a number is given before the percent prefix character. Full Example in use...
-        <pre>
-magick -size 100x100 xc: -print '45%x\n' null:
+---
+title: "Percent Escapes and FX Expressions in Version 7"
+description: "Development notes on percent escapes in all arguments and FX expression handling."
+parent_path: "/bugs/"
+---
+<h2 id="settings">Use of percent escapes in <em>all</em> arguments (implemented in IMv7)</h2>
+<p>This is a suggestion that popped up from quite a large number of sources, in many different forms. Basically it is a way of retrieving colors, and image widths and heights from images either in memory or on disk.</p>
+<p>Basically allow users to make use of escape substitution in all option arguments.</p>
+<p>The problem is, that 'percents' are also often used as special 'flags' in things like 'geometry' expressions, and as such should not expand.</p>
+<p>Settings could be used to hold... numbers, colors, arguments, method names, filenames, and even operational sequences (like a complex function).</p>
+<p>Warning: some options have delayed percent escape expansion: For example <code>-define</code>, <code>-label</code>, <code>-caption</code>, <code>-comment</code>, <code>-format</code>.&nbsp; These must store the given string, including all percent escapes, without modification.</p>
+<p>Note that <code>-label</code> is equivalent to <code>-define label=...</code> which does <em>not</em> perform any percent escapes until the define is actually used. (delayed escaping).</p>
+<h4 id="the-implemented-proposal">The Implemented Proposal...</h4>
+<p>Proposal, allow percent escapes in all arguments, but restricts exactly when a percent escape is recognised. Specifically if the % is after a number, don't expand it, as it is a number percentage.</p>
+<pre class="im-code"><code>100%x30       rgb(100%,100%,100%,.5)</code></pre>
+<p>More specifically: Expand percent escapes when there is no digit before it, unless followed by a '[' or escaped by another '%'. That allows you to override the percent after number rule. That is, these are expanded, or escaped... But these are expanded as percent escapes:</p>
+<pre class="im-code"><code>100%%     %wx%h      max=%[maximum]  100%[x]30</code></pre>
+<p>That is, the double percent is shrunk to a single percent (escape).<br> While the others do not have a digit before it, or is followed by '['.</p>
+<p>Note that <code>100%x30</code> did not expand the <code>x</code>, but <code>100%[x]30</code> does expand <code>%[x]</code> (X resolution or density).</p>
+<p>The BIG problem is it is overly complex, and may cause a few problems for DOS users which also use percent escapes in its scripting. However in general it will mean things just work as the user would expect in most situations. The only time it fails is if a number is given before the percent prefix character.</p>
+<p>Full Example in use:</p>
+<pre class="im-code"><code>magick -size 100x100 xc: -print '45%x\n' null:
 45%x
 magick -size 100x100 xc: -print '45%[h]\n' null:
 45100
 magick -size 100x100 xc: -print '45x%h\n' null:
 45x100
 magick -size 100x100 xc: -print '%wx%h\n' null:
-100x100
-</pre>
-        <hr>
-        <!-- ---------------------------------------------------------------- -->
-        <a name="expand" id="expand"></a>
-        <h2>Expansions to Percent Escapes...</h2>Suggestions to alleviate some smaller existing problems with percent escapes.
-        <ul>
-          <li>Allow "<code>%[w]</code>" to be equivalent to just "<code>%w</code>", currently this does NOT work. Note that "<code>%[width]</code>" does NOT mean the same thing! That is, the original width of the image, not the current width.</li>
-          <li>Access to more attributes and especially operational settings. For example "<code>%[fill]</code>", "<code>%[background]</code>", "<code>%[mattecolor]</code>".</li>
-          <li>As part of this expansion "<code>-set background</code>" should be equivalent to "<code>-background</code>" command. In fact most settings may be handled in this way. Also remember the difference in usage of "<code>-define label=...</code>" vs "<code>-set label ...</code>".</li>
-          <li>Have alternative color string escapes beyond "<code>%[pixel:...]</code>" which returns either a color name or a rgb() value. For example "<code>%[rgb:...]</code>" and "<code>%[rgba:...]</code>" which forces the color output to the '<code>rgb(...)</code>' forms. And "<code>%[hexcolor:...]</code>" for the colorspace independent '<code>#......</code>' form. <b>-- NOT implemented</b></li>
-        </ul>
-        <hr>
-        <!-- ---------------------------------------------------------------- -->
-        From this point things have not been implemented
-        <hr>
-        <!-- ---------------------------------------------------------------- -->
-        <a name="problems" id="problems"></a>
-        <h2>Other Existing Problems (IMv7)...</h2>
-        <ul>
-          <li>Inter-Image Propriety Copying... You currently can not access say the comment of image 3 to use in setting the comment of image 1.</li>
-          <li>Multi-Image String selection... You can not select strings based on some number, for example you can not implement something like the pseudo-code<br>
-          <code>&nbsp; &nbsp; &nbsp; if %w &gt; 500 then "too wide code", otherwise "normal code"</code> Perhaps a boolean string selector?<br>
-          <code>&nbsp; &nbsp; &nbsp; %[select: %[fx:w&gt;500] : %[value1] : %[value2] ]</code><br>
-          But that seems messy to me. Also that will not let you do selections by string compares!<br>
-          <code>&nbsp; &nbsp; &nbsp; if %m == 'JPG' then "Lossy", otherwise "non-Lossy"</code> On the other hand a selection of numbers and colors can be done using FX That is, this works...<br>
-          <code>&nbsp; &nbsp; &nbsp; %[pixel:w&gt;h?red:blue]</code><br>
-          or to only shrink images that are too wide...<br>
-          <code>&nbsp; &nbsp; &nbsp; -resize '%[fx: w&gt;500 ? 500 : w ]x'</code> Ideally both string handling (Percent escapes) and number mathematics (FX expressions) needs to be merged more fully. Some good macro handling of strings is needed.</li>
-        </ul>
-        <hr>
-        <!-- ---------------------------------------------------------------- -->
-        <a name="format" id="format"></a>
-        <h2>Formatting Percent Escapes...</h2>Currently there is only minimal formatting the number resulting from an FX expression using the -precision setting. You can not specify number of digits, leading spaces or alignment. Similarly there is no way to format a simple number percent escape such as %X exactly as you want. For example to always include leading numerical sign. Proposed Solution: '<code>%[...][format]</code>' where '...' is a normal percent escape and 'format' is a printf() format for a single floating point number or string. (could a integer %x format be allowed - for colors?) For example: '<code>%[w][%03g]</code>' image width containing least 3 digits, using leading zeros. Or '<code>%[fx:100*s.h/u.h][%06.2f]%%</code>' which calculates the percentage height relative to first image in the current image list, but outputting a string 6 digits long filled with leading zeros, and 2 decimal places, and a final percent symbol. For example the result of the above expression could be something like... "<code>098.30%</code>" This can also be used for string to space it out to X characters.<br>
-        For example.. %[background][%-20s] NOTE: in this sceme you will need to escape the '[' if the format is NOT what you want. EG: %[f]\[] Alternative... Use a %[..] printf style of string function.<br>
-        %[printf:format:argument]<br>
-        For example<br>
-        %[printf:%%03g:%w]<br>
-        this allows the formatting string and argument to also expanding percent escapes!Can %[..] handle nesting of %[..], and what of single ']' in strings?<br>
-        Would this mean to include % in the printf format you would need %%%% ?
-        <hr>
-        <!-- ---------------------------------------------------------------- -->
-        <a name="fx" id="fx"></a>
-        <h2>FX Expression handling</h2>
-        <pre>
-Initial Recommendations...
+100x100</code></pre>
+
+<h2 id="expand">Expansions to Percent Escapes...</h2>
+<p>Suggestions to alleviate some smaller existing problems with percent escapes.</p>
+<ul>
+<li>
+<p>Allow <code>%[w]</code> to be equivalent to just <code>%w</code>, currently this does <em>not</em> work.</p>
+<p>Note that <code>%[width]</code> does <em>not</em> mean the same thing! That is, the original width of the image, not the current width.</p>
+</li>
+<li>Access to more attributes and especially operational settings. For example <code>%[fill]</code>, <code>%[background]</code>, <code>%[mattecolor]</code>.</li>
+<li>
+<p>As part of this expansion <code>-set background</code> should be equivalent to <code>-background</code> command. In fact most settings may be handled in this way.</p>
+<p>Also remember the difference in usage of <code>-define label=...</code> vs <code>-set label ...</code>.</p>
+</li>
+<li>
+<p>Have alternative color string escapes beyond <code>%[pixel:...]</code> which returns either a color name or an RGB() value.</p>
+<p>For example <code>%[rgb:...]</code> and <code>%[rgba:...]</code> which forces the color output to the <code>rgb(...)</code> forms.</p>
+<p>And <code>%[hexcolor:...]</code> for the colorspace independent <code>#......</code> form. <strong>-- <em>not</em> implemented</strong></p>
+</li>
+</ul>
+<hr>
+<p>From this point things have not been implemented</p>
+
+<h2 id="problems">Other Existing Problems (IMv7)...</h2>
+<ul>
+<li>
+<p>Inter-Image Propriety Copying...</p>
+<p>You currently cannot access say the comment of image 3 to use in setting the comment of image 1.</p>
+</li>
+<li>
+<p>Multi-Image String selection... You cannot select strings based on some number, for example you cannot implement something like the pseudo-code<br><code>&nbsp; if %w &gt; 500 then "too wide code", otherwise "normal code"</code></p>
+<p>Perhaps a boolean string selector?<br><code>&nbsp; %[select: %[fx:w&gt;500] : %[value1] : %[value2] ]</code><br> But that seems messy to me.</p>
+<p>Also that will not let you do selections by string compares!<br><code>&nbsp; if %m == 'JPG' then "Lossy", otherwise "non-Lossy"</code></p>
+<p>On the other hand a selection of numbers and colors can be done using FX That is, this works...<br><code>&nbsp; %[pixel:w&gt;h?red:blue]</code><br> or to only shrink images that are too wide...<br><code>&nbsp; -resize '%[fx: w&gt;500 ? 500 : w ]x'</code></p>
+<p>Ideally both string handling (Percent escapes) and number mathematics (FX expressions) needs to be merged more fully.</p>
+<p>Some good macro handling of strings is needed.</p>
+</li>
+</ul>
+
+<h2 id="format">Formatting Percent Escapes...</h2>
+<p>Currently there is only minimal formatting the number resulting from an FX expression using the -precision setting. You cannot specify number of digits, leading spaces or alignment.</p>
+<p>Similarly there is no way to format a simple number percent escape such as %X exactly as you want. For example to always include leading numerical sign.</p>
+<p>Proposed Solution: <code>%[...][format]</code> where '...' is a normal percent escape and 'format' is a printf() format for a single floating point number or string. (could an integer %x format be allowed - for colors?)</p>
+<p>For example: <code>%[w][%03g]</code> image width containing least 3 digits, using leading zeros.</p>
+<p>Or <code>%[fx:100*s.h/u.h][%06.2f]%%</code> which calculates the percentage height relative to first image in the current image list, but outputting a string 6 digits long filled with leading zeros, and 2 decimal places, and a final percent symbol. For example the result of the above expression could be something like... <code>098.30%</code></p>
+<p>This can also be used for string to space it out to X characters.<br> For example. %[background][%-20s]</p>
+<p>Note: in this scheme you will need to escape the '[' if the format is <em>not</em> what you want. For example, %[f]\[] Alternative...</p>
+<p>Use a %[..] printf style of string function.<br> %[printf:format:argument]<br> For example<br> %[printf:%%03g:%w]<br> this allows the formatting string and argument to also expanding percent escapes!</p>
+<p>Can %[..] handle nesting of %[..], and what of single ']' in strings?<br> Would this mean to include % in the printf format you would need %%%% ?</p>
+
+<h2 id="fx">FX Expression handling</h2>
+<pre class="im-code"><code>Initial Recommendations...
 
   * FX access to image information, including user defined numerical
     'properties' and 'artifacts', possibly even evaluate expressions.
@@ -133,7 +122,7 @@ execution of arguments.  That is, what if FX expressions are found in
 a input string?
 
 ----
-<b>FX Access to Percent Escapes (simple numbers and colors)</b>
+<strong>FX Access to Percent Escapes (simple numbers and colors)</strong>
 
 
 For example  tint a image by the background color...
@@ -154,20 +143,4 @@ For example
    -background  '%[pixel: ( u.p{0,0} + %[fill] ) / 2  ]'
 
 So I need to make sure that percent escapes become savvy enough to allow
-embedded percent escapes
-
-</pre>
-        <hr>
-        <!-- ---------------------------------------------------------------- -->
-      </div>
-    </div>
-  </main>
-  <footer class="text-center pt-3 my-3 text-body-secondary border-top">
-    <div class="small">
-      Updated: 9 March 2012<br>
-      Author: <a href="https://antofthy.gitlab.io/anthony.html">Anthony Thyssen</a>, &lt;Anthony.Thyssen@gmail.com&gt;<br>
-      URL: <code>https://usage.imagemagick.org/bugs/IMv7_FX_and_Percent.html</code>
-    </div>
-  </footer>
-</body>
-</html>
+embedded percent escapes</code></pre>

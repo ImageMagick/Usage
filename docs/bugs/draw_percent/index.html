@@ -1,110 +1,39 @@
-<html lang="en"><HEAD>
-<meta charset="utf-8" >
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, shrink-to-fit=no" >
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"/>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-<TITLE>Draw Percent Bug -- ImageMagick Examples</TITLE>
-<LINK REL="icon" HREF="../../img_www/favicon.ico" type="image/x-icon">
-<LINK REL="shortcut" HREF="../../img_www/favicon.ico" type="image/x-icon">
-<LINK REL="canonical"
-      HREF="https://usage.imagemagick.org/bugs/draw_percent/">
-<!--[if gte IE 5.5000]><![if lt IE 7.0000]>
-<script type="text/javascript" src="../../img_www/pngfix.js"></script>
-<![endif]><![endif]-->
-</HEAD><BODY BGCOLOR="#B0C4DE">
+---
+title: "Draw Percent Bug"
+description: "Drawing percent characters in text. Fixed in version 6.2.4."
+parent_path: "/bugs/"
+---
+<p><strong>Note:</strong> Drawing Percent Characters is no longer an issue in IM, as percent <code>%</code> escapes were completely removed from all operators except <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code> for drawing text, and <code><a href="https://imagemagick.org/command-line-options/#label">-label</a></code> for <code>monatge</code> labels.</p>
+<p>This page is for reference for older IM users who may still have to deal with this bug. The examples on this page have not been re-created when/if the bug was fixed.</p>
 
-<H1>ImageMagick Examples -- <BR>
-    <IMG SRC="../../img_www/space.gif" width=50 height=1>
-    Drawing a Percent Bug - FIXED</H1>
-
-<div>
-
-<DL>
-<DT><B>Index</B>
-<DT><A HREF="../../"
-    ><IMG SRC="../../img_www/granitesm_left.gif" BORDER=0 WIDTH=15 HEIGHT=15
-    > ImageMagick Examples Preface and Index</A>
-<DT><A HREF="../"
-    ><IMG SRC="../../img_www/granitesm_left.gif" BORDER=0 WIDTH=15 HEIGHT=15
-    > Known and Fixed Bugs Index</A>
-</DL>
-
-<B>Note:</B> Drawing Percent Characters is no longer a issue in IM, as percent
-'<CODE>%</CODE>' escapes were completely removed from all operators except
-"<CODE><A HREF="https://imagemagick.org/command-line-options/#annotate" >-annotate</A></CODE>" for
-drawing text, and "<CODE><A HREF="https://imagemagick.org/command-line-options/#label"
->-label</A></CODE>" for "<CODE>monatge</CODE>" labels. </P>
-
-This page is for reference for older IM users who may still have to deal with
-this bug. The examples on this page have not been re-created when/if the bug
-was fixed.  </P>
-
-<HR><!-- ---------------------------------------------------------------- -->
-
-<A NAME="percent"></A>
-<H3>A Percent Problem</H3>
-
-The percent character '<CODE>%</CODE>' presents a different problem.  If you
-just use it, most likely it will draw onto the image just as you would expect.
-
-<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0 WIDTH=100% ALIGN=center>
-<TR><TD WIDTH=100% ALIGN=justify>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 WIDTH=100% bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick -size 250x50 xc:none  -box white  -pointsize 20 -gravity center \
-             -draw 'text 0,0 "  97%  "' \
-            -trim +repage -bordercolor white -border 5x0  draw_percent_ok.gif
-</CODE>&nbsp;</PRE></TD></TR></TABLE></TD><TD>
-    <A HREF="draw_percent_ok.gif"
-      ><IMG SRC="draw_percent_ok.gif"
-            ALIGN=right VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</TD></TR></TABLE></P>
-
-But if you follow the percent character by certain special characters like
-'<CODE>d</CODE>' the percent and that character disappears.
-
-<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0 WIDTH=100% ALIGN=center>
-<TR><TD WIDTH=100% ALIGN=justify>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 WIDTH=100% bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick -size 250x50 xc:none  -box white  -pointsize 20 -gravity center \
-             -draw 'text 0,0 "  abc%def  "' \
-            -trim +repage -bordercolor white -border 5x0  draw_percent_bad.gif
-</CODE>&nbsp;</PRE></TD></TR></TABLE></TD><TD>
-    <A HREF="draw_percent_bad.gif"
-      ><IMG SRC="draw_percent_bad.gif"
-            ALIGN=right VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</TD></TR></TABLE></P>
-
-The problem is that in the 'C' programming language "<CODE>%d</CODE>" is used
-for special purposes. so replaces the character sequence with something else,
-in this case nothing.  This could probably be regarded as a <B>bug</B>. </P>
-
-The work-a-round was to replace all drawn text percent symbols with two such
-symbols, EG "<CODE>%%</CODE>'.
-
-<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0 WIDTH=100% ALIGN=center>
-<TR><TD WIDTH=100% ALIGN=justify>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 WIDTH=100% bgcolor="#f8f8f8">
-<TR><TD><pre class="bg-light text-dark mx-4"><samp>
-    magick -size 250x50 xc:none  -box white  -pointsize 20 -gravity center \
-             -draw 'text 0,0 "  abc%%def  "' \
-            -trim +repage -bordercolor white -border 5x0  draw_percent_fixed.gif
-</CODE>&nbsp;</PRE></TD></TR></TABLE></TD><TD>
-    <A HREF="draw_percent_fixed.gif"
-      ><IMG SRC="draw_percent_fixed.gif"
-            ALIGN=right VSPACE=5 HSPACE=5 BORDER=1 ALT="[IM Output]"></A>
-</TD></TR></TABLE></P>
-
-</DIV>
-<HR><!-- ---------------------------------------------------------------- -->
-<ADDRESS>
-Created: 1 August 2005 <BR>
-Updated: 9 August 2005 <BR>
-Author: <A HREF="https://antofthy.gitlab.io/anthony.html"
-        >Anthony Thyssen</A>, &lt;Anthony.Thyssen&#64;gmail.com&gt;<BR>
-Examples Generated with:
-        <IMG SRC="version.gif" ALIGN=absmiddle ALT="[version image]"><BR>
-URL: <CODE>https://usage.imagemagick.org/bugs/draw_percent/</CODE>
-</ADDRESS></BODY></HTML>
-
+<h3 id="percent">A Percent Problem</h3>
+<p>The percent character <code>%</code> presents a different problem. If you just use it, most likely it will draw onto the image just as you would expect.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 250x50 xc:none  -box white  -pointsize 20 -gravity center \
+         -draw 'text 0,0 "  97%  "' \
+        -trim +repage -bordercolor white -border 5x0  draw_percent_ok.gif</code></pre>
+</div>
+<figure class="im-output"><a href="draw_percent_ok.gif"><img src="draw_percent_ok.gif" alt="Example output: draw_percent_ok.gif" loading="lazy"></a></figure>
+</div>
+<p>But if you follow the percent character by certain special characters like <code>d</code> the percent and that character disappears.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 250x50 xc:none  -box white  -pointsize 20 -gravity center \
+         -draw 'text 0,0 "  abc%def  "' \
+        -trim +repage -bordercolor white -border 5x0  draw_percent_bad.gif</code></pre>
+</div>
+<figure class="im-output"><a href="draw_percent_bad.gif"><img src="draw_percent_bad.gif" alt="Example output: draw_percent_bad.gif" loading="lazy"></a></figure>
+</div>
+<p>The problem is that in the 'C' programming language <code>%d</code> is used for special purposes, so replaces the character sequence with something else, in this case nothing. This could probably be regarded as a <strong>bug</strong>.</p>
+<p>The work-a-round was to replace all drawn text percent symbols with two such symbols, e.g. "<code>%%</code>'.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 250x50 xc:none  -box white  -pointsize 20 -gravity center \
+         -draw 'text 0,0 "  abc%%def  "' \
+        -trim +repage -bordercolor white -border 5x0  draw_percent_fixed.gif</code></pre>
+</div>
+<figure class="im-output"><a href="draw_percent_fixed.gif"><img src="draw_percent_fixed.gif" alt="Example output: draw_percent_fixed.gif" loading="lazy"></a></figure>
+</div>
+<hr>
+<p>Created: 1 August 2005 <br> Updated: 9 August 2005 <br> Author: <a href="https://antofthy.gitlab.io/anthony.html">Anthony Thyssen</a>, &lt;Anthony.Thyssen@gmail.com&gt;<br> Examples Generated with: <img src="version.gif" alt="version image: version.gif" loading="lazy"><br> URL: <code>https://usage.imagemagick.org/bugs/draw_percent/</code></p>

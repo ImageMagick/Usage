@@ -1,1258 +1,464 @@
 ---
-title: Backgrounds
----
-        <div>
-          <dl>
-            <dt>
-              <a href="../"><img src="../img_www/granitesm_left.gif" border="0" width="15" height="15"> ImageMagick Examples Preface and Index</a>
-            </dt>
-          </dl>This is a table of applying various transforms against some 'random' canvases, showing methods of producing interesting random backgrounds at whatever size you desire, whether it is a single large image, or a background tile for a web page. The table starts with the method used to generate the initial 'random' image used to generate all the other images shown. Just insert the various image 'transform' into the command, to magick the raw image into something similar to that shown. From there you can adjust the various setting yourself to produce exactly the type of background image you want. Be sure to read the notes at the end, before attempting to create your own examples. and please mail any interesting variations you may come across.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <th>Input Images :- Generator, Transform and Post-processing</th>
-              <td rowspan="100">&nbsp;</td>
-            </tr>
-            <tr>
-              <td align="center"><font size="-1"><i>Images results shown here were generated with a "<code>-noop</code>" null transform operator</i></font></td>
-            </tr>
-            <tr>
-              <td>Plasma Fractal <font size="-1"><i>(non-tiling canvas image)</i></font></td>
-            </tr>
-            <tr>
-              <td>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre><code>
-  magick -size 120x120  plasma:fractal fractal.png
-  magick fractal.png   <i>{..transform..}</i> \
-           -shave 20x20 +repage  -auto_level  <i>{result}</i>
-</code> </pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_noop.png"><img src="fractal_noop.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td>Random Noise <font size="-1"><i>(tilable background image)</i></font></td>
-            </tr>
-            <tr>
-              <td>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre><code>
+title: "Background Examples"
+description: "A visual catalog of recipes for generating random and tileable background images."
+sample: |
   magick -size 80x80 xc: +noise Random noise.png
-  magick noise.png -virtual-pixel tile  <i>{..transform..}</i> \
-          -auto_level  <i>{result}</i>
-</code> </pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td></td>
-              <td>
-                <a href="noise_noop.png"><img src="noise_noop.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td>Random Hex Tile <font size="-1"><i>(hex tile background image)</i></font></td>
-            </tr>
-            <tr>
-              <td>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre><code>
-  magick -size 50x80 xc: +noise Random -write mpr:rand \
-           -extent 100x80   -page +50-40 mpr:rand \
-           -page +50+40 mpr:rand -flatten  hextile.png
-  magick hextile.png -virtual-pixel tile  <i>{..transform..}</i> \
-          -auto_level    <i>{result}</i>
-</code> </pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td></td>
-              <td></td>
-              <td>
-                <a href="hextile_noop.png"><img src="hextile_noop.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td>&nbsp;</td>
-              <td></td>
-            </tr><!-- START -->
-            <tr>
-              <th>Basic Transforms</th>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="blur_raw" id="blur_raw">blur_raw</a> <font size="-1"><i>(no post -auto-level)</i></font>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x1</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_blur_raw.png"><img src="fractal_blur_raw.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_blur_raw.png"><img src="noise_blur_raw.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_blur_raw.png"><img src="hextile_blur_raw.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="blur_1" id="blur_1">blur_1</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x1</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_blur_1.png"><img src="fractal_blur_1.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_blur_1.png"><img src="noise_blur_1.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_blur_1.png"><img src="hextile_blur_1.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="blur_3" id="blur_3">blur_3</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x3</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_blur_3.png"><img src="fractal_blur_3.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_blur_3.png"><img src="noise_blur_3.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_blur_3.png"><img src="hextile_blur_3.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="blur_5" id="blur_5">blur_5</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x5</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_blur_5.png"><img src="fractal_blur_5.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_blur_5.png"><img src="noise_blur_5.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_blur_5.png"><img src="hextile_blur_5.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="blur_10" id="blur_10">blur_10</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_blur_10.png"><img src="fractal_blur_10.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_blur_10.png"><img src="noise_blur_10.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_blur_10.png"><img src="hextile_blur_10.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="intensity" id="intensity">intensity</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10  -colorspace Gray</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_intensity.png"><img src="fractal_intensity.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_intensity.png"><img src="noise_intensity.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_intensity.png"><img src="hextile_intensity.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="channel" id="channel">channel</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10  -fx G</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_channel.png"><img src="fractal_channel.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_channel.png"><img src="noise_channel.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_channel.png"><img src="hextile_channel.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="hues" id="hues">hues</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -auto-level -separate -background white \
-     -compose ModulusAdd -flatten -channel R -combine +channel \
-     -set colorspace HSB -colorspace RGB</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_hues.png"><img src="fractal_hues.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_hues.png"><img src="noise_hues.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_hues.png"><img src="hextile_hues.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <th>Shade Transforms</th>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="shade_raw" id="shade_raw">shade_raw</a> <font size="-1"><i>(no post -auto-level)</i></font>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_shade_raw.png"><img src="fractal_shade_raw.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_shade_raw.png"><img src="noise_shade_raw.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_shade_raw.png"><img src="hextile_shade_raw.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="shade" id="shade">shade</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_shade.png"><img src="fractal_shade.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_shade.png"><img src="noise_shade.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_shade.png"><img src="hextile_shade.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="shade_dimmed" id="shade_dimmed">shade_dimmed</a> <font size="-1"><i>(no post -auto-level)</i></font>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -shade 120x45 -auto-level -fill grey -colorize 40%</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_shade_dimmed.png"><img src="fractal_shade_dimmed.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_shade_dimmed.png"><img src="noise_shade_dimmed.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_shade_dimmed.png"><img src="hextile_shade_dimmed.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="shade_1" id="shade_1">shade_1</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x1 -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_shade_1.png"><img src="fractal_shade_1.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_shade_1.png"><img src="noise_shade_1.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_shade_1.png"><img src="hextile_shade_1.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="shade_2" id="shade_2">shade_2</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x2 -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_shade_2.png"><img src="fractal_shade_2.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_shade_2.png"><img src="noise_shade_2.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_shade_2.png"><img src="hextile_shade_2.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="shade_5" id="shade_5">shade_5</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x5 -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_shade_5.png"><img src="fractal_shade_5.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_shade_5.png"><img src="noise_shade_5.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_shade_5.png"><img src="hextile_shade_5.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="shade_10" id="shade_10">shade_10</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -fx G -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_shade_10.png"><img src="fractal_shade_10.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_shade_10.png"><img src="noise_shade_10.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_shade_10.png"><img src="hextile_shade_10.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <th>Emboss Transforms</th>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="emboss_1" id="emboss_1">emboss_1</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x5  -emboss 1</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_emboss_1.png"><img src="fractal_emboss_1.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_emboss_1.png"><img src="noise_emboss_1.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_emboss_1.png"><img src="hextile_emboss_1.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="emboss_1g" id="emboss_1g">emboss_1g</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x5  -emboss 1  -fx G</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_emboss_1g.png"><img src="fractal_emboss_1g.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_emboss_1g.png"><img src="noise_emboss_1g.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_emboss_1g.png"><img src="hextile_emboss_1g.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="emboss_0s" id="emboss_0s">emboss_0s</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x3  -emboss .5 -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_emboss_0s.png"><img src="fractal_emboss_0s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_emboss_0s.png"><img src="noise_emboss_0s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_emboss_0s.png"><img src="hextile_emboss_0s.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="emboss_1s" id="emboss_1s">emboss_1s</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x5  -emboss 1  -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_emboss_1s.png"><img src="fractal_emboss_1s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_emboss_1s.png"><img src="noise_emboss_1s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_emboss_1s.png"><img src="hextile_emboss_1s.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="emboss_1gs" id="emboss_1gs">emboss_1gs</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x5  -emboss 1  -fx G  -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_emboss_1gs.png"><img src="fractal_emboss_1gs.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_emboss_1gs.png"><img src="noise_emboss_1gs.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_emboss_1gs.png"><img src="hextile_emboss_1gs.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="emboss_5gs" id="emboss_5gs">emboss_5gs</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -emboss 5  -fx G  -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_emboss_5gs.png"><img src="fractal_emboss_5gs.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_emboss_5gs.png"><img src="noise_emboss_5gs.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_emboss_5gs.png"><img src="hextile_emboss_5gs.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <th>Edging Transforms</th>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="charcoal" id="charcoal">charcoal</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x2  -charcoal 10 -negate</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_charcoal.png"><img src="fractal_charcoal.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_charcoal.png"><img src="noise_charcoal.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_charcoal.png"><img src="hextile_charcoal.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="charcoal_10s" id="charcoal_10s">charcoal_10s</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x2  -charcoal 10 -negate -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_charcoal_10s.png"><img src="fractal_charcoal_10s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_charcoal_10s.png"><img src="noise_charcoal_10s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_charcoal_10s.png"><img src="hextile_charcoal_10s.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="charcoal_1s" id="charcoal_1s">charcoal_1s</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x2  -charcoal 1  -negate -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_charcoal_1s.png"><img src="fractal_charcoal_1s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_charcoal_1s.png"><img src="noise_charcoal_1s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_charcoal_1s.png"><img src="hextile_charcoal_1s.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="edges" id="edges">edges</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x2  -edge 10</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_edges.png"><img src="fractal_edges.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_edges.png"><img src="noise_edges.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_edges.png"><img src="hextile_edges.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="edge_grey" id="edge_grey">edge_grey</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x2  -edge 10 -fx G</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_edge_grey.png"><img src="fractal_edge_grey.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_edge_grey.png"><img src="noise_edge_grey.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_edge_grey.png"><img src="hextile_edge_grey.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="mesas" id="mesas">mesas</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x2  -edge 10 -fx G -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_mesas.png"><img src="fractal_mesas.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_mesas.png"><img src="noise_mesas.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_mesas.png"><img src="hextile_mesas.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <th>Line Generating Transforms</th>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="lines" id="lines">lines</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -emboss 4 -edge 1</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_lines.png"><img src="fractal_lines.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_lines.png"><img src="noise_lines.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_lines.png"><img src="hextile_lines.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="loops" id="loops">loops</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -edge 15  -edge 1  -blur 0x1</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_loops.png"><img src="fractal_loops.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_loops.png"><img src="noise_loops.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_loops.png"><img src="hextile_loops.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="engrave_loops" id="engrave_loops">engrave_loops</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -edge 15  -edge 1  -blur 0x1 -fx R+B+G -shade 280x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_engrave_loops.png"><img src="fractal_engrave_loops.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_engrave_loops.png"><img src="noise_engrave_loops.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_engrave_loops.png"><img src="hextile_engrave_loops.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="engrave_loop" id="engrave_loop">engrave_loop</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -edge 15  -edge 1  -blur 0x1 -fx G -shade 280x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_engrave_loop.png"><img src="fractal_engrave_loop.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_engrave_loop.png"><img src="noise_engrave_loop.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_engrave_loop.png"><img src="hextile_engrave_loop.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="color_contours" id="color_contours">color_contours</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -normalize -fx 'sin(u*4*pi)*100' -edge 1 -blur 0x1</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_color_contours.png"><img src="fractal_color_contours.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_color_contours.png"><img src="noise_color_contours.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_color_contours.png"><img src="hextile_color_contours.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="contours" id="contours">contours</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -normalize -fx 'sin(g*4*pi)*100' \
-     -edge 1 -blur 0x1 -shade 280x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_contours.png"><img src="fractal_contours.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_contours.png"><img src="noise_contours.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_contours.png"><img src="hextile_contours.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <th>Complex Textured Blob Transforms</th>
-            </tr>
-            <tr>
-              <td align="center"><font size="-1"><i>(using a strange '<code>-edge 1</code>' effect)</i></font></td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="blobs" id="blobs">blobs</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -edge 1</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_blobs.png"><img src="fractal_blobs.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_blobs.png"><img src="noise_blobs.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_blobs.png"><img src="hextile_blobs.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="blobs_grey" id="blobs_grey">blobs_grey</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -edge 1 -fx '(R+G+B)/3'</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_blobs_grey.png"><img src="fractal_blobs_grey.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_blobs_grey.png"><img src="noise_blobs_grey.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_blobs_grey.png"><img src="hextile_blobs_grey.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="pits" id="pits">pits</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -edge 1 -fx G -shade 280x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_pits.png"><img src="fractal_pits.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_pits.png"><img src="noise_pits.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_pits.png"><img src="hextile_pits.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="ridges" id="ridges">ridges</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 \( +clone -negate \) -edge 1 -fx u.G+v.G -shade 280x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_ridges.png"><img src="fractal_ridges.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_ridges.png"><img src="noise_ridges.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_ridges.png"><img src="hextile_ridges.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="mottled" id="mottled">mottled</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -write mpr:save -negate -edge 1 -negate -fx G \
-     \( mpr:save -edge 1 -fx G \) -shade 280x45 -evaluate-sequence mean</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_mottled.png"><img src="fractal_mottled.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_mottled.png"><img src="noise_mottled.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_mottled.png"><img src="hextile_mottled.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <th>Paint Transforms</th>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="paint_raw10" id="paint_raw10">paint_raw10</a> <font size="-1"><i>(no post -auto-level)</i></font>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -paint 10</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_paint_raw10.png"><img src="fractal_paint_raw10.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_paint_raw10.png"><img src="noise_paint_raw10.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_paint_raw10.png"><img src="hextile_paint_raw10.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="paint_areas" id="paint_areas">paint_areas</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -paint 10  -blur 0x5  -paint 10</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_paint_areas.png"><img src="fractal_paint_areas.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_paint_areas.png"><img src="noise_paint_areas.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_paint_areas.png"><img src="hextile_paint_areas.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="paint_raw10s" id="paint_raw10s">paint_raw10s</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -paint 10  -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_paint_raw10s.png"><img src="fractal_paint_raw10s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_paint_raw10s.png"><img src="noise_paint_raw10s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_paint_raw10s.png"><img src="hextile_paint_raw10s.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="paint_8" id="paint_8">paint_8</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x5  -paint 8</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_paint_8.png"><img src="fractal_paint_8.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_paint_8.png"><img src="noise_paint_8.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_paint_8.png"><img src="hextile_paint_8.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="paint_8s" id="paint_8s">paint_8s</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x5  -paint 8  -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_paint_8s.png"><img src="fractal_paint_8s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_paint_8s.png"><img src="noise_paint_8s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_paint_8s.png"><img src="hextile_paint_8s.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="paint_3" id="paint_3">paint_3</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -paint 3</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_paint_3.png"><img src="fractal_paint_3.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_paint_3.png"><img src="noise_paint_3.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_paint_3.png"><img src="hextile_paint_3.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="paint_3s" id="paint_3s">paint_3s</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -paint 3  -shade 120x45</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_paint_3s.png"><img src="fractal_paint_3s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_paint_3s.png"><img src="noise_paint_3s.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_paint_3s.png"><img src="hextile_paint_3s.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="paint_3d" id="paint_3d">paint_3d</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x10 -paint 3 \( +clone -shade 120x45 \) \
-     +swap  -compose overlay -composite</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_paint_3d.png"><img src="fractal_paint_3d.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_paint_3d.png"><img src="noise_paint_3d.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_paint_3d.png"><img src="hextile_paint_3d.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <th>Gradient Transforms</th>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="levels" id="levels">levels</a> <font size="-1"><i>(no post -auto-level)</i></font>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x12 -fx intensity -normalize \
-     -size 1x9 gradient:navy-lavender \
-     -interpolate integer -fx 'v.p{0,G*(v.h-1)}'</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_levels.png"><img src="fractal_levels.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_levels.png"><img src="noise_levels.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_levels.png"><img src="hextile_levels.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="levels_3d" id="levels_3d">levels_3d</a> <font size="-1"><i>(no post -auto-level)</i></font>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x12 -fx intensity -normalize \
-     -size 1x9 gradient:navy-lavender \
-     -interpolate integer -fx 'v.p{0,G*(v.h-1)}' \
-     \( +clone -shade 120x45 -normalize \) \
-     -compose overlay -composite</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_levels_3d.png"><img src="fractal_levels_3d.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_levels_3d.png"><img src="noise_levels_3d.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_levels_3d.png"><img src="hextile_levels_3d.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="zebra" id="zebra">zebra</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x12 -normalize \
-     -size 1x19   pattern:gray50   -fx 'v.p{0,G*(v.h-1)}'</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_zebra.png"><img src="fractal_zebra.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_zebra.png"><img src="noise_zebra.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_zebra.png"><img src="hextile_zebra.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="midlevel" id="midlevel">midlevel</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x12 -normalize \
-     \( -size 1x9 xc: -draw 'color 0,4 point' -negate \) \
-     -fx 'v.p{0,G*(v.h-1)}'</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_midlevel.png"><img src="fractal_midlevel.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_midlevel.png"><img src="noise_midlevel.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_midlevel.png"><img src="hextile_midlevel.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="edged_level" id="edged_level">edged_level</a> <font size="-1"><i>(no post -auto-level)</i></font>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x12 -normalize \
-     \( -size 1x9 xc: -draw 'color 0,4 point' \) \
-     -fx '(.6+.2*v.p{0,G*(v.h-1)})' \
-     \( +clone -normalize -edge 1 \)  -fx 'u+v'</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_edged_level.png"><img src="fractal_edged_level.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_edged_level.png"><img src="noise_edged_level.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_edged_level.png"><img src="hextile_edged_level.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="layered_levels" id="layered_levels">layered_levels</a> <font size="-1"><i>(no post -auto-level)</i></font>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x12 -normalize \
-     \( -size 1x9 xc: -draw 'color 0,4 point' \) \
-     -fx '(.5+.3*v.p{0,u*(v.h-1)})' \
-     \( +clone -normalize -edge .3 -fx 'R+G+B' \) \
-     -fx 'intensity+v'  -fill skyblue -tint 100</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_layered_levels.png"><img src="fractal_layered_levels.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_layered_levels.png"><img src="noise_layered_levels.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_layered_levels.png"><img src="hextile_layered_levels.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr>
-            <tr>
-              <th>Miscellaneous</th>
-            </tr>
-            <tr>
-              <td width="100%" align="justify">
-                <a name="filaments" id="filaments">filaments</a>
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre>  -blur 0x5 -normalize -fx g \
-     -sigmoidal-contrast 15x50% -solarize 50%</pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="fractal_filaments.png"><img src="fractal_filaments.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Fractal]"></a>
-              </td>
-              <td>
-                <a href="noise_filaments.png"><img src="noise_filaments.png" width="80" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-              <td>
-                <a href="hextile_filaments.png"><img src="hextile_filaments.png" width="100" height="80" align="middle" vspace="0" hspace="0" border="1" alt="[Noise]"></a>
-              </td>
-            </tr><!-- END -->
-          </table>
-          <p>If you have or come up with a nice background generator or image transform, please let me know so it can be added here to share with others.</p>
-          <h3>Final Important Notes</h3>The two <a href="../canvas/#random">Random Noise Images</a>, being so 'random' are tilable, and we use "<code><a href="https://imagemagick.org/command-line-options/#virtual-pixels">-virtual-pixels</a></code>" to ensure that they remain tilable during the transformation. However the <a href="../canvas/#plasma">Plasma Image</a> is not tilable to start with, so a enlarged version with the edges "<code><a href="https://imagemagick.org/command-line-options/#shave">-shave</a></code>" off afterward is used to remove the unwanted edge effect of many operations. These technique is discussed further in <a href="../canvas/#tile_mod">Modifying Tile Images</a>. Note that the final "<code><a href="https://imagemagick.org/command-line-options/#normalize">-auto_level</a></code>" is applied to most images to enhance the contrast of the results, unless the transform is marked as not requiring it so as to preserve and coloring or shadings that resulted from the transformation. Because many image transformations such as, "<code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code>", "<code><a href="https://imagemagick.org/command-line-options/#emboss">-emboss</a></code>", and "<code><a href="https://imagemagick.org/command-line-options/#edge">-edge</a></code>" are grey-scale transformations, they work on the three color channels, completely independently of each other. As a result, in many of the images, the result looks like three separate images have been overlaid, then shaded. The final example "<code>layered_levels</code>" was designed to works on each of the three levels simultaneously, while keeping them separate, until the final step where they are added together and color tinted. This triple effect can be removed by either applying an initial gray-scaling operation, or extracting just one of the channels when finished. Typically I extract the '<code>green</code>' or '<code>G</code>' channel as it is normally the strongest channel in a grey scale image anyway, though any of the three channels can be used.
-        </div>
+---
+<p>This is a table of applying various transforms against some 'random' canvases, showing methods of producing interesting random backgrounds at whatever size you desire, whether it is a single large image, or a background tile for a web page.</p>
+<p>The table starts with the method used to generate the initial 'random' image used to generate all the other images shown. Just insert the various image 'transform' into the command, to convert the raw image into something similar to that shown. From there you can adjust the various settings yourself to produce exactly the type of background image you want.</p>
+<p>Be sure to read the notes at the end, before attempting to create your own examples. And please mail any interesting variations you may come across.</p>
+
+<h2 id="input-images-generator-transform-and-post-processi">Input Images: Generator, Transform and Post-processing</h2>
+<p><em>Image results shown here were generated with a "<code>-noop</code>" null transform operator</em></p>
+
+<h3 id="plasma-fractal-non-tiling-canvas-image">Plasma Fractal (non-tiling canvas image)</h3>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<pre class="im-code"><code>magick -size 120x120  plasma:fractal fractal.png
+magick fractal.png   <em>{..transform..}</em> \
+         -shave 20x20 +repage  -auto_level  <em>{result}</em></code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_noop.png"><img src="fractal_noop.png" width="80" height="80" alt="Example output: fractal_noop.png" loading="lazy"></a></figure></div>
+</div>
+
+<h3 id="random-noise-tilable-background-image">Random Noise (tileable background image)</h3>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<pre class="im-code"><code>magick -size 80x80 xc: +noise Random noise.png
+magick noise.png -virtual-pixel tile  <em>{..transform..}</em> \
+        -auto_level  <em>{result}</em></code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="noise_noop.png"><img src="noise_noop.png" width="80" height="80" alt="Example output: noise_noop.png" loading="lazy"></a></figure></div>
+</div>
+
+<h3 id="random-hex-tile-hex-tile-background-image">Random Hex Tile (hex tile background image)</h3>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<pre class="im-code"><code>magick -size 50x80 xc: +noise Random -write mpr:rand \
+         -extent 100x80   -page +50-40 mpr:rand \
+         -page +50+40 mpr:rand -flatten  hextile.png
+magick hextile.png -virtual-pixel tile  <em>{..transform..}</em> \
+        -auto_level    <em>{result}</em></code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="hextile_noop.png"><img src="hextile_noop.png" width="100" height="80" alt="Example output: hextile_noop.png" loading="lazy"></a></figure></div>
+</div>
+
+<h2 id="basic-transforms">Basic Transforms</h2>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="blur_raw">blur_raw <em>(no post -auto-level)</em></p>
+<pre class="im-code"><code>-blur 0x1</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_blur_raw.png"><img src="fractal_blur_raw.png" width="80" height="80" alt="Fractal: fractal_blur_raw.png" loading="lazy"></a></figure><figure><a href="noise_blur_raw.png"><img src="noise_blur_raw.png" width="80" height="80" alt="Noise: noise_blur_raw.png" loading="lazy"></a></figure><figure><a href="hextile_blur_raw.png"><img src="hextile_blur_raw.png" width="100" height="80" alt="Noise: hextile_blur_raw.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="blur_1">blur_1</p>
+<pre class="im-code"><code>-blur 0x1</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_blur_1.png"><img src="fractal_blur_1.png" width="80" height="80" alt="Fractal: fractal_blur_1.png" loading="lazy"></a></figure><figure><a href="noise_blur_1.png"><img src="noise_blur_1.png" width="80" height="80" alt="Noise: noise_blur_1.png" loading="lazy"></a></figure><figure><a href="hextile_blur_1.png"><img src="hextile_blur_1.png" width="100" height="80" alt="Noise: hextile_blur_1.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="blur_3">blur_3</p>
+<pre class="im-code"><code>-blur 0x3</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_blur_3.png"><img src="fractal_blur_3.png" width="80" height="80" alt="Fractal: fractal_blur_3.png" loading="lazy"></a></figure><figure><a href="noise_blur_3.png"><img src="noise_blur_3.png" width="80" height="80" alt="Noise: noise_blur_3.png" loading="lazy"></a></figure><figure><a href="hextile_blur_3.png"><img src="hextile_blur_3.png" width="100" height="80" alt="Noise: hextile_blur_3.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="blur_5">blur_5</p>
+<pre class="im-code"><code>-blur 0x5</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_blur_5.png"><img src="fractal_blur_5.png" width="80" height="80" alt="Fractal: fractal_blur_5.png" loading="lazy"></a></figure><figure><a href="noise_blur_5.png"><img src="noise_blur_5.png" width="80" height="80" alt="Noise: noise_blur_5.png" loading="lazy"></a></figure><figure><a href="hextile_blur_5.png"><img src="hextile_blur_5.png" width="100" height="80" alt="Noise: hextile_blur_5.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="blur_10">blur_10</p>
+<pre class="im-code"><code>-blur 0x10</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_blur_10.png"><img src="fractal_blur_10.png" width="80" height="80" alt="Fractal: fractal_blur_10.png" loading="lazy"></a></figure><figure><a href="noise_blur_10.png"><img src="noise_blur_10.png" width="80" height="80" alt="Noise: noise_blur_10.png" loading="lazy"></a></figure><figure><a href="hextile_blur_10.png"><img src="hextile_blur_10.png" width="100" height="80" alt="Noise: hextile_blur_10.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="intensity">intensity</p>
+<pre class="im-code"><code>-blur 0x10  -colorspace Gray</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_intensity.png"><img src="fractal_intensity.png" width="80" height="80" alt="Fractal: fractal_intensity.png" loading="lazy"></a></figure><figure><a href="noise_intensity.png"><img src="noise_intensity.png" width="80" height="80" alt="Noise: noise_intensity.png" loading="lazy"></a></figure><figure><a href="hextile_intensity.png"><img src="hextile_intensity.png" width="100" height="80" alt="Noise: hextile_intensity.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="channel">channel</p>
+<pre class="im-code"><code>-blur 0x10  -fx G</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_channel.png"><img src="fractal_channel.png" width="80" height="80" alt="Fractal: fractal_channel.png" loading="lazy"></a></figure><figure><a href="noise_channel.png"><img src="noise_channel.png" width="80" height="80" alt="Noise: noise_channel.png" loading="lazy"></a></figure><figure><a href="hextile_channel.png"><img src="hextile_channel.png" width="100" height="80" alt="Noise: hextile_channel.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="hues">hues</p>
+<pre class="im-code"><code>-blur 0x10 -auto-level -separate -background white \
+   -compose ModulusAdd -flatten -channel R -combine +channel \
+   -set colorspace HSB -colorspace RGB</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_hues.png"><img src="fractal_hues.png" width="80" height="80" alt="Fractal: fractal_hues.png" loading="lazy"></a></figure><figure><a href="noise_hues.png"><img src="noise_hues.png" width="80" height="80" alt="Noise: noise_hues.png" loading="lazy"></a></figure><figure><a href="hextile_hues.png"><img src="hextile_hues.png" width="100" height="80" alt="Noise: hextile_hues.png" loading="lazy"></a></figure></div>
+</div>
+
+<h2 id="shade-transforms">Shade Transforms</h2>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="shade_raw">shade_raw <em>(no post -auto-level)</em></p>
+<pre class="im-code"><code>-shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_shade_raw.png"><img src="fractal_shade_raw.png" width="80" height="80" alt="Fractal: fractal_shade_raw.png" loading="lazy"></a></figure><figure><a href="noise_shade_raw.png"><img src="noise_shade_raw.png" width="80" height="80" alt="Noise: noise_shade_raw.png" loading="lazy"></a></figure><figure><a href="hextile_shade_raw.png"><img src="hextile_shade_raw.png" width="100" height="80" alt="Noise: hextile_shade_raw.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="shade">shade</p>
+<pre class="im-code"><code>-shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_shade.png"><img src="fractal_shade.png" width="80" height="80" alt="Fractal: fractal_shade.png" loading="lazy"></a></figure><figure><a href="noise_shade.png"><img src="noise_shade.png" width="80" height="80" alt="Noise: noise_shade.png" loading="lazy"></a></figure><figure><a href="hextile_shade.png"><img src="hextile_shade.png" width="100" height="80" alt="Noise: hextile_shade.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="shade_dimmed">shade_dimmed <em>(no post -auto-level)</em></p>
+<pre class="im-code"><code>-shade 120x45 -auto-level -fill grey -colorize 40%</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_shade_dimmed.png"><img src="fractal_shade_dimmed.png" width="80" height="80" alt="Fractal: fractal_shade_dimmed.png" loading="lazy"></a></figure><figure><a href="noise_shade_dimmed.png"><img src="noise_shade_dimmed.png" width="80" height="80" alt="Noise: noise_shade_dimmed.png" loading="lazy"></a></figure><figure><a href="hextile_shade_dimmed.png"><img src="hextile_shade_dimmed.png" width="100" height="80" alt="Noise: hextile_shade_dimmed.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="shade_1">shade_1</p>
+<pre class="im-code"><code>-blur 0x1 -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_shade_1.png"><img src="fractal_shade_1.png" width="80" height="80" alt="Fractal: fractal_shade_1.png" loading="lazy"></a></figure><figure><a href="noise_shade_1.png"><img src="noise_shade_1.png" width="80" height="80" alt="Noise: noise_shade_1.png" loading="lazy"></a></figure><figure><a href="hextile_shade_1.png"><img src="hextile_shade_1.png" width="100" height="80" alt="Noise: hextile_shade_1.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="shade_2">shade_2</p>
+<pre class="im-code"><code>-blur 0x2 -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_shade_2.png"><img src="fractal_shade_2.png" width="80" height="80" alt="Fractal: fractal_shade_2.png" loading="lazy"></a></figure><figure><a href="noise_shade_2.png"><img src="noise_shade_2.png" width="80" height="80" alt="Noise: noise_shade_2.png" loading="lazy"></a></figure><figure><a href="hextile_shade_2.png"><img src="hextile_shade_2.png" width="100" height="80" alt="Noise: hextile_shade_2.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="shade_5">shade_5</p>
+<pre class="im-code"><code>-blur 0x5 -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_shade_5.png"><img src="fractal_shade_5.png" width="80" height="80" alt="Fractal: fractal_shade_5.png" loading="lazy"></a></figure><figure><a href="noise_shade_5.png"><img src="noise_shade_5.png" width="80" height="80" alt="Noise: noise_shade_5.png" loading="lazy"></a></figure><figure><a href="hextile_shade_5.png"><img src="hextile_shade_5.png" width="100" height="80" alt="Noise: hextile_shade_5.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="shade_10">shade_10</p>
+<pre class="im-code"><code>-blur 0x10 -fx G -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_shade_10.png"><img src="fractal_shade_10.png" width="80" height="80" alt="Fractal: fractal_shade_10.png" loading="lazy"></a></figure><figure><a href="noise_shade_10.png"><img src="noise_shade_10.png" width="80" height="80" alt="Noise: noise_shade_10.png" loading="lazy"></a></figure><figure><a href="hextile_shade_10.png"><img src="hextile_shade_10.png" width="100" height="80" alt="Noise: hextile_shade_10.png" loading="lazy"></a></figure></div>
+</div>
+
+<h2 id="emboss-transforms">Emboss Transforms</h2>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="emboss_1">emboss_1</p>
+<pre class="im-code"><code>-blur 0x5  -emboss 1</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_emboss_1.png"><img src="fractal_emboss_1.png" width="80" height="80" alt="Fractal: fractal_emboss_1.png" loading="lazy"></a></figure><figure><a href="noise_emboss_1.png"><img src="noise_emboss_1.png" width="80" height="80" alt="Noise: noise_emboss_1.png" loading="lazy"></a></figure><figure><a href="hextile_emboss_1.png"><img src="hextile_emboss_1.png" width="100" height="80" alt="Noise: hextile_emboss_1.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="emboss_1g">emboss_1g</p>
+<pre class="im-code"><code>-blur 0x5  -emboss 1  -fx G</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_emboss_1g.png"><img src="fractal_emboss_1g.png" width="80" height="80" alt="Fractal: fractal_emboss_1g.png" loading="lazy"></a></figure><figure><a href="noise_emboss_1g.png"><img src="noise_emboss_1g.png" width="80" height="80" alt="Noise: noise_emboss_1g.png" loading="lazy"></a></figure><figure><a href="hextile_emboss_1g.png"><img src="hextile_emboss_1g.png" width="100" height="80" alt="Noise: hextile_emboss_1g.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="emboss_0s">emboss_0s</p>
+<pre class="im-code"><code>-blur 0x3  -emboss .5 -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_emboss_0s.png"><img src="fractal_emboss_0s.png" width="80" height="80" alt="Fractal: fractal_emboss_0s.png" loading="lazy"></a></figure><figure><a href="noise_emboss_0s.png"><img src="noise_emboss_0s.png" width="80" height="80" alt="Noise: noise_emboss_0s.png" loading="lazy"></a></figure><figure><a href="hextile_emboss_0s.png"><img src="hextile_emboss_0s.png" width="100" height="80" alt="Noise: hextile_emboss_0s.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="emboss_1s">emboss_1s</p>
+<pre class="im-code"><code>-blur 0x5  -emboss 1  -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_emboss_1s.png"><img src="fractal_emboss_1s.png" width="80" height="80" alt="Fractal: fractal_emboss_1s.png" loading="lazy"></a></figure><figure><a href="noise_emboss_1s.png"><img src="noise_emboss_1s.png" width="80" height="80" alt="Noise: noise_emboss_1s.png" loading="lazy"></a></figure><figure><a href="hextile_emboss_1s.png"><img src="hextile_emboss_1s.png" width="100" height="80" alt="Noise: hextile_emboss_1s.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="emboss_1gs">emboss_1gs</p>
+<pre class="im-code"><code>-blur 0x5  -emboss 1  -fx G  -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_emboss_1gs.png"><img src="fractal_emboss_1gs.png" width="80" height="80" alt="Fractal: fractal_emboss_1gs.png" loading="lazy"></a></figure><figure><a href="noise_emboss_1gs.png"><img src="noise_emboss_1gs.png" width="80" height="80" alt="Noise: noise_emboss_1gs.png" loading="lazy"></a></figure><figure><a href="hextile_emboss_1gs.png"><img src="hextile_emboss_1gs.png" width="100" height="80" alt="Noise: hextile_emboss_1gs.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="emboss_5gs">emboss_5gs</p>
+<pre class="im-code"><code>-blur 0x10 -emboss 5  -fx G  -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_emboss_5gs.png"><img src="fractal_emboss_5gs.png" width="80" height="80" alt="Fractal: fractal_emboss_5gs.png" loading="lazy"></a></figure><figure><a href="noise_emboss_5gs.png"><img src="noise_emboss_5gs.png" width="80" height="80" alt="Noise: noise_emboss_5gs.png" loading="lazy"></a></figure><figure><a href="hextile_emboss_5gs.png"><img src="hextile_emboss_5gs.png" width="100" height="80" alt="Noise: hextile_emboss_5gs.png" loading="lazy"></a></figure></div>
+</div>
+
+<h2 id="edging-transforms">Edging Transforms</h2>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="charcoal">charcoal</p>
+<pre class="im-code"><code>-blur 0x2  -charcoal 10 -negate</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_charcoal.png"><img src="fractal_charcoal.png" width="80" height="80" alt="Fractal: fractal_charcoal.png" loading="lazy"></a></figure><figure><a href="noise_charcoal.png"><img src="noise_charcoal.png" width="80" height="80" alt="Noise: noise_charcoal.png" loading="lazy"></a></figure><figure><a href="hextile_charcoal.png"><img src="hextile_charcoal.png" width="100" height="80" alt="Noise: hextile_charcoal.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="charcoal_10s">charcoal_10s</p>
+<pre class="im-code"><code>-blur 0x2  -charcoal 10 -negate -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_charcoal_10s.png"><img src="fractal_charcoal_10s.png" width="80" height="80" alt="Fractal: fractal_charcoal_10s.png" loading="lazy"></a></figure><figure><a href="noise_charcoal_10s.png"><img src="noise_charcoal_10s.png" width="80" height="80" alt="Noise: noise_charcoal_10s.png" loading="lazy"></a></figure><figure><a href="hextile_charcoal_10s.png"><img src="hextile_charcoal_10s.png" width="100" height="80" alt="Noise: hextile_charcoal_10s.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="charcoal_1s">charcoal_1s</p>
+<pre class="im-code"><code>-blur 0x2  -charcoal 1  -negate -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_charcoal_1s.png"><img src="fractal_charcoal_1s.png" width="80" height="80" alt="Fractal: fractal_charcoal_1s.png" loading="lazy"></a></figure><figure><a href="noise_charcoal_1s.png"><img src="noise_charcoal_1s.png" width="80" height="80" alt="Noise: noise_charcoal_1s.png" loading="lazy"></a></figure><figure><a href="hextile_charcoal_1s.png"><img src="hextile_charcoal_1s.png" width="100" height="80" alt="Noise: hextile_charcoal_1s.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="edges">edges</p>
+<pre class="im-code"><code>-blur 0x2  -edge 10</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_edges.png"><img src="fractal_edges.png" width="80" height="80" alt="Fractal: fractal_edges.png" loading="lazy"></a></figure><figure><a href="noise_edges.png"><img src="noise_edges.png" width="80" height="80" alt="Noise: noise_edges.png" loading="lazy"></a></figure><figure><a href="hextile_edges.png"><img src="hextile_edges.png" width="100" height="80" alt="Noise: hextile_edges.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="edge_grey">edge_grey</p>
+<pre class="im-code"><code>-blur 0x2  -edge 10 -fx G</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_edge_grey.png"><img src="fractal_edge_grey.png" width="80" height="80" alt="Fractal: fractal_edge_grey.png" loading="lazy"></a></figure><figure><a href="noise_edge_grey.png"><img src="noise_edge_grey.png" width="80" height="80" alt="Noise: noise_edge_grey.png" loading="lazy"></a></figure><figure><a href="hextile_edge_grey.png"><img src="hextile_edge_grey.png" width="100" height="80" alt="Noise: hextile_edge_grey.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="mesas">mesas</p>
+<pre class="im-code"><code>-blur 0x2  -edge 10 -fx G -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_mesas.png"><img src="fractal_mesas.png" width="80" height="80" alt="Fractal: fractal_mesas.png" loading="lazy"></a></figure><figure><a href="noise_mesas.png"><img src="noise_mesas.png" width="80" height="80" alt="Noise: noise_mesas.png" loading="lazy"></a></figure><figure><a href="hextile_mesas.png"><img src="hextile_mesas.png" width="100" height="80" alt="Noise: hextile_mesas.png" loading="lazy"></a></figure></div>
+</div>
+
+<h2 id="line-generating-transforms">Line Generating Transforms</h2>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="lines">lines</p>
+<pre class="im-code"><code>-blur 0x10 -emboss 4 -edge 1</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_lines.png"><img src="fractal_lines.png" width="80" height="80" alt="Fractal: fractal_lines.png" loading="lazy"></a></figure><figure><a href="noise_lines.png"><img src="noise_lines.png" width="80" height="80" alt="Noise: noise_lines.png" loading="lazy"></a></figure><figure><a href="hextile_lines.png"><img src="hextile_lines.png" width="100" height="80" alt="Noise: hextile_lines.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="loops">loops</p>
+<pre class="im-code"><code>-blur 0x10 -edge 15  -edge 1  -blur 0x1</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_loops.png"><img src="fractal_loops.png" width="80" height="80" alt="Fractal: fractal_loops.png" loading="lazy"></a></figure><figure><a href="noise_loops.png"><img src="noise_loops.png" width="80" height="80" alt="Noise: noise_loops.png" loading="lazy"></a></figure><figure><a href="hextile_loops.png"><img src="hextile_loops.png" width="100" height="80" alt="Noise: hextile_loops.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="engrave_loops">engrave_loops</p>
+<pre class="im-code"><code>-blur 0x10 -edge 15  -edge 1  -blur 0x1 -fx R+B+G -shade 280x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_engrave_loops.png"><img src="fractal_engrave_loops.png" width="80" height="80" alt="Fractal: fractal_engrave_loops.png" loading="lazy"></a></figure><figure><a href="noise_engrave_loops.png"><img src="noise_engrave_loops.png" width="80" height="80" alt="Noise: noise_engrave_loops.png" loading="lazy"></a></figure><figure><a href="hextile_engrave_loops.png"><img src="hextile_engrave_loops.png" width="100" height="80" alt="Noise: hextile_engrave_loops.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="engrave_loop">engrave_loop</p>
+<pre class="im-code"><code>-blur 0x10 -edge 15  -edge 1  -blur 0x1 -fx G -shade 280x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_engrave_loop.png"><img src="fractal_engrave_loop.png" width="80" height="80" alt="Fractal: fractal_engrave_loop.png" loading="lazy"></a></figure><figure><a href="noise_engrave_loop.png"><img src="noise_engrave_loop.png" width="80" height="80" alt="Noise: noise_engrave_loop.png" loading="lazy"></a></figure><figure><a href="hextile_engrave_loop.png"><img src="hextile_engrave_loop.png" width="100" height="80" alt="Noise: hextile_engrave_loop.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="color_contours">color_contours</p>
+<pre class="im-code"><code>-blur 0x10 -normalize -fx 'sin(u*4*pi)*100' -edge 1 -blur 0x1</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_color_contours.png"><img src="fractal_color_contours.png" width="80" height="80" alt="Fractal: fractal_color_contours.png" loading="lazy"></a></figure><figure><a href="noise_color_contours.png"><img src="noise_color_contours.png" width="80" height="80" alt="Noise: noise_color_contours.png" loading="lazy"></a></figure><figure><a href="hextile_color_contours.png"><img src="hextile_color_contours.png" width="100" height="80" alt="Noise: hextile_color_contours.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="contours">contours</p>
+<pre class="im-code"><code>-blur 0x10 -normalize -fx 'sin(g*4*pi)*100' \
+   -edge 1 -blur 0x1 -shade 280x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_contours.png"><img src="fractal_contours.png" width="80" height="80" alt="Fractal: fractal_contours.png" loading="lazy"></a></figure><figure><a href="noise_contours.png"><img src="noise_contours.png" width="80" height="80" alt="Noise: noise_contours.png" loading="lazy"></a></figure><figure><a href="hextile_contours.png"><img src="hextile_contours.png" width="100" height="80" alt="Noise: hextile_contours.png" loading="lazy"></a></figure></div>
+</div>
+
+<h2 id="complex-textured-blob-transforms">Complex Textured Blob Transforms</h2>
+<p><em>(using a strange '<code>-edge 1</code>' effect)</em></p>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="blobs">blobs</p>
+<pre class="im-code"><code>-blur 0x10 -edge 1</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_blobs.png"><img src="fractal_blobs.png" width="80" height="80" alt="Fractal: fractal_blobs.png" loading="lazy"></a></figure><figure><a href="noise_blobs.png"><img src="noise_blobs.png" width="80" height="80" alt="Noise: noise_blobs.png" loading="lazy"></a></figure><figure><a href="hextile_blobs.png"><img src="hextile_blobs.png" width="100" height="80" alt="Noise: hextile_blobs.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="blobs_grey">blobs_grey</p>
+<pre class="im-code"><code>-blur 0x10 -edge 1 -fx '(R+G+B)/3'</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_blobs_grey.png"><img src="fractal_blobs_grey.png" width="80" height="80" alt="Fractal: fractal_blobs_grey.png" loading="lazy"></a></figure><figure><a href="noise_blobs_grey.png"><img src="noise_blobs_grey.png" width="80" height="80" alt="Noise: noise_blobs_grey.png" loading="lazy"></a></figure><figure><a href="hextile_blobs_grey.png"><img src="hextile_blobs_grey.png" width="100" height="80" alt="Noise: hextile_blobs_grey.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="pits">pits</p>
+<pre class="im-code"><code>-blur 0x10 -edge 1 -fx G -shade 280x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_pits.png"><img src="fractal_pits.png" width="80" height="80" alt="Fractal: fractal_pits.png" loading="lazy"></a></figure><figure><a href="noise_pits.png"><img src="noise_pits.png" width="80" height="80" alt="Noise: noise_pits.png" loading="lazy"></a></figure><figure><a href="hextile_pits.png"><img src="hextile_pits.png" width="100" height="80" alt="Noise: hextile_pits.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="ridges">ridges</p>
+<pre class="im-code"><code>-blur 0x10 \( +clone -negate \) -edge 1 -fx u.G+v.G -shade 280x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_ridges.png"><img src="fractal_ridges.png" width="80" height="80" alt="Fractal: fractal_ridges.png" loading="lazy"></a></figure><figure><a href="noise_ridges.png"><img src="noise_ridges.png" width="80" height="80" alt="Noise: noise_ridges.png" loading="lazy"></a></figure><figure><a href="hextile_ridges.png"><img src="hextile_ridges.png" width="100" height="80" alt="Noise: hextile_ridges.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="mottled">mottled</p>
+<pre class="im-code"><code>-blur 0x10 -write mpr:save -negate -edge 1 -negate -fx G \
+   \( mpr:save -edge 1 -fx G \) -shade 280x45 -evaluate-sequence mean</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_mottled.png"><img src="fractal_mottled.png" width="80" height="80" alt="Fractal: fractal_mottled.png" loading="lazy"></a></figure><figure><a href="noise_mottled.png"><img src="noise_mottled.png" width="80" height="80" alt="Noise: noise_mottled.png" loading="lazy"></a></figure><figure><a href="hextile_mottled.png"><img src="hextile_mottled.png" width="100" height="80" alt="Noise: hextile_mottled.png" loading="lazy"></a></figure></div>
+</div>
+
+<h2 id="paint-transforms">Paint Transforms</h2>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="paint_raw10">paint_raw10 <em>(no post -auto-level)</em></p>
+<pre class="im-code"><code>-paint 10</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_paint_raw10.png"><img src="fractal_paint_raw10.png" width="80" height="80" alt="Fractal: fractal_paint_raw10.png" loading="lazy"></a></figure><figure><a href="noise_paint_raw10.png"><img src="noise_paint_raw10.png" width="80" height="80" alt="Noise: noise_paint_raw10.png" loading="lazy"></a></figure><figure><a href="hextile_paint_raw10.png"><img src="hextile_paint_raw10.png" width="100" height="80" alt="Noise: hextile_paint_raw10.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="paint_areas">paint_areas</p>
+<pre class="im-code"><code>-paint 10  -blur 0x5  -paint 10</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_paint_areas.png"><img src="fractal_paint_areas.png" width="80" height="80" alt="Fractal: fractal_paint_areas.png" loading="lazy"></a></figure><figure><a href="noise_paint_areas.png"><img src="noise_paint_areas.png" width="80" height="80" alt="Noise: noise_paint_areas.png" loading="lazy"></a></figure><figure><a href="hextile_paint_areas.png"><img src="hextile_paint_areas.png" width="100" height="80" alt="Noise: hextile_paint_areas.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="paint_raw10s">paint_raw10s</p>
+<pre class="im-code"><code>-paint 10  -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_paint_raw10s.png"><img src="fractal_paint_raw10s.png" width="80" height="80" alt="Fractal: fractal_paint_raw10s.png" loading="lazy"></a></figure><figure><a href="noise_paint_raw10s.png"><img src="noise_paint_raw10s.png" width="80" height="80" alt="Noise: noise_paint_raw10s.png" loading="lazy"></a></figure><figure><a href="hextile_paint_raw10s.png"><img src="hextile_paint_raw10s.png" width="100" height="80" alt="Noise: hextile_paint_raw10s.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="paint_8">paint_8</p>
+<pre class="im-code"><code>-blur 0x5  -paint 8</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_paint_8.png"><img src="fractal_paint_8.png" width="80" height="80" alt="Fractal: fractal_paint_8.png" loading="lazy"></a></figure><figure><a href="noise_paint_8.png"><img src="noise_paint_8.png" width="80" height="80" alt="Noise: noise_paint_8.png" loading="lazy"></a></figure><figure><a href="hextile_paint_8.png"><img src="hextile_paint_8.png" width="100" height="80" alt="Noise: hextile_paint_8.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="paint_8s">paint_8s</p>
+<pre class="im-code"><code>-blur 0x5  -paint 8  -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_paint_8s.png"><img src="fractal_paint_8s.png" width="80" height="80" alt="Fractal: fractal_paint_8s.png" loading="lazy"></a></figure><figure><a href="noise_paint_8s.png"><img src="noise_paint_8s.png" width="80" height="80" alt="Noise: noise_paint_8s.png" loading="lazy"></a></figure><figure><a href="hextile_paint_8s.png"><img src="hextile_paint_8s.png" width="100" height="80" alt="Noise: hextile_paint_8s.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="paint_3">paint_3</p>
+<pre class="im-code"><code>-blur 0x10 -paint 3</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_paint_3.png"><img src="fractal_paint_3.png" width="80" height="80" alt="Fractal: fractal_paint_3.png" loading="lazy"></a></figure><figure><a href="noise_paint_3.png"><img src="noise_paint_3.png" width="80" height="80" alt="Noise: noise_paint_3.png" loading="lazy"></a></figure><figure><a href="hextile_paint_3.png"><img src="hextile_paint_3.png" width="100" height="80" alt="Noise: hextile_paint_3.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="paint_3s">paint_3s</p>
+<pre class="im-code"><code>-blur 0x10 -paint 3  -shade 120x45</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_paint_3s.png"><img src="fractal_paint_3s.png" width="80" height="80" alt="Fractal: fractal_paint_3s.png" loading="lazy"></a></figure><figure><a href="noise_paint_3s.png"><img src="noise_paint_3s.png" width="80" height="80" alt="Noise: noise_paint_3s.png" loading="lazy"></a></figure><figure><a href="hextile_paint_3s.png"><img src="hextile_paint_3s.png" width="100" height="80" alt="Noise: hextile_paint_3s.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="paint_3d">paint_3d</p>
+<pre class="im-code"><code>-blur 0x10 -paint 3 \( +clone -shade 120x45 \) \
+   +swap  -compose overlay -composite</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_paint_3d.png"><img src="fractal_paint_3d.png" width="80" height="80" alt="Fractal: fractal_paint_3d.png" loading="lazy"></a></figure><figure><a href="noise_paint_3d.png"><img src="noise_paint_3d.png" width="80" height="80" alt="Noise: noise_paint_3d.png" loading="lazy"></a></figure><figure><a href="hextile_paint_3d.png"><img src="hextile_paint_3d.png" width="100" height="80" alt="Noise: hextile_paint_3d.png" loading="lazy"></a></figure></div>
+</div>
+
+<h2 id="gradient-transforms">Gradient Transforms</h2>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="levels">levels <em>(no post -auto-level)</em></p>
+<pre class="im-code"><code>-blur 0x12 -fx intensity -normalize \
+   -size 1x9 gradient:navy-lavender \
+   -interpolate integer -fx 'v.p{0,G*(v.h-1)}'</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_levels.png"><img src="fractal_levels.png" width="80" height="80" alt="Fractal: fractal_levels.png" loading="lazy"></a></figure><figure><a href="noise_levels.png"><img src="noise_levels.png" width="80" height="80" alt="Noise: noise_levels.png" loading="lazy"></a></figure><figure><a href="hextile_levels.png"><img src="hextile_levels.png" width="100" height="80" alt="Noise: hextile_levels.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="levels_3d">levels_3d <em>(no post -auto-level)</em></p>
+<pre class="im-code"><code>-blur 0x12 -fx intensity -normalize \
+   -size 1x9 gradient:navy-lavender \
+   -interpolate integer -fx 'v.p{0,G*(v.h-1)}' \
+   \( +clone -shade 120x45 -normalize \) \
+   -compose overlay -composite</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_levels_3d.png"><img src="fractal_levels_3d.png" width="80" height="80" alt="Fractal: fractal_levels_3d.png" loading="lazy"></a></figure><figure><a href="noise_levels_3d.png"><img src="noise_levels_3d.png" width="80" height="80" alt="Noise: noise_levels_3d.png" loading="lazy"></a></figure><figure><a href="hextile_levels_3d.png"><img src="hextile_levels_3d.png" width="100" height="80" alt="Noise: hextile_levels_3d.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="zebra">zebra</p>
+<pre class="im-code"><code>-blur 0x12 -normalize \
+   -size 1x19   pattern:gray50   -fx 'v.p{0,G*(v.h-1)}'</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_zebra.png"><img src="fractal_zebra.png" width="80" height="80" alt="Fractal: fractal_zebra.png" loading="lazy"></a></figure><figure><a href="noise_zebra.png"><img src="noise_zebra.png" width="80" height="80" alt="Noise: noise_zebra.png" loading="lazy"></a></figure><figure><a href="hextile_zebra.png"><img src="hextile_zebra.png" width="100" height="80" alt="Noise: hextile_zebra.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="midlevel">midlevel</p>
+<pre class="im-code"><code>-blur 0x12 -normalize \
+   \( -size 1x9 xc: -draw 'color 0,4 point' -negate \) \
+   -fx 'v.p{0,G*(v.h-1)}'</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_midlevel.png"><img src="fractal_midlevel.png" width="80" height="80" alt="Fractal: fractal_midlevel.png" loading="lazy"></a></figure><figure><a href="noise_midlevel.png"><img src="noise_midlevel.png" width="80" height="80" alt="Noise: noise_midlevel.png" loading="lazy"></a></figure><figure><a href="hextile_midlevel.png"><img src="hextile_midlevel.png" width="100" height="80" alt="Noise: hextile_midlevel.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="edged_level">edged_level <em>(no post -auto-level)</em></p>
+<pre class="im-code"><code>-blur 0x12 -normalize \
+   \( -size 1x9 xc: -draw 'color 0,4 point' \) \
+   -fx '(.6+.2*v.p{0,G*(v.h-1)})' \
+   \( +clone -normalize -edge 1 \)  -fx 'u+v'</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_edged_level.png"><img src="fractal_edged_level.png" width="80" height="80" alt="Fractal: fractal_edged_level.png" loading="lazy"></a></figure><figure><a href="noise_edged_level.png"><img src="noise_edged_level.png" width="80" height="80" alt="Noise: noise_edged_level.png" loading="lazy"></a></figure><figure><a href="hextile_edged_level.png"><img src="hextile_edged_level.png" width="100" height="80" alt="Noise: hextile_edged_level.png" loading="lazy"></a></figure></div>
+</div>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="layered_levels">layered_levels <em>(no post -auto-level)</em></p>
+<pre class="im-code"><code>-blur 0x12 -normalize \
+   \( -size 1x9 xc: -draw 'color 0,4 point' \) \
+   -fx '(.5+.3*v.p{0,u*(v.h-1)})' \
+   \( +clone -normalize -edge .3 -fx 'R+G+B' \) \
+   -fx 'intensity+v'  -fill skyblue -tint 100</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_layered_levels.png"><img src="fractal_layered_levels.png" width="80" height="80" alt="Fractal: fractal_layered_levels.png" loading="lazy"></a></figure><figure><a href="noise_layered_levels.png"><img src="noise_layered_levels.png" width="80" height="80" alt="Noise: noise_layered_levels.png" loading="lazy"></a></figure><figure><a href="hextile_layered_levels.png"><img src="hextile_layered_levels.png" width="100" height="80" alt="Noise: hextile_layered_levels.png" loading="lazy"></a></figure></div>
+</div>
+
+<h2 id="miscellaneous">Miscellaneous</h2>
+<div class="im-recipe">
+<div class="im-recipe-main">
+<p class="im-recipe-name" id="filaments">filaments</p>
+<pre class="im-code"><code>-blur 0x5 -normalize -fx g \
+   -sigmoidal-contrast 15x50% -solarize 50%</code></pre>
+</div>
+<div class="im-recipe-figs"><figure><a href="fractal_filaments.png"><img src="fractal_filaments.png" width="80" height="80" alt="Fractal: fractal_filaments.png" loading="lazy"></a></figure><figure><a href="noise_filaments.png"><img src="noise_filaments.png" width="80" height="80" alt="Noise: noise_filaments.png" loading="lazy"></a></figure><figure><a href="hextile_filaments.png"><img src="hextile_filaments.png" width="100" height="80" alt="Noise: hextile_filaments.png" loading="lazy"></a></figure></div>
+</div>
+<p>If you have or come up with a nice background generator or image transform, please let me know so it can be added here to share with others.</p>
+
+<h3 id="final-important-notes">Final Important Notes</h3>
+<p>The two <a href="../canvas/#random">Random Noise Images</a>, being so 'random' are tileable, and we use <code><a href="https://imagemagick.org/command-line-options/#virtual-pixel">-virtual-pixels</a></code> to ensure that they remain tileable during the transformation. However the <a href="../canvas/#plasma">Plasma Image</a> is not tileable to start with, so an enlarged version with the edges <code><a href="https://imagemagick.org/command-line-options/#shave">-shave</a></code> off afterward is used to remove the unwanted edge effect of many operations. These technique is discussed further in <a href="../canvas/#tile_mod">Modifying Tile Images</a>.</p>
+<p>Note that the final <code><a href="https://imagemagick.org/command-line-options/#normalize">-auto_level</a></code> is applied to most images to enhance the contrast of the results, unless the transform is marked as not requiring it so as to preserve and coloring or shadings that resulted from the transformation.</p>
+<p>Because many image transformations such as, <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code>, <code><a href="https://imagemagick.org/command-line-options/#emboss">-emboss</a></code>, and <code><a href="https://imagemagick.org/command-line-options/#edge">-edge</a></code> are grey-scale transformations, they work on the three color channels, completely independently of each other. As a result, in many of the images, the result looks like three separate images have been overlaid, then shaded.</p>
+<p>The final example <code>layered_levels</code> was designed to work on each of the three levels simultaneously, while keeping them separate, until the final step where they are added together and color tinted.</p>
+<p>This triple effect can be removed by either applying an initial gray-scaling operation, or extracting just one of the channels when finished. Typically I extract the <code>green</code> or <code>G</code> channel as it is normally the strongest channel in a grey scale image anyway, though any of the three channels can be used.</p>

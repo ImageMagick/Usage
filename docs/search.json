@@ -1,0 +1,17 @@
+---
+layout: null
+---
+[
+{%- assign first = true -%}
+{%- for p in site.html_pages -%}
+  {%- unless p.title and p.layout -%}{%- continue -%}{%- endunless -%}
+  {%- unless first -%},{%- endunless -%}{%- assign first = false %}
+{"u":{{ p.url | remove_first: '/' | jsonify }},"t":{{ p.title | jsonify }},"d":{{ p.description | default: '' | jsonify }},"s":[
+  {%- assign parts = p.content | replace: '<h3 id="', '<h2 id="' | replace: '</h3>', '</h2>' | split: '<h2 id="' -%}
+  {%- for part in parts offset: 1 -%}
+    {%- assign h = part | split: '</h2>' | first -%}{%- assign id = h | split: '"' | first -%}{%- assign start = id | append: '">' -%}
+    {%- unless forloop.first -%},{%- endunless -%}[{{ id | jsonify }},{{ h | remove_first: start | strip_html | strip | jsonify }}]
+  {%- endfor -%}
+]}
+{%- endfor %}
+]

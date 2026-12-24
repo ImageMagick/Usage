@@ -1,154 +1,45 @@
-<html lang="en"><HEAD>
-<meta charset="utf-8" >
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, shrink-to-fit=no" >
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"/>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-<TITLE>Compose Tables -- ImageMagick Examples</TITLE>
-<LINK REL="icon" HREF="../../img_www/favicon.ico" type="image/x-icon">
-<LINK REL="shortcut icon" HREF="../../img_www/favicon.ico" type="image/x-icon">
-<LINK REL="canonical"
-      HREF="https://usage.imagemagick.org/compose/tables/">
-<!--[if gte IE 5.5000]><![if lt IE 7.0000]>
-<script type="text/javascript" src="../../img_www/pngfix.js"></script>
-<![endif]><![endif]-->
-</HEAD><BODY BGCOLOR="#B0C4DE">
-
-<H1>ImageMagick Examples -- <BR>
-    <IMG SRC="../../img_www/space.gif" width=50 height=1>
-    Compose Tables</H1>
-
-<div>
-
-<DL>
-<DT><B>Index</B>
-<DT><A HREF="../../"
-    ><IMG SRC="../../img_www/granitesm_left.gif" BORDER=0 WIDTH=15 HEIGHT=15
-    > ImageMagick Examples Preface and Index</A>
-</DL>
-
-<H2>Compose Tables</H2>
-
-The following tables of most of the IM compose methods with various shapes and
-gradients. They form a summary of these important alpha compositing methods,
-and was vital in helping me figure out exactly what each composition method
-did and for what purpose they can be used. </P>
-
-The command that is being run is generally...
-<DIV ALIGN=center>
-<table class="table table-sm table-hover" CELLSPACING=0 CELLPADDING=5 width="90%" bgcolor="#f8f8f8">
-<TR><TD><PRE><CODE -->
-  magick {<I>Dst</I>} {<I>Src</I>} \
-          -gravity center -compose {<I>method</I>} -composite \
-          {<I>result</I>}
-</samp></pre></TD></TR></TABLE>
-</DIV></P>
-
-
-A shell script "<CODE><A HREF="../../scripts/compose_table"
->compose_table</A></CODE>" also generates and displays various tables (with
-various options) of compose methods, and was developed later. </P>
-
-</P>
-
-For these first set of tables with I am using two images which are simular to
-the test images used in the documentation for <A
-HREF="http://www.w3.org/TR/SVG12/rendering.html" >SVG Alpha Compositing</A>.
-They are perfect for demonstrating the 12 'Duff-Porter' compose operators.
-They are trianglular images containng no semi-transparent pixels (only
-transparent and opaque colors). </P>
-
-However I have found that using overlapping circles, such as typically used in
-'Ven Disgrams' for set theory to be more useful. </P>
-
-As some of compositing operators will modify the whole background
-(destination) image, including outside the overlaid area, or even if the
-source is completely transparent.  Because of this I have increased the size
-of the background (destination) image slightly, and added a "<CODE>-gravity
-center</CODE>" setting. </P>
-
-Operators that clear the area outside the overlayed region are:
-<CODE>Clear</CODE>, <CODE>Src</CODE>, <CODE>In</CODE>, <CODE>Dst_In</CODE>,
-<CODE>Out</CODE>, and <CODE>Dst_Atop</CODE>.  However if you do not want this
-you can use the operational setting "<CODE>-define
-compose:outside-overlay=false</CODE>" to turn off this aspect of Duff-Porter
-Composition. </P>
-
-<table class="table table-sm table-hover" CELLSPACING=3 CELLPADDING=0 BGCOLOR=skyblue ALIGN=center>
-<TR><TD>
-   <A HREF="montage_triangles.jpg"
-      ><IMG SRC="montage_triangles.jpg"
-            ALIGN=middle VSPACE=2 HSPACE=2 BORDER=0 ALT="[IM Output]"></A>
-</TD><TD>
-   <A HREF="montage_circles.jpg"
-      ><IMG SRC="montage_circles.jpg"
-            ALIGN=middle VSPACE=2 HSPACE=2 BORDER=0 ALT="[IM Output]"></A>
-</TD></TR></TABLE></P>
-
-<HR>
-
-However while the Duff-Porter methods are usful for basic image overlays,
-Their are a set of math methods that are much more useful with image masks.
-</P>
-
-To demostrate I created some black and white images of circles which overlap,
-so you can see the results. </P>
-
-<table class="table table-sm table-hover" CELLSPACING=3 CELLPADDING=0 BGCOLOR=skyblue ALIGN=center>
-<TR><TD>
-   <A HREF="montage_circles_1.jpg"
-      ><IMG SRC="montage_circles_1.jpg"
-            ALIGN=middle VSPACE=2 HSPACE=2 BORDER=0 ALT="[IM Output]"></A>
-</TD><TD>
-   <A HREF="montage_circles_2.jpg"
-      ><IMG SRC="montage_circles_2.jpg"
-            ALIGN=middle VSPACE=2 HSPACE=2 BORDER=0 ALT="[IM Output]"></A>
-</TD></TR></TABLE></P>
-
-Note the 'edge' effects that result in some of the above images.  These are
-caused by the edges of the circles being some shade of gray (anti-aliasing),
-rather than purely black or white.  They appear in '<CODE>ModulusAdd</CODE>'
-and '<CODE>ModulusSubtract</CODE>' as these are 'modulus wrapped'.  (See the
-specific section on <A HREF="../#add" >Add</A> and <A HREF="../#subtract"
->Subtract</A>, mathematical composition for more details. </P>
-
-<HR>
-
-Gradients make the best demonstration of the mathematical methods as well as
-"Channel Coping" and  "Color Manupliation"  alpha blending methods.  </P>
-
-<table class="table table-sm table-hover" CELLSPACING=3 CELLPADDING=0 BGCOLOR=skyblue ALIGN=center>
-<TR><TD>
-   <A HREF="montage_gradient_1.jpg"
-      ><IMG SRC="montage_gradient_1.jpg"
-            ALIGN=middle VSPACE=2 HSPACE=2 BORDER=0 ALT="[IM Output]"></A>
-</TD></TR></TABLE>
-<table class="table table-sm table-hover" CELLSPACING=3 CELLPADDING=0 BGCOLOR=skyblue ALIGN=center>
-<TR><TD>
-   <A HREF="montage_gradient_2.jpg"
-      ><IMG SRC="montage_gradient_2.jpg"
-            ALIGN=middle VSPACE=2 HSPACE=2 BORDER=0 ALT="[IM Output]"></A>
-</TD><TD>
-   <A HREF="montage_gradient_3.jpg"
-      ><IMG SRC="montage_gradient_3.jpg"
-            ALIGN=middle VSPACE=2 HSPACE=2 BORDER=0 ALT="[IM Output]"></A>
-</TD></TR><TR><TD>
-   <A HREF="montage_gradient_4.jpg"
-      ><IMG SRC="montage_gradient_4.jpg"
-            ALIGN=middle VSPACE=2 HSPACE=2 BORDER=0 ALT="[IM Output]"></A>
-</TD><TD>
-   <A HREF="montage_gradient_5.jpg"
-      ><IMG SRC="montage_gradient_5.jpg"
-            ALIGN=middle VSPACE=2 HSPACE=2 BORDER=0 ALT="[IM Output]"></A>
-</TD></TR></TABLE></P>
-
-</DIV>
-<HR><!-- ---------------------------------------------------------------- -->
-<ADDRESS>
-Created: 5 January 2004 <BR>
-Updated: 11 July 2009 <BR>
-Author: <A HREF="https://antofthy.gitlab.io/anthony.html"
-        >Anthony Thyssen</A>, &lt;Anthony.Thyssen&#64;gmail.com&gt;<BR>
-Examples Generated with:
-        <IMG SRC="version.gif" ALIGN=absmiddle ALT="[version image]"><BR>
-URL: <CODE>https://usage.imagemagick.org/compose/tables/</CODE>
-</ADDRESS></BODY></HTML>
+---
+title: "Compose Tables"
+description: "Visual tables of the compose methods applied to various shapes and gradients."
+parent_path: "/compose/"
+---
+<h2 id="compose-tables">Compose Tables</h2>
+<p>The following tables of most of the IM compose methods with various shapes and gradients. They form a summary of these important alpha compositing methods, and was vital in helping me figure out exactly what each composition method did and for what purpose they can be used.</p>
+<p>The command that is being run is generally:</p>
+<pre class="im-code"><code>magick {<em>Dst</em>} {<em>Src</em>} \
+        -gravity center -compose {<em>method</em>} -composite \
+        {<em>result</em>}</code></pre>
+<p>A shell script <code><a href="../../scripts/compose_table">compose_table</a></code> also generates and displays various tables (with various options) of compose methods, and was developed later.</p>
+<p>For these first set of tables with I am using two images which are similar to the test images used in the documentation for <a href="http://www.w3.org/TR/SVG12/rendering.html">SVG Alpha Compositing</a>. They are perfect for demonstrating the 12 'Duff-Porter' compose operators. They are triangular images containing no semi-transparent pixels (only transparent and opaque colors).</p>
+<p>However I have found that using overlapping circles, such as typically used in 'Ven Diagrams' for set theory to be more useful.</p>
+<p>As some of compositing operators will modify the whole background (destination) image, including outside the overlaid area, or even if the source is completely transparent. Because of this I have increased the size of the background (destination) image slightly, and added a <code>-gravity center</code> setting.</p>
+<p>Operators that clear the area outside the overlaid region are: <code>Clear</code>, <code>Src</code>, <code>In</code>, <code>Dst_In</code>, <code>Out</code>, and <code>Dst_Atop</code>. However if you do not want this you can use the operational setting <code>-define compose:outside-overlay=false</code> to turn off this aspect of Duff-Porter Composition.</p>
+<div class="im-figrow">
+  <div><a href="montage_triangles.jpg"><img src="montage_triangles.jpg" alt="Example output: montage_triangles.jpg" loading="lazy"></a></div>
+  <div><a href="montage_circles.jpg"><img src="montage_circles.jpg" alt="Example output: montage_circles.jpg" loading="lazy"></a></div>
+</div>
+<hr>
+<p>However while the Duff-Porter methods are useful for basic image overlays, There are a set of math methods that are much more useful with image masks.</p>
+<p>To demonstrate I created some black and white images of circles which overlap, so you can see the results.</p>
+<div class="im-figrow">
+  <div><a href="montage_circles_1.jpg"><img src="montage_circles_1.jpg" alt="Example output: montage_circles_1.jpg" loading="lazy"></a></div>
+  <div><a href="montage_circles_2.jpg"><img src="montage_circles_2.jpg" alt="Example output: montage_circles_2.jpg" loading="lazy"></a></div>
+</div>
+<p>Note the 'edge' effects that result in some of the above images. These are caused by the edges of the circles being some shade of gray (anti-aliasing), rather than purely black or white. They appear in <code>ModulusAdd</code> and <code>ModulusSubtract</code> as these are 'modulus wrapped'. (See the specific section on <a href="../#add">Add</a> and <a href="../#subtract">Subtract</a>, mathematical composition for more details.</p>
+<hr>
+<p>Gradients make the best demonstration of the mathematical methods as well as "Channel Coping" and "Color Manipulation" alpha blending methods.</p>
+<figure class="im-figure"><a href="montage_gradient_1.jpg"><img src="montage_gradient_1.jpg" alt="Example output: montage_gradient_1.jpg" loading="lazy"></a></figure>
+<div class="table-responsive">
+<table class="im-table">
+<tr>
+  <td><figure class="im-figure"><a href="montage_gradient_2.jpg"><img src="montage_gradient_2.jpg" alt="Example output: montage_gradient_2.jpg" loading="lazy"></a></figure></td>
+  <td><figure class="im-figure"><a href="montage_gradient_3.jpg"><img src="montage_gradient_3.jpg" alt="Example output: montage_gradient_3.jpg" loading="lazy"></a></figure></td>
+</tr>
+<tr>
+  <td><figure class="im-figure"><a href="montage_gradient_4.jpg"><img src="montage_gradient_4.jpg" alt="Example output: montage_gradient_4.jpg" loading="lazy"></a></figure></td>
+  <td><figure class="im-figure"><a href="montage_gradient_5.jpg"><img src="montage_gradient_5.jpg" alt="Example output: montage_gradient_5.jpg" loading="lazy"></a></figure></td>
+</tr>
+</table>
+</div>
+<hr>
+<p>Created: 5 January 2004 <br> Updated: 11 July 2009 <br> Author: <a href="https://antofthy.gitlab.io/anthony.html">Anthony Thyssen</a>, &lt;Anthony.Thyssen@gmail.com&gt;<br> Examples Generated with: <img src="version.gif" alt="version image: version.gif" loading="lazy"><br> URL: <code>https://usage.imagemagick.org/compose/tables/</code></p>

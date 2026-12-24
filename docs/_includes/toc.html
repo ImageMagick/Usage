@@ -1,0 +1,29 @@
+{%- comment -%}
+  Builds "On this page" from the headings already in the page content, so it
+  never needs to be edited by hand. Any <h2 id="..."> or <h3 id="..."> is listed.
+{%- endcomment -%}
+<details class="im-toc" open>
+  <summary>On this page</summary>
+  <nav aria-label="On this page">
+    <ul>
+    {%- for section in include.sections offset: 1 -%}
+      {%- assign h2 = section | split: '</h2>' | first -%}
+      {%- assign h2_id = h2 | split: '"' | first -%}
+      {%- assign h2_start = h2_id | append: '">' %}
+      <li><a href="#{{ h2_id }}">{{ h2 | remove_first: h2_start | strip_html | strip }}</a>
+      {%- assign subs = section | split: '<h3 id="' -%}
+      {%- if subs.size > 1 %}
+        <ul>
+        {%- for sub in subs offset: 1 -%}
+          {%- assign h3 = sub | split: '</h3>' | first -%}
+          {%- assign h3_id = h3 | split: '"' | first -%}
+          {%- assign h3_start = h3_id | append: '">' %}
+          <li><a href="#{{ h3_id }}">{{ h3 | remove_first: h3_start | strip_html | strip }}</a></li>
+        {%- endfor %}
+        </ul>
+      {%- endif -%}
+      </li>
+    {%- endfor %}
+    </ul>
+  </nav>
+</details>

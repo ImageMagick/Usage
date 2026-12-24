@@ -1,423 +1,287 @@
 ---
-title: Anti-Aliasing
+title: "Anti-Aliasing"
+description: "Why edges are drawn with semi-transparent pixels, the problems that causes, and how to avoid them."
+sample: |
+  magick -size 15x15 xc: -fill none \
+          -stroke black \
+          -draw 'translate 7,7 circle 0,0 5,0' \
+          -scale 500% circle_antialiased.gif
 ---
-        <div>
-          <dl>
-            <dt><b>Index</b></dt>
-            <dt>
-              <a href="../"><img src="../img_www/granitesm_left.gif" border="0" width="15" height="15"> ImageMagick Examples Preface and Index</a>
-            </dt>
-            <dd>
-              <a href="#intro"><img src="../img_www/granitesm_right.gif" border="0" width="15" height="15"> Anti-Aliasing Introduction</a>
-            </dd>
-            <dd>
-              <a href="#aliasing"><img src="../img_www/granitesm_right.gif" border="0" width="15" height="15"> Drawing with only Specific Colors</a>
-            </dd>
-            <dd>
-              <a href="#thin_circles"><img src="../img_www/granitesm_right.gif" border="0" width="15" height="15"> Drawing Thin Bitmapped Circles</a>
-            </dd>
-            <dd>
-              <a href="#floodfill"><img src="../img_www/granitesm_right.gif" border="0" width="15" height="15"> Anti-Aliasing and Flood Fill Problems</a>
-            </dd>
-          </dl>Anti-aliasing is a major part of all drawing operations within ImageMagick. Unfortunately it can also cause many problems. This page tries to cover these problems and present solutions to them.
-          <hr>
-          <!-- ---------------------------------------------------------------- -->
-          <a name="intro" id="intro">
-          <h2>Anti-Aliasing Introduction</h2></a> ImageMagick when it draws images, does so in a very particular way. It draws them with an operation call "anti-aliasing". To demonstrate, I'll draw an image on a transparent background, then magnify a small part of the image so you can see what is happening.
-          <div align="center">
-            <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="90%" bgcolor="#F8F8F8">
-              <tr>
-                <td>
-                  <pre class="bg-light text-dark mx-4"><samp>
-   magick -size 80x80 xc:none \
-            -fill white  -draw "circle 40,40 15,20" \
-            -fill black  -draw "line 5,30 78,2"    drawn.png
-    magick drawn.png -crop 10x10+50+5 +repage -scale 80x80  drawn_mag.png
-</samp> </pre>
-                </td>
-              </tr>
-            </table><a href="drawn.png"><img src="drawn.png" width="80" height="80" align="middle" vspace="5" hspace="5" border="0" alt="[IM Output]"></a> <img src="../img_www/right.gif" width="20" height="20" align="middle" alt="==&gt;"> <a href="drawn_mag.png"><img src="drawn_mag.png" width="80" height="80" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a>
-          </div>Now you would think that the above image would have only three colors, 'white', 'black', and 'transparent', as that is all we asked for IM to use. But as you can see when the image is magnified it has a whole range of colors. By doing this ImageMagick makes the image look smoother and better looking, using a technique called 'anti-aliasing'. This is a fancy term that means it fills in edge pixels of the object with a mix of colors and even transparencies, to make the object look smoother. If no anti-aliasing was done, then the edges of all the draw objects would have a staircase like effect called 'aliasing' though more commonly referred to as the 'jaggies'. Here we draw the image again but this time we asked IM to turn off its automatic anti-aliasing operations, using "<code><a href="https://imagemagick.org/command-line-options/#antialias">+antialias</a></code>".
-          <div align="center">
-            <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="90%" bgcolor="#F8F8F8">
-              <tr>
-                <td>
-                  <pre class="bg-light text-dark mx-4"><samp>
-   magick -size 80x80 xc:none +antialias \
-            -fill white  -draw "circle 40,40 15,20" \
-            -fill black  -draw "line 5,30 78,2"    drawn_jaggies.png
-    magick drawn_jaggies.png -crop 10x10+50+5 +repage -scale 80x80 \
-            drawn_jaggies_mag.png
-</samp> </pre>
-                </td>
-              </tr>
-            </table><a href="drawn_jaggies.png"><img src="drawn_jaggies.png" width="80" height="80" align="middle" vspace="5" hspace="5" border="0" alt="[IM Output]"></a> <img src="../img_www/right.gif" width="20" height="20" align="middle" alt="==&gt;"> <a href="drawn_jaggies_mag.png"><img src="drawn_jaggies_mag.png" width="80" height="80" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a>
-          </div>This time the image really does only have three colors. But the result is not very nice at all. On the latest IM a single line of pixels is drawn, in a staircase like manner. On older IM's the line would have also be quite thick in appearence, making it look even worse. Basically this is not something you would normally want to do. The straircase of 'aliasing' effects, also commonly called the 'jaggies', is what IM was trying to avoid. But if you want specific colors, then you will need to accept this, or use other techniques (such as color quantization) to ensure you only use certain colors. Note that there are actually two forms of anti-aliasing happening. The first is a blending of the white and black colors in the image, producing various color shades, grey in this case. The other form is a blending of the color and transparency to generate semi-transparent pixels in the image. The later is something you will need to keep in mind, as many image formats, (such as GIF), can not handle semi-transparent pixels, and will either make such pixels fully-opaque or or fully-transparent. The examples on <a href="../formats/#trans">GIF Boolean Transparency</a> demonstrate methods by which you can control the handling of semi-transparent pixels wehn saving to such formats.
-          <h3>Summary</h3>Anti-Aliasing is very important in any sort of image drawing, and something you should keep in mind. Without consideration of the mixed colors and semi-transparent pixels generated by IM anti-aliasing, your own image creations can come out looking very bad in some formats. This becomes even more important when you are creating images in an image format which does not allow semi-transparent pixels, such as the wide spread "GIF" format. See <a href="../formats/#trans">GIF Boolean Transparency</a> for ways to handle this problem. IM is very good at anti-aliasing colors and transparencies, but actually very poor at drawing just pure 'aliased' pixels (to match a specific color map for example). I have been told that this will be the focus of a later release of IM.
-          <hr>
-          <!-- ---------------------------------------------------------------- -->
-          <a name="aliasing" id="aliasing">
-          <h2>Drawing Using Only Specific Colors</h2></a>
-          <div align="center">
-            <font size="+2"><b><img src="../img_www/const_barrier.gif" width="39" height="35" align="top"> Under Construction <img src="../img_www/const_hole.gif" width="144" height="50" align="middle"></b></font>
-          </div>Better ways of drawing without anti-aliasing, to generate images with exact colors. That is, for 'Indexed Images'. Specifically, draw into a transparent canvas, threshold the alpha channel, then overlay, so only fully-opaque pixels are ever drawn.
-          <hr>
-          <!-- ---------------------------------------------------------------- -->
-          <a name="thin_circles" id="thin_circles"></a>
-          <h2>Drawing Thin Bitmapped Circles</h2>Here we look at trying to draw bitmaped 'thin lined' circles using IM. Normally this is done using a bitmap circle drawing algrothm typically known as Bresenham's circle algorithm, but more correctly known as <a href="http://en.wikipedia.org/wiki/Midpoint_circle_algorithm">Midpoint Circle Algorithm</a>. Unfortunatally this is not available in ImageMagick, and may never be as it is not needed in a fully anti-aliased drawing environment. Another alternative to drawing circles, which well look at in a moment, is to use <a href="../morphology/#intro">Morphology</a>, to '<a href="../morphology/#dilate">Dilate</a>' a single pixel, using the special <a href="../morphology/#ring">Ring Kernel</a>.<br>
-          For example the normal IM way of drawing a circle produces a lot of grey anti-aliasing colors to give the circle a smooth appearance.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick -size 15x15 xc: -fill none -stroke black \
-          -draw 'translate 7,7 circle 0,0 5,0' \
-          -scale 500%  circle_antialiased.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td align="center">
-                <a href="circle_antialiased.gif"><img src="circle_antialiased.gif" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>Simply turning of anti-aliasing however produces circles and lines that are not a nice thin 'bitmap' line.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick -size 15x15 xc: -fill none -stroke black +antialias \
-          -draw 'translate 7,7 circle 0,0 5,0' \
-          -scale 500%  circle_aliased.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td align="center">
-                <a href="circle_aliased.gif"><img src="circle_aliased.gif" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>What you need to to is also adjust the "<code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code>" , which defaults to 1 pixel wide, to something smaller, such as 0.5 pixels wide.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick -size 15x15 xc: -fill none -stroke black +antialias \
-          -strokewidth 0.5   -draw 'translate 7,7 circle 0,0 5,0' \
-          -scale 500%  circle_thin_stroke.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td align="center">
-                <a href="circle_thin_stroke.gif"><img src="circle_thin_stroke.gif" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>Better not quite right. But you can also make the stroke width too small, especially with odd sized radii.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick -size 15x15 xc: -fill none -stroke black +antialias \
-          -strokewidth 0  -draw 'translate 7,7 circle 0,0 5,0' \
-          -scale 500%  circle_zero_stroke.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td align="center">
-                <a href="circle_zero_stroke.gif"><img src="circle_zero_stroke.gif" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>And here is a good solution for a circle of 5 pixels centered on an integer actual pixel location.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick -size 15x15 xc: -fill none -stroke black +antialias \
-          -strokewidth 0.4  -draw 'translate 7,7 circle 0,0 5,0' \
-          -scale 500%  circle_perfect.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td align="center">
-                <a href="circle_perfect.gif"><img src="circle_perfect.gif" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>However After many experiments I could find no "<code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code>" that works for all radii and centers. Especally a circle that is slightly off center.
-          <div align="center">
-            <b>There is no ideal solution for all situations</b>
-          </div>For example this circle which is not centered on a pixel, or a pixel boundary, not only has gaps at the top, but is also too thick at the bottom! Yuck!
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-  magick -size 15x15 xc: -fill none -stroke black +antialias \
-          -strokewidth 0.47  -draw 'translate 7,7.3 circle 0,0 5,0' \
-          -scale 500%  circle_bad_stroke.gif
-</samp></pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td align="center">
-                <a href="circle_bad_stroke.gif"><img src="circle_bad_stroke.gif" align="middle" vspace="5" hspace="5" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>Here is a table of good "<code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code>", to generate a thin single pixel wide circle of specific radius. Note that the best value to use varies depending on if the circle is centered either on an <i>actual</i> pixel (such as ' <code>5 , 5</code> '), or on a <i>half</i> pixel boundry (such as ' <code>5.5 , 5.5</code> ')
-          <table class="table table-sm table-hover table-striped" width="50%" cellspacing="0" align="center">
-            <tr>
-              <th align="center">Circle Radius</th>
-              <th align="center">SW Actual</th>
-              <th align="center">SW half</th>
-            </tr>
-            <tr>
-              <td align="center">1</td>
-              <td align="center">0.3</td>
-              <td align="center">&nbsp; 0.3 ¶</td>
-            </tr>
-            <tr>
-              <td align="center">1.5</td>
-              <td align="center">&nbsp; 0.5 ¶</td>
-              <td align="center">0.3</td>
-            </tr>
-            <tr>
-              <td align="center">2</td>
-              <td align="center">0.3</td>
-              <td align="center">&nbsp; 0.3 §</td>
-            </tr>
-            <tr>
-              <td align="center">2.5</td>
-              <td align="center">&nbsp; 0.5 ¶</td>
-              <td align="center">&nbsp; 0.3 ¤</td>
-            </tr>
-            <tr>
-              <td align="center">3</td>
-              <td align="center">&nbsp; 0.3 ¤</td>
-              <td align="center">0.3</td>
-            </tr>
-            <tr>
-              <td align="center">3.5</td>
-              <td align="center">0.5</td>
-              <td align="center">&nbsp; 0.3 ¤</td>
-            </tr>
-            <tr>
-              <td align="center">4</td>
-              <td align="center">&nbsp; 0.5 §</td>
-              <td align="center">0.3</td>
-            </tr>
-            <tr>
-              <td align="center">4.5</td>
-              <td align="center">0.5</td>
-              <td align="center">0.3</td>
-            </tr>
-            <tr>
-              <td align="center">5</td>
-              <td align="center">0.4</td>
-              <td align="center">0.3</td>
-            </tr>
-            <tr>
-              <td align="center">5.5</td>
-              <td align="center">&nbsp; 0.5 ¶</td>
-              <td align="center">0.3</td>
-            </tr>
-            <tr>
-              <td align="center">6</td>
-              <td align="center">0.3</td>
-              <td align="center">&nbsp; 0.5 §</td>
-            </tr>
-            <tr>
-              <td align="center">6.5</td>
-              <td align="center">0.5</td>
-              <td align="center">0.43</td>
-            </tr>
-            <tr>
-              <td align="center">7</td>
-              <td align="center">0.5</td>
-              <td align="center">0.434</td>
-            </tr>
-            <tr>
-              <td align="center">7.5</td>
-              <td align="center">&nbsp; 0.5 §</td>
-              <td align="center">&nbsp; 0.5 §</td>
-            </tr>
-            <tr>
-              <td align="center">8</td>
-              <td align="center">0.4</td>
-              <td align="center">0.5</td>
-            </tr>
-            <tr>
-              <td align="center" colspan="3"><font size="-1">¤ Very good small circle</font></td>
-            </tr>
-            <tr>
-              <td align="center" colspan="3"><font size="-1">§ no ideal width found</font></td>
-            </tr>
-            <tr>
-              <td align="center" colspan="3"><font size="-1">¶ circle is very bad</font></td>
-            </tr>
-          </table>ASIDE: To center a circle on an image, in drawing coordinates (pixel coordinates), is (size-1)/2
-          <hr>
-          <!-- ---------------------------------------------------------------- -->
-          <a name="floodfill" id="floodfill">
-          <h2>Anti-Aliasing and Flood Fill Problems</h2></a> Due to anti-aliasing features of IM, flood-filling ("<code><a href="https://imagemagick.org/command-line-options/#threshold">-draw</a> color floodfill</code>") has problems when used on images with anti-aliasing effects. It also has similar problems with images read in from the "JPG" image format. Basically as most objects in IM are anti-aliased (or read from a "JPG" format image file), colors near the edges of drawn objects are rarely the specific color that you are using flood fill to replace. This means the flood fill will not fill the very edges of the areas you are trying to fill, unless you are avoiding anti-aliasing entirely. Essentially flood fill, or even color replace, does not understand anti-aliasing, nor does it use anti-aliasing techniques itself. Consequently flood fill will generally miss the pixels at the very edge of the area you are filling. For example, Here we do a typical flood fill operation. Draw a circle, then try to fill it with a pattern...
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <!-- <CODE EXECUTE>
+<p>Anti-aliasing is a major part of all drawing operations within ImageMagick. Unfortunately it can also cause many problems. This page tries to cover these problems and present solutions to them.</p>
+
+<h2 id="intro">Anti-Aliasing Introduction</h2>
+<p>ImageMagick when it draws images, does so in a very particular way. It draws them with an operation called "anti-aliasing".</p>
+<p>To demonstrate, I'll draw an image on a transparent background, then magnify a small part of the image so you can see what is happening.</p>
+<pre class="im-code"><code>magick -size 80x80 xc:none \
+         -fill white  -draw "circle 40,40 15,20" \
+         -fill black  -draw "line 5,30 78,2"    drawn.png
+ magick drawn.png -crop 10x10+50+5 +repage -scale 80x80  drawn_mag.png</code></pre>
+<figure class="im-figure"><a href="drawn.png"><img src="drawn.png" width="80" height="80" alt="Example output: drawn.png" loading="lazy"></a> <span class="im-op">→</span> <a href="drawn_mag.png"><img src="drawn_mag.png" width="80" height="80" alt="Example output: drawn_mag.png" loading="lazy"></a></figure>
+<p>Now you would think that the above image would have only three colors, 'white', 'black', and 'transparent', as that is all we asked for IM to use. But as you can see when the image is magnified it has a whole range of colors. By doing this ImageMagick makes the image look smoother and better looking, using a technique called 'anti-aliasing'. This is a fancy term that means it fills in edge pixels of the object with a mix of colors and even transparencies, to make the object look smoother.</p>
+<p>If no anti-aliasing was done, then the edges of all the draw objects would have a staircase like effect called 'aliasing' though more commonly referred to as the 'jaggies'.</p>
+<p>Here we draw the image again but this time we asked IM to turn off its automatic anti-aliasing operations, using <code><a href="https://imagemagick.org/command-line-options/#antialias">+antialias</a></code>.</p>
+<pre class="im-code"><code>magick -size 80x80 xc:none +antialias \
+         -fill white  -draw "circle 40,40 15,20" \
+         -fill black  -draw "line 5,30 78,2"    drawn_jaggies.png
+ magick drawn_jaggies.png -crop 10x10+50+5 +repage -scale 80x80 \
+         drawn_jaggies_mag.png</code></pre>
+<figure class="im-figure"><a href="drawn_jaggies.png"><img src="drawn_jaggies.png" width="80" height="80" alt="Example output: drawn_jaggies.png" loading="lazy"></a> <span class="im-op">→</span> <a href="drawn_jaggies_mag.png"><img src="drawn_jaggies_mag.png" width="80" height="80" alt="Example output: drawn_jaggies_mag.png" loading="lazy"></a></figure>
+<p>This time the image really does only have three colors. But the result is not very nice at all. On the latest IM a single line of pixels is drawn, in a staircase like manner. On older IM's the line would have also be quite thick in appearance, making it look even worse. Basically this is not something you would normally want to do.</p>
+<p>The staircase of 'aliasing' effects, also commonly called the 'jaggies', is what IM was trying to avoid. But if you want specific colors, then you will need to accept this, or use other techniques (such as color quantization) to ensure you only use certain colors.</p>
+<p>Note that there are actually two forms of anti-aliasing happening. The first is a blending of the white and black colors in the image, producing various color shades, grey in this case.</p>
+<p>The other form is a blending of the color and transparency to generate semi-transparent pixels in the image. The later is something you will need to keep in mind, as many image formats, (such as GIF), cannot handle semi-transparent pixels, and will either make such pixels fully-opaque or fully-transparent. The examples on <a href="../formats/#trans">GIF Boolean Transparency</a> demonstrate methods by which you can control the handling of semi-transparent pixels when saving to such formats.</p>
+
+<h3 id="summary">Summary</h3>
+<p>Anti-Aliasing is very important in any sort of image drawing, and something you should keep in mind. Without consideration of the mixed colors and semi-transparent pixels generated by IM anti-aliasing, your own image creations can come out looking very bad in some formats.</p>
+<p>This becomes even more important when you are creating images in an image format which does not allow semi-transparent pixels, such as the wide spread "GIF" format. See <a href="../formats/#trans">GIF Boolean Transparency</a> for ways to handle this problem.</p>
+<p>IM is very good at anti-aliasing colors and transparencies, but actually very poor at drawing just pure 'aliased' pixels (to match a specific color map for example). I have been told that this will be the focus of a later release of IM.</p>
+
+<h2 id="aliasing">Drawing Using Only Specific Colors</h2>
+<aside class="im-note im-note-warning" aria-label="Work in progress">
+<p>This section is still under construction.</p>
+</aside>
+<p>Better ways of drawing without anti-aliasing, to generate images with exact colors. That is, for 'Indexed Images'.</p>
+<p>Specifically, draw into a transparent canvas, threshold the alpha channel, then overlay, so only fully-opaque pixels are ever drawn.</p>
+
+<h2 id="thin_circles">Drawing Thin Bitmapped Circles</h2>
+<p>Here we look at trying to draw bitmapped 'thin lined' circles using IM. Normally this is done using a bitmap circle drawing algorithm typically known as Bresenham's circle algorithm, but more correctly known as <a href="http://en.wikipedia.org/wiki/Midpoint_circle_algorithm">Midpoint Circle Algorithm</a>.</p>
+<p>Unfortunately this is not available in ImageMagick, and may never be as it is not needed in a fully anti-aliased drawing environment.</p>
+<p>Another alternative to drawing circles, which well look at in a moment, is to use <a href="../morphology/#intro">Morphology</a>, to '<a href="../morphology/#dilate">Dilate</a>' a single pixel, using the special <a href="../morphology/#ring">Ring Kernel</a>.</p>
+<p>For example the normal IM way of drawing a circle produces a lot of grey anti-aliasing colors to give the circle a smooth appearance.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 15x15 xc: -fill none -stroke black \
+        -draw 'translate 7,7 circle 0,0 5,0' \
+        -scale 500%  circle_antialiased.gif</code></pre>
+</div>
+<figure class="im-output"><a href="circle_antialiased.gif"><img src="circle_antialiased.gif" alt="Example output: circle_antialiased.gif" loading="lazy"></a></figure>
+</div>
+<p>Simply turning of anti-aliasing however produces circles and lines that are not a nice thin 'bitmap' line.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 15x15 xc: -fill none -stroke black +antialias \
+        -draw 'translate 7,7 circle 0,0 5,0' \
+        -scale 500%  circle_aliased.gif</code></pre>
+</div>
+<figure class="im-output"><a href="circle_aliased.gif"><img src="circle_aliased.gif" alt="Example output: circle_aliased.gif" loading="lazy"></a></figure>
+</div>
+<p>What you need to is also adjust the <code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code>, which defaults to 1 pixel wide, to something smaller, such as 0.5 pixels wide.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 15x15 xc: -fill none -stroke black +antialias \
+        -strokewidth 0.5   -draw 'translate 7,7 circle 0,0 5,0' \
+        -scale 500%  circle_thin_stroke.gif</code></pre>
+</div>
+<figure class="im-output"><a href="circle_thin_stroke.gif"><img src="circle_thin_stroke.gif" alt="Example output: circle_thin_stroke.gif" loading="lazy"></a></figure>
+</div>
+<p>Better not quite right.</p>
+<p>But you can also make the stroke width too small, especially with odd sized radii.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 15x15 xc: -fill none -stroke black +antialias \
+        -strokewidth 0  -draw 'translate 7,7 circle 0,0 5,0' \
+        -scale 500%  circle_zero_stroke.gif</code></pre>
+</div>
+<figure class="im-output"><a href="circle_zero_stroke.gif"><img src="circle_zero_stroke.gif" alt="Example output: circle_zero_stroke.gif" loading="lazy"></a></figure>
+</div>
+<p>And here is a good solution for a circle of 5 pixels centered on an integer actual pixel location.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 15x15 xc: -fill none -stroke black +antialias \
+        -strokewidth 0.4  -draw 'translate 7,7 circle 0,0 5,0' \
+        -scale 500%  circle_perfect.gif</code></pre>
+</div>
+<figure class="im-output"><a href="circle_perfect.gif"><img src="circle_perfect.gif" alt="Example output: circle_perfect.gif" loading="lazy"></a></figure>
+</div>
+<p>However After many experiments I could find no <code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code> that works for all radii and centers. Especially a circle that is slightly off center.</p>
+<p class="text-center"><strong>There is no ideal solution for all situations</strong></p>
+<p>For example this circle which is not centered on a pixel, or a pixel boundary, not only has gaps at the top, but is also too thick at the bottom! Yuck!</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 15x15 xc: -fill none -stroke black +antialias \
+        -strokewidth 0.47  -draw 'translate 7,7.3 circle 0,0 5,0' \
+        -scale 500%  circle_bad_stroke.gif</code></pre>
+</div>
+<figure class="im-output"><a href="circle_bad_stroke.gif"><img src="circle_bad_stroke.gif" alt="Example output: circle_bad_stroke.gif" loading="lazy"></a></figure>
+</div>
+<p>Here is a table of good <code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code>, to generate a thin single pixel wide circle of specific radius. Note that the best value to use varies depending on if the circle is centered either on an <em>actual</em> pixel (such as ' <code>5 , 5</code> '), or on a <em>half</em> pixel boundary (such as ' <code>5.5 , 5.5</code> ')</p>
+<div class="table-responsive">
+<table class="im-table">
+<tr>
+  <th class="text-center">Circle Radius</th>
+  <th class="text-center">SW Actual</th>
+  <th class="text-center">SW half</th>
+</tr>
+<tr>
+  <td class="text-center">1</td>
+  <td class="text-center">0.3</td>
+  <td class="text-center">0.3 ¶</td>
+</tr>
+<tr>
+  <td class="text-center">1.5</td>
+  <td class="text-center">0.5 ¶</td>
+  <td class="text-center">0.3</td>
+</tr>
+<tr>
+  <td class="text-center">2</td>
+  <td class="text-center">0.3</td>
+  <td class="text-center">0.3 §</td>
+</tr>
+<tr>
+  <td class="text-center">2.5</td>
+  <td class="text-center">0.5 ¶</td>
+  <td class="text-center">0.3 ¤</td>
+</tr>
+<tr>
+  <td class="text-center">3</td>
+  <td class="text-center">0.3 ¤</td>
+  <td class="text-center">0.3</td>
+</tr>
+<tr>
+  <td class="text-center">3.5</td>
+  <td class="text-center">0.5</td>
+  <td class="text-center">0.3 ¤</td>
+</tr>
+<tr>
+  <td class="text-center">4</td>
+  <td class="text-center">0.5 §</td>
+  <td class="text-center">0.3</td>
+</tr>
+<tr>
+  <td class="text-center">4.5</td>
+  <td class="text-center">0.5</td>
+  <td class="text-center">0.3</td>
+</tr>
+<tr>
+  <td class="text-center">5</td>
+  <td class="text-center">0.4</td>
+  <td class="text-center">0.3</td>
+</tr>
+<tr>
+  <td class="text-center">5.5</td>
+  <td class="text-center">0.5 ¶</td>
+  <td class="text-center">0.3</td>
+</tr>
+<tr>
+  <td class="text-center">6</td>
+  <td class="text-center">0.3</td>
+  <td class="text-center">0.5 §</td>
+</tr>
+<tr>
+  <td class="text-center">6.5</td>
+  <td class="text-center">0.5</td>
+  <td class="text-center">0.43</td>
+</tr>
+<tr>
+  <td class="text-center">7</td>
+  <td class="text-center">0.5</td>
+  <td class="text-center">0.434</td>
+</tr>
+<tr>
+  <td class="text-center">7.5</td>
+  <td class="text-center">0.5 §</td>
+  <td class="text-center">0.5 §</td>
+</tr>
+<tr>
+  <td class="text-center">8</td>
+  <td class="text-center">0.4</td>
+  <td class="text-center">0.5</td>
+</tr>
+<tr>
+  <td colspan="3" class="text-center">¤ Very good small circle</td>
+</tr>
+<tr>
+  <td colspan="3" class="text-center">§ no ideal width found</td>
+</tr>
+<tr>
+  <td colspan="3" class="text-center">¶ circle is very bad</td>
+</tr>
+</table>
+</div>
+<p>Aside: To center a circle on an image, in drawing coordinates (pixel coordinates), is (size-1)/2</p>
+
+<h2 id="floodfill">Anti-Aliasing and Flood Fill Problems</h2>
+<p>Due to anti-aliasing features of IM, flood-filling (<code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a> color floodfill</code>) has problems when used on images with anti-aliasing effects. It also has similar problems with images read in from the "JPG" image format.</p>
+<p>Basically as most objects in IM are anti-aliased (or read from a "JPG" format image file), colors near the edges of drawn objects are rarely the specific color that you are using flood fill to replace. This means the flood fill will not fill the very edges of the areas you are trying to fill, unless you are avoiding anti-aliasing entirely.</p>
+<p>Essentially flood fill, or even color replace, does not understand anti-aliasing, nor does it use anti-aliasing techniques itself.</p>
+<p>Consequently flood fill will generally miss the pixels at the very edge of the area you are filling.</p>
+<p>For example, Here we do a typical flood fill operation. Draw a circle, then try to fill it with a pattern...</p>
+<!-- <CODE EXECUTE>
    magick $HOME/icons/desc/cl-bgnd/display/weave-purple.gif tile_weave.gif
 </CODE> -->
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-    magick -size 60x60 xc:lightblue -strokewidth 2 \
-            -fill none -stroke red -draw "circle 30,30 5,30" \
-            -tile tile_weave.gif  -draw "color 30,30 floodfill" \
-            tile_fill_1.gif
-    magick tile_fill_1.gif -crop 10x10+35+4 +repage -scale 80x80 \
-            tile_fill_1_mag.gif
-</samp> </pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="tile_fill_1.gif"><img src="tile_fill_1.gif" width="60" height="60" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a> <a href="tile_fill_1_mag.gif"><img src="tile_fill_1_mag.gif" width="60" height="60" align="middle" vspace="0" hspace="0" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>As you can see in the magnified portion of the image, a line of 'off-color' pixels was completely missed by the flood fill operation, as the color of these pixels was not quite the same as the area you were filling. One way to improve this is to pre-fill the areas you intend to fill with a color that matches the pattern you are using. The pattern will still not fill the area fully, but at least it will not look quite so bad.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-    magick -size 60x60 xc:lightblue -strokewidth 2 \
-            -fill black -stroke red  -draw "circle 30,30 5,30" \
-            -tile tile_weave.gif  -draw "color 30,30 floodfill" \
-            tile_fill_2.gif
-    magick tile_fill_2.gif -crop 10x10+35+4 +repage -scale 60x60 \
-            tile_fill_2_mag.gif
-</samp> </pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="tile_fill_2.gif"><img src="tile_fill_2.gif" width="60" height="60" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a> <a href="tile_fill_2_mag.gif"><img src="tile_fill_2_mag.gif" width="60" height="60" align="middle" vspace="0" hspace="0" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>Another way of doing this is to fill the area with your pattern, with a high <a href="../color_basics/#fuzz">Fuzz Factor</a> , to force the pattern to fill the area completely, right to the very edge, without missing the edge pixels.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-    magick -size 60x60 xc:lightblue -strokewidth 2 \
-            -fill none -stroke red  -draw "circle 30,30 5,30" \
-            -fuzz 35% -tile tile_weave.gif -draw "color 30,30 floodfill" \
-            tile_fill_3.gif
-    magick tile_fill_3.gif -crop 10x10+35+4 +repage -scale 60x60 \
-            tile_fill_3_mag.gif
-</samp> </pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="tile_fill_3.gif"><img src="tile_fill_3.gif" width="60" height="60" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a> <a href="tile_fill_3_mag.gif"><img src="tile_fill_3_mag.gif" width="60" height="60" align="middle" vspace="0" hspace="0" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <table border="0" cellspacing="0" cellpadding="0" width="90%" align="center">
-            <tr valign="top">
-              <td><img src="../img_www/reminder.gif" width="20" height="16"><img src="../img_www/space.gif" width="20" height="16"></td>
-              <td align="justify" width="100%"><font size="-1"><i>Note that a high '<a href="../color_basics/#fuzz">fuzz factor</a>', like this, or the border that is too thin, can result in the fill pattern 'leaking' from the defined area. Some care is always needed when using a flood-fill operation. I don't actually recommend it as a general solution, because of this.</i></font></td>
-            </tr>
-          </table>The problem with this is that as flood fill, by its very nature, does NOT use anti-aliasing itself, the edges of filled area suffer from the 'jaggies' or alias effects. You can improve that situation by seperating the image drawing into separate steps. Create a colored circle, fill it, then draw the border.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-    magick -size 60x60 xc:lightblue -fill black -draw "circle 30,30 5,30" \
-            -tile tile_weave.gif -draw "color 30,30 floodfill" +tile \
-            -fill none -stroke red  -strokewidth 2 -draw "circle 30,30 5,30" \
-            tile_fill_4.gif
-    magick tile_fill_4.gif -crop 10x10+35+4 +repage -scale 60x60 \
-            tile_fill_4_mag.gif
-</samp> </pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="tile_fill_4.gif"><img src="tile_fill_4.gif" width="60" height="60" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a> <a href="tile_fill_4_mag.gif"><img src="tile_fill_4_mag.gif" width="60" height="60" align="middle" vspace="0" hspace="0" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>This is one simple way to improve flood fill. Others is to use a shaped overlay, but that can be a tricky method to work out. Later I will look at similar modifications to existing images. Of course if you are drawing the area being flood filled yourself, and not using an existing image, the ideal solution would be to avoid flood fill by by specifying the fill pattern for the original draw operation.
-          <table border="0" cellspacing="0" cellpadding="0" width="100%" align="center">
-            <tr>
-              <td width="100%" align="justify">
-                <table class="table table-sm table-hover table-striped" cellspacing="0" cellpadding="5" width="100%" bgcolor="#F8F8F8">
-                  <tr>
-                    <td>
-                      <pre class="bg-light text-dark mx-4"><samp>
-    magick -size 60x60 xc:lightblue -strokewidth 2 \
-            -tile tile_weave.gif -stroke red -draw "circle 30,30 5,30" \
-            tile_fill_5.gif
-    magick tile_fill_5.gif -crop 10x10+35+4 +repage -scale 60x60 \
-            tile_fill_5_mag.gif
-</samp> </pre>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>
-                <a href="tile_fill_5.gif"><img src="tile_fill_5.gif" width="60" height="60" align="middle" vspace="0" hspace="5" border="1" alt="[IM Output]"></a> <a href="tile_fill_5_mag.gif"><img src="tile_fill_5_mag.gif" width="60" height="60" align="middle" vspace="0" hspace="0" border="1" alt="[IM Output]"></a>
-              </td>
-            </tr>
-          </table>
-          <hr>
-          <!-- ---------------------------------------------------------------- -->
-          <pre>
-FUTURE:  anti-aliasing issues on pre-exsiting images (especially JPG format).
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 60x60 xc:lightblue -strokewidth 2 \
+        -fill none -stroke red -draw "circle 30,30 5,30" \
+        -tile tile_weave.gif  -draw "color 30,30 floodfill" \
+        tile_fill_1.gif
+magick tile_fill_1.gif -crop 10x10+35+4 +repage -scale 80x80 \
+        tile_fill_1_mag.gif</code></pre>
+</div>
+<figure class="im-output"><a href="tile_fill_1.gif"><img src="tile_fill_1.gif" width="60" height="60" alt="Example output: tile_fill_1.gif" loading="lazy"></a> <a href="tile_fill_1_mag.gif"><img src="tile_fill_1_mag.gif" width="60" height="60" alt="Example output: tile_fill_1_mag.gif" loading="lazy"></a></figure>
+</div>
+<p>As you can see in the magnified portion of the image, a line of 'off-color' pixels was completely missed by the flood fill operation, as the color of these pixels was not quite the same as the area you were filling.</p>
+<p>One way to improve this is to pre-fill the areas you intend to fill with a color that matches the pattern you are using. The pattern will still not fill the area fully, but at least it will not look quite so bad.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 60x60 xc:lightblue -strokewidth 2 \
+        -fill black -stroke red  -draw "circle 30,30 5,30" \
+        -tile tile_weave.gif  -draw "color 30,30 floodfill" \
+        tile_fill_2.gif
+magick tile_fill_2.gif -crop 10x10+35+4 +repage -scale 60x60 \
+        tile_fill_2_mag.gif</code></pre>
+</div>
+<figure class="im-output"><a href="tile_fill_2.gif"><img src="tile_fill_2.gif" width="60" height="60" alt="Example output: tile_fill_2.gif" loading="lazy"></a> <a href="tile_fill_2_mag.gif"><img src="tile_fill_2_mag.gif" width="60" height="60" alt="Example output: tile_fill_2_mag.gif" loading="lazy"></a></figure>
+</div>
+<p>Another way of doing this is to fill the area with your pattern, with a high <a href="../color_basics/#fuzz">Fuzz Factor</a>, to force the pattern to fill the area completely, right to the very edge, without missing the edge pixels.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 60x60 xc:lightblue -strokewidth 2 \
+        -fill none -stroke red  -draw "circle 30,30 5,30" \
+        -fuzz 35% -tile tile_weave.gif -draw "color 30,30 floodfill" \
+        tile_fill_3.gif
+magick tile_fill_3.gif -crop 10x10+35+4 +repage -scale 60x60 \
+        tile_fill_3_mag.gif</code></pre>
+</div>
+<figure class="im-output"><a href="tile_fill_3.gif"><img src="tile_fill_3.gif" width="60" height="60" alt="Example output: tile_fill_3.gif" loading="lazy"></a> <a href="tile_fill_3_mag.gif"><img src="tile_fill_3_mag.gif" width="60" height="60" alt="Example output: tile_fill_3_mag.gif" loading="lazy"></a></figure>
+</div>
+<aside class="im-note im-note-tip" aria-label="Note">
+<p>Note that a high '<a href="../color_basics/#fuzz">fuzz factor</a>', like this, or the border that is too thin, can result in the fill pattern 'leaking' from the defined area. Some care is always needed when using a flood-fill operation. I don't actually recommend it as a general solution, because of this.</p>
+</aside>
+<p>The problem with this is that as flood fill, by its very nature, does <em>not</em> use anti-aliasing itself, the edges of filled area suffer from the 'jaggies' or alias effects.</p>
+<p>You can improve that situation by separating the image drawing into separate steps. Create a colored circle, fill it, then draw the border.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 60x60 xc:lightblue -fill black -draw "circle 30,30 5,30" \
+        -tile tile_weave.gif -draw "color 30,30 floodfill" +tile \
+        -fill none -stroke red  -strokewidth 2 -draw "circle 30,30 5,30" \
+        tile_fill_4.gif
+magick tile_fill_4.gif -crop 10x10+35+4 +repage -scale 60x60 \
+        tile_fill_4_mag.gif</code></pre>
+</div>
+<figure class="im-output"><a href="tile_fill_4.gif"><img src="tile_fill_4.gif" width="60" height="60" alt="Example output: tile_fill_4.gif" loading="lazy"></a> <a href="tile_fill_4_mag.gif"><img src="tile_fill_4_mag.gif" width="60" height="60" alt="Example output: tile_fill_4_mag.gif" loading="lazy"></a></figure>
+</div>
+<p>This is one simple way to improve flood fill. Others is to use a shaped overlay, but that can be a tricky method to work out. Later I will look at similar modifications to existing images.</p>
+<p>Of course if you are drawing the area being flood filled yourself, and not using an existing image, the ideal solution would be to avoid flood fill by specifying the fill pattern for the original draw operation.</p>
+<div class="im-example">
+<div class="im-example-main">
+<pre class="im-code"><code>magick -size 60x60 xc:lightblue -strokewidth 2 \
+        -tile tile_weave.gif -stroke red -draw "circle 30,30 5,30" \
+        tile_fill_5.gif
+magick tile_fill_5.gif -crop 10x10+35+4 +repage -scale 60x60 \
+        tile_fill_5_mag.gif</code></pre>
+</div>
+<figure class="im-output"><a href="tile_fill_5.gif"><img src="tile_fill_5.gif" width="60" height="60" alt="Example output: tile_fill_5.gif" loading="lazy"></a> <a href="tile_fill_5_mag.gif"><img src="tile_fill_5_mag.gif" width="60" height="60" alt="Example output: tile_fill_5_mag.gif" loading="lazy"></a></figure>
+</div>
+<hr>
+<pre class="im-code"><code>FUTURE:  anti-aliasing issues on pre-exsiting images (especially JPG format).
 
 For Example Recoloring and overlaying text or diagram image onto a color
 or background.
 
 Also re-adding transparency to GIF files, and rescaled JPEGs for icon use.
 
-<b>Smoothing or anti-alising images with limited color set</b>
+<strong>Smoothing or anti-alising images with limited color set</strong>
 Specifically bitmap (pure black and white) images.
 
 First anti-aliasing does not work on bitmap images.
@@ -432,7 +296,4 @@ anti-aliasing can be used.
 A simple way to smooth edges is to use a small amount of blur after reading in
 a B&amp;W image or an image with a tiny pallette size.
 
-EG:   magick image.xbm  -blur 0x.3  smoothed_image.png
-
-</pre>
-        </div>
+EG:   magick image.xbm  -blur 0x.3  smoothed_image.png</code></pre>

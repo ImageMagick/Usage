@@ -1,35 +1,193 @@
+{%- assign pages = site.data.pages -%}
+{%- assign current = nil -%}{%- assign prev = nil -%}{%- assign next = nil -%}{%- assign found = false -%}
+{%- assign here = page.parent_path | default: page.url -%}
+{%- for p in pages -%}
+  {%- if found -%}{%- assign next = p -%}{%- break -%}{%- endif -%}
+  {%- if p.url == here -%}{%- assign current = p -%}{%- assign found = true -%}{%- else -%}{%- assign prev = p -%}{%- endif -%}
+{%- endfor -%}
+{%- if page.is_root -%}{%- assign full_title = page.title -%}{%- else -%}{%- assign full_title = page.title | append: " | ImageMagick Examples" -%}{%- endif -%}
+{%- assign url = page.url | absolute_url -%}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"/>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  {% if page.is_root == true %}
-  <title>{{ page.title }}</title>
-  {% else %}
-  <title>{{ page.title }} -- ImageMagick Examples</title>
-  {% endif %}
-  <link rel="icon" href="/img_www/favicon.ico" type="image/x-icon">
-  <link rel="shortcut" href="/img_www/favicon.ico" type="image/x-icon">
-  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <title>{{ full_title | escape }}</title>
+  {% if page.description %}<meta name="description" content="{{ page.description | escape }}">{% endif %}
+  <link rel="canonical" href="{{ url }}">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="icon" href="{{ '/img_www/favicon.ico' | relative_url }}" type="image/x-icon">
+  <link rel="apple-touch-icon" href="{{ '/assets/img/wand.png' | relative_url }}">
+  <meta property="og:title" content="{{ full_title | escape }}">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <meta property="og:image" content="https://imagemagick.org/image/logo.png">
+  <meta property="og:url" content="{{ url }}">
+  <meta property="og:type" content="website">
+
+  <!-- Set the theme before first paint, so dark mode does not flash -->
+  <script>
+    (function () {
+      var saved = 'auto';
+      try { saved = localStorage.getItem('theme') || 'auto'; } catch (e) {}
+      var dark = saved === 'dark' || (saved === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{{ '/assets/css/usage.css' | relative_url }}">
 </head>
-<body>
-  <main class="container mx-auto px-3 py-4" style="max-width: 800px" role="main">
-    <div class="magick-template">
-      <div class="magick-header">
-        {% unless page.is_root == true %}
-        <h1>ImageMagick Examples --<br>
-        <img src="/img_www/space.gif" width="50" height="1">{{ page.title }}</h1>
-        {% endunless %}
-{{ content }}
+<body data-root="{{ '/' | relative_url }}">
+  <a class="visually-hidden-focusable im-skip" href="#content">Skip to content</a>
+
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top im-navbar" aria-label="Main">
+    <div class="container-xl">
+      <a class="navbar-brand" href="https://imagemagick.org/">
+        <img src="{{ '/assets/img/wand.png' | relative_url }}" alt="" width="24" height="24">
+        <span class="im-brand">ImageMagick</span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#imNavbar" aria-controls="imNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="imNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+          <li class="nav-item"><a class="nav-link" href="https://imagemagick.org/download/">Download</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://imagemagick.org/command-line-tools/">Tools</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://imagemagick.org/command-line-options/">Options</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{{ '/' | relative_url }}">Examples</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://imagemagick.org/develop/">API &amp; Develop</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://github.com/ImageMagick/ImageMagick/discussions">Community</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+          <form class="im-search" id="imSearch" role="search" autocomplete="off">
+            <div class="input-group input-group-sm">
+              <input class="form-control" id="imSearchInput" type="search" placeholder="Search examples..." aria-label="Search examples" aria-controls="imSearchResults">
+              <button class="btn btn-outline-warning" type="submit" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button>
+            </div>
+            <div class="im-search-results" id="imSearchResults" hidden></div>
+          </form>
+          <div class="dropdown">
+            <button class="btn btn-sm dropdown-toggle border-0 text-white" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Select color theme">
+              <i class="bi bi-circle-half" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li><button class="dropdown-item" type="button" data-theme="light"><i class="bi bi-sun-fill me-2" aria-hidden="true"></i>Light</button></li>
+              <li><button class="dropdown-item" type="button" data-theme="dark"><i class="bi bi-moon-stars-fill me-2" aria-hidden="true"></i>Dark</button></li>
+              <li><button class="dropdown-item" type="button" data-theme="auto"><i class="bi bi-circle-half me-2" aria-hidden="true"></i>Auto</button></li>
+            </ul>
+          </div>
+          <a href="https://github.com/ImageMagick/Usage" class="btn btn-sm btn-outline-light d-flex align-items-center gap-1">
+            <i class="bi bi-github" aria-hidden="true"></i> GitHub
+          </a>
+        </div>
       </div>
     </div>
+  </nav>
+
+  <header class="im-hero{% unless page.is_root %} im-hero-page{% endunless %}">
+    <div class="container-xl">
+      <div class="row align-items-center g-4">
+        <div class="{% if page.sample %}col-lg-7{% else %}col-lg-9{% endif %}">
+          {% if page.is_root %}
+          <div class="im-hero-badge"><span class="badge">Version 7</span> Command-line examples</div>
+          {% else %}
+          <nav class="im-crumbs" aria-label="Breadcrumb">
+            <a href="{{ '/' | relative_url }}">Examples</a>
+            {% if current and page.parent_path %}<i class="bi bi-chevron-right" aria-hidden="true"></i><a href="{{ current.url | relative_url }}">{{ current.title }}</a>
+            {% elsif current %}<i class="bi bi-chevron-right" aria-hidden="true"></i><span>{{ current.group }}</span>{% endif %}
+          </nav>
+          {% endif %}
+          <h1 class="display-5 fw-bold mb-3">{{ page.title }}</h1>
+          <p class="im-hero-lead">{{ page.description }}</p>
+          {% if page.is_root %}
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <a href="{{ '/basics/' | relative_url }}" class="btn btn-im-primary px-4 py-2 fw-semibold shadow"><i class="bi bi-play-fill me-1" aria-hidden="true"></i> Start with the basics</a>
+            <a href="https://imagemagick.org/download/" class="btn btn-outline-light px-4 py-2 fw-semibold"><i class="bi bi-download me-1" aria-hidden="true"></i> Get ImageMagick</a>
+          </div>
+          {% endif %}
+        </div>
+        {% if page.sample %}
+        <div class="col-lg-5 d-none d-lg-block">
+          <div class="terminal-card">
+            <div class="terminal-header" aria-hidden="true">
+              <span class="terminal-dot bg-danger"></span><span class="terminal-dot bg-warning"></span><span class="terminal-dot bg-success"></span>
+              <span class="ms-2">example.sh</span>
+            </div>
+            <pre class="terminal-body"><code>{{ page.sample | strip | escape }}</code></pre>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="py-5" id="content">
+    <div class="container-xl">
+      {% if page.is_root %}
+      {{ content }}
+      {% else %}
+      {%- assign sections = content | split: '<h2 id="' -%}
+      <div class="row g-4 g-lg-5">
+        {% if sections.size > 1 %}
+        <aside class="col-lg-4 order-lg-last">{% include toc.html sections=sections %}</aside>
+        {% endif %}
+        <div class="{% if sections.size > 1 %}col-lg-8{% else %}col-lg-10{% endif %} im-main-content">
+          {{ content }}
+          {% if current %}
+          <nav class="im-pager" aria-label="More examples">
+            {% if prev %}<a class="im-card" href="{{ prev.url | relative_url }}"><small><i class="bi bi-arrow-left" aria-hidden="true"></i> Previous</small>{{ prev.title }}</a>{% else %}<span></span>{% endif %}
+            {% if next %}<a class="im-card text-end" href="{{ next.url | relative_url }}"><small>Next <i class="bi bi-arrow-right" aria-hidden="true"></i></small>{{ next.title }}</a>{% endif %}
+          </nav>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
   </main>
-  <footer class="text-center pt-3 my-3 text-body-secondary border-top">
-    <div class="small">
-      Author: <a href="https://antofthy.gitlab.io/anthony.html">Anthony Thyssen</a>, &lt;Anthony.Thyssen@gmail.com&gt;<br>
+
+  <button type="button" id="backToTopBtn" class="im-back-to-top" aria-label="Back to top"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+
+  <footer class="im-footer py-5">
+    <div class="container-xl">
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <a class="im-brand fs-5" href="https://imagemagick.org/">ImageMagick</a>
+          <p class="small mt-2 mb-0">Examples of ImageMagick usage, written and maintained by <a class="im-footer-link" href="https://antofthy.gitlab.io/anthony.html">Anthony Thyssen</a> (<a class="im-footer-link" href="mailto:Anthony.Thyssen@gmail.com">Anthony.Thyssen@gmail.com</a>).</p>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2>Navigation</h2>
+          <ul>
+            <li><a href="{{ '/' | relative_url }}">All examples</a></li>
+            <li><a href="{{ '/reference.html' | relative_url }}">Reference index</a></li>
+            <li><a href="https://imagemagick.org/command-line-options/">Command options</a></li>
+            <li><a href="https://imagemagick.org/download/">Download</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <h2>Community</h2>
+          <ul>
+            <li><a href="https://github.com/ImageMagick/ImageMagick/discussions">Discussions</a></li>
+            <li><a href="https://github.com/ImageMagick/Usage/issues">Report an issue</a></li>
+            <li><a href="https://imagemagick.org/support/">Sponsor us</a></li>
+            <li><a href="https://imagemagick.org/cite/">Cite ImageMagick</a></li>
+          </ul>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <h2>Connect</h2>
+          <div class="d-flex gap-3 fs-5 mb-3">
+            <a href="https://github.com/ImageMagick/ImageMagick" aria-label="GitHub"><i class="bi bi-github" aria-hidden="true"></i></a>
+            <a href="https://x.com/imagemagick" aria-label="X (Twitter)"><i class="bi bi-twitter-x" aria-hidden="true"></i></a>
+          </div>
+          <p class="small mb-0"><a href="https://imagemagick.org/license/">Copyright © 1999 ImageMagick Studio LLC</a></p>
+        </div>
+      </div>
     </div>
   </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="{{ '/assets/js/usage.js' | relative_url }}" defer></script>
 </body>
 </html>
