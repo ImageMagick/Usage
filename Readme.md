@@ -19,6 +19,7 @@ Or open the repository in the included dev container, which serves the site on p
 | `docs/_layouts/default.html` | Page shell: navigation bar, header, contents panel, footer |
 | `docs/_includes/toc.html` | Builds "On this page" from the headings on each page |
 | `docs/_data/pages.yml` | Page order, groups, and descriptions for the home page and previous/next links |
+| `docs/_data/navigation.yml` | Navigation bar menus, each listing one or more groups from `pages.yml` |
 | `docs/search.json` | Search index of page and section titles, generated at build time |
 | `docs/assets/` | Theme stylesheet, script, and images |
 

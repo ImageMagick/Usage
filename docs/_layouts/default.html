@@ -43,7 +43,7 @@
 <body data-root="{{ '/' | relative_url }}">
   <a class="visually-hidden-focusable im-skip" href="#content">Skip to content</a>
 
-  <nav class="navbar navbar-expand-lg navbar-dark fixed-top im-navbar" aria-label="Main">
+  <nav class="navbar navbar-expand-xl navbar-dark fixed-top im-navbar" aria-label="Main">
     <div class="container-xl">
       <a class="navbar-brand" href="https://usage.imagemagick.org/">
         <img src="{{ '/assets/img/wand.png' | relative_url }}" alt="" width="24" height="24">
@@ -53,15 +53,27 @@
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="imNavbar">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
-          <li class="nav-item"><a class="nav-link" href="https://imagemagick.org/download/">Download</a></li>
-          <li class="nav-item"><a class="nav-link" href="https://imagemagick.org/command-line-tools/">Tools</a></li>
-          <li class="nav-item"><a class="nav-link" href="https://imagemagick.org/command-line-options/">Options</a></li>
-          <li class="nav-item"><a class="nav-link active" href="{{ '/' | relative_url }}">Examples</a></li>
-          <li class="nav-item"><a class="nav-link" href="https://imagemagick.org/develop/">API &amp; Develop</a></li>
-          <li class="nav-item"><a class="nav-link" href="https://github.com/ImageMagick/ImageMagick/discussions">Community</a></li>
+        <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-2">
+          {% for menu in site.data.navigation %}
+          {%- assign menu_active = false -%}
+          {%- if current and menu.groups contains current.group -%}{%- assign menu_active = true -%}{%- endif %}
+          <li class="nav-item dropdown">
+            <button class="nav-link dropdown-toggle{% if menu_active %} active{% endif %}" type="button" data-bs-toggle="dropdown" aria-expanded="false">{{ menu.label }}</button>
+            <ul class="dropdown-menu shadow">
+              {%- for group in menu.groups %}
+              {%- if menu.groups.size > 1 %}
+              <li><h2 class="dropdown-header">{{ group | escape }}</h2></li>
+              {%- endif %}
+              {%- assign menu_pages = pages | where: "group", group %}
+              {%- for item in menu_pages %}
+              <li><a class="dropdown-item{% if item.url == here %} active{% endif %}"{% if item.url == page.url %} aria-current="page"{% endif %} href="{{ item.url | relative_url }}">{{ item.title | escape }}</a></li>
+              {%- endfor %}
+              {%- endfor %}
+            </ul>
+          </li>
+          {% endfor %}
         </ul>
-        <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+        <div class="d-flex align-items-center gap-2 mt-2 mt-xl-0">
           <form class="im-search" id="imSearch" role="search" autocomplete="off">
             <div class="input-group input-group-sm">
               <input class="form-control" id="imSearchInput" type="search" placeholder="Search examples..." aria-label="Search examples" aria-controls="imSearchResults">
@@ -79,8 +91,8 @@
               <li><button class="dropdown-item" type="button" data-theme="auto"><i class="bi bi-circle-half me-2" aria-hidden="true"></i>Auto</button></li>
             </ul>
           </div>
-          <a href="https://github.com/ImageMagick/Usage" class="btn btn-sm btn-outline-light d-flex align-items-center gap-1">
-            <i class="bi bi-github" aria-hidden="true"></i> GitHub
+          <a href="https://github.com/ImageMagick/Usage" class="btn btn-sm btn-outline-light" aria-label="Usage repository on GitHub">
+            <i class="bi bi-github" aria-hidden="true"></i>
           </a>
         </div>
       </div>
@@ -156,6 +168,7 @@
         <div class="col-md-6 col-lg-4">
           <a class="im-brand fs-5" href="https://usage.imagemagick.org/">ImageMagick Usage</a>
           <p class="small mt-2 mb-0">Examples of ImageMagick usage, written and maintained by <a class="im-footer-link" href="https://antofthy.gitlab.io/anthony.html">Anthony Thyssen</a> (<a class="im-footer-link" href="mailto:Anthony.Thyssen@gmail.com">Anthony.Thyssen@gmail.com</a>).</p>
+          <p class="mt-3 mb-0"><a class="im-home-link" href="https://imagemagick.org/"><i class="bi bi-arrow-left" aria-hidden="true"></i> Return to the ImageMagick home page</a></p>
         </div>
         <div class="col-6 col-md-3 col-lg-2">
           <h2>Navigation</h2>
