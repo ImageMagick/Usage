@@ -21,7 +21,7 @@ sample: |
 <h4 id="color-survey">Color Survey</h4>
 <p>This is probably the least important, and while IM provides you with methods to perform a survey, it is rarely done by users for the purposes of color reduction. I will leave further discussion to the relevant section, <a href="#extract">Extracting Image Colors</a>.</p>
 <h4 id="color-selection-quantization">Color Selection (Quantization)</h4>
-<p>For a good initial overview see <a href="http://en.wikipedia.org/wiki/Color_quantization">Wikipedia, Color Quantization</a>.</p>
+<p>For a good initial overview see <a href="https://en.wikipedia.org/wiki/Color_quantization">Wikipedia, Color Quantization</a>.</p>
 <p>There are four basic methods for the selection of colors.</p>
 <p>These four color control methods: <a href="#colors">Quantization</a>, <a href="#remap">Predefined Color Map</a>, <a href="#posterize">Uniform Colors</a>, and <a href="#threshold">Threshold</a>; all have their limitations, as you will see.</p>
 <p>Here is an example of each of these four methods:</p>
@@ -36,14 +36,14 @@ magick colorwheel.png \
 <p>Only the first method (<code><a href="https://imagemagick.org/command-line-options/#colors">-colors</a></code>) will actually pick colors based on the current image contents. As the test image is predominately white, a lot of lighter colors is selected.</p>
 <p>It surveys the colors in an image using a technique known as "Adaptive Spatial Subdivision" using oct-trees. Then attempts to choose a specific set of colors to best match a specific image, within the limits given. See the <a href="#colors">Color Quantization Operator</a> below.</p>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#remap">-remap</a></code> lets you give IM your own set of predefined colors (See <a href="#remap">User Defined Color Maps</a>).</p>
-<p>The color map <code><a href="../images/colortable.gif">colortable.gif</a></code> used in the above, is a set of 32 colors specifically picked for use in an old <a href="http://www.ict.griffith.edu.au/anthony/icons/">X Window Icon Library</a> and is designed with cartoon-like icons in mind. (See <a href="http://www.ict.griffith.edu.au/anthony/icons/docs/colors.html">AIcon Library, X Icon Color Selection</a> for details).</p>
+<p>The color map <code><a href="../images/colortable.gif">color table.gif</a></code> used in the above, is a set of 32 colors specifically picked for use in an old <a href="http://www.ict.griffith.edu.au/anthony/icons/">X Window Icon Library</a> and is designed with cartoon-like icons in mind. (See <a href="http://www.ict.griffith.edu.au/anthony/icons/docs/colors.html">AIcon Library, X Icon Color Selection</a> for details).</p>
 <p>Using <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> can also mathematically divide up each color channel into a set of color levels or intensities producing a 'uniform color map'. That is, a color map with each channel set to a constant set of values or intensities.</p>
-<p>And finally <code><a href="https://imagemagick.org/command-line-options/#threshold">-threshold</a></code> can be applied to all or specific color channels of the image, essentially making each color channel purely Boolean or on/off. That is, each color channel can be given a value of zero or MaxRGB (IM 'Q' level dependent). This however only produces a minimal set of about 8 colors. A very limited color set.</p>
+<p>And finally <code><a href="https://imagemagick.org/command-line-options/#threshold">-threshold</a></code> can be applied to all or specific color channels of the image, essentially making each color channel purely Boolean or on/off. That is, each color channel can be given a value of zero or QuantumRange (IM 'Q' level dependent). This however only produces a minimal set of about 8 colors. A very limited color set.</p>
 <p>Threshold is also equivalent to a <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> level '1' which picks 2 colors.</p>
 <h4 id="applying-a-color-set">Applying a Color Set</h4>
 <p>Once you have a set of colors, the next problem is to apply the color to an image so that the existing colors are replaced by the selected set of colors. This is known as 'Dithering', and is named as such because of its, "should I pick this, or should I pick that?", either-or nature.</p>
 <p>Basically the idea of dithering is to place pixels of different colors near each other in such a way as to fool the eye into seeing more colors in the image than is actually used. That is, the color in that area of the image more closely matches the original color of the image, because of the way the human eye 'merges' neighbouring colors together.</p>
-<p>One of the best introductions to Dithering is on <a href="http://en.wikipedia.org/wiki/Dither">Wikipedia</a> though you will need to skip over the 'Audio Dithering' section at the start. This presents an excellent set of examples of the benefits of using a dithered pattern of pixels, when you have a limited set of colors.</p>
+<p>One of the best introductions to Dithering is on <a href="https://en.wikipedia.org/wiki/Dither">Wikipedia</a> though you will need to skip over the 'Audio Dithering' section at the start. This presents an excellent set of examples of the benefits of using a dithered pattern of pixels, when you have a limited set of colors.</p>
 <p>The basic styles of color replacement include:</p>
 <ul>
 <li>Direct Color Mapping (threshold, and posterization)</li>
@@ -89,12 +89,8 @@ magick image.png  -verbose info:</code></pre>
        381: ( 50,205, 50) #32CD32 LimeGreen
         59: (160, 82, 45) #A0522D sienna
         20: (255,255,  0) #FFFF00 yellow</samp></pre></div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The <code>info:</code> output format was added to IM v6.2.4. For IM versions before this use.</p>
-<pre class="im-code"><code>magick tree.gif histogram:- | identify -depth 8 -format %c -</code></pre>
-</aside>
 <p>The problem with these methods is that you are given a plain text output of the colors, which you will need to parse for your own needs.</p>
-<p>However as of IM v6.2.8-8, the <code><a href="https://imagemagick.org/command-line-options/#unique-colors">-unique-colors</a></code> operator will convert an image into a smaller one containing just one pixel per unique color found in the original image, all in a single row.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#unique-colors">-unique-colors</a></code> operator will convert an image into a smaller one containing just one pixel per unique color found in the original image, all in a single row.</p>
 <p>This means you can convert an image into a simpler color table image, listing each color present. The width of the image returns the number of colors, and if you need to actually list the colors you can output it to a <code><a href="../files/#txt">txt:</a></code> image format.</p>
 <p>For example, here is the color table for the tree image.</p>
 <div class="im-example">
@@ -136,7 +132,7 @@ magick tree.gif -unique-colors -depth 16  txt:-</code></pre>
 <pre class="im-code"><code>magick rose: -scale 1x1\! \
    -format '%[fx:int(255*r+.5)],%[fx:int(255*g+.5)],%[fx:int(255*b+.5)]' info:-</code></pre>
 <div class="im-textout"><a class="im-textout-src" href="rose_fx_rgb.txt">rose_fx_rgb.txt</a><pre><samp>146,89,80</samp></pre></div>
-<p>As of IM v6.3.9 there are a number of new <code><a href="https://imagemagick.org/command-line-options/#format">-format</a></code> escapes that can be useful to extract more specific information about images without needing to parse a verbose <code><a href="../basics/#identify">identify</a></code> or <code><a href="../files/#info">info:</a></code> output.</p>
+<p>There are a number of new <code><a href="https://imagemagick.org/command-line-options/#format">-format</a></code> escapes that can be useful to extract more specific information about images without needing to parse a verbose <code><a href="../basics/#identify">identify</a></code> or <code><a href="../files/#info">info:</a></code> output.</p>
 <p>For example you can get the average red channel colour by getting the <code>%[mean]</code> greyscale value from of the images, red channel image.</p>
 <pre class="im-code"><code>magick rose: -channel R -separate -format '%[mean]' info:</code></pre>
 <div class="im-textout"><a class="im-textout-src" href="rose_red_mean.txt">rose_red_mean.txt</a><pre><samp>37448</samp></pre></div>
@@ -236,7 +232,8 @@ magick rose: -dither FloydSteinberg \
 <figure class="im-figure"><a href="../images/rose.gif"><img src="../images/rose.gif" width="70" height="46" alt="Example output: rose.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="colors_16_no.gif"><img src="colors_16_no.gif" width="70" height="46" alt="Example output: colors_16_no.gif" loading="lazy"></a> <a href="colors_16_rm.gif"><img src="colors_16_rm.gif" width="70" height="46" alt="Example output: colors_16_rm.gif" loading="lazy"></a> <a href="colors_16_fs.gif"><img src="colors_16_fs.gif" width="70" height="46" alt="Example output: colors_16_fs.gif" loading="lazy"></a></figure>
 <p>As you can see cartoon-like images require far less colors than a real photograph to produce a reasonable result.</p>
 <aside class="im-note im-note-expert" aria-label="Expert">
-<p>Only one Color Quantization algorithm, "Adaptive Spatial Subdivision", is currently implemented in IM, and as it works very well, there has been little need to add others. However with feedback this algorithm is being steadily improved.</p>
+<p>The default Color Quantization algorithm is "Adaptive Spatial Subdivision", and it works very well. ImageMagick 7 also provides K-means color reduction, using the <code><a href="https://imagemagick.org/command-line-options/#kmeans">-kmeans</a></code> operator. It is an iterative method, so it is slower, but the colors it finds can be a closer match to the major colors of the image. For example:</p>
+<pre class="im-code"><code>magick logo:  -kmeans 8  kmeans_logo.gif</code></pre>
 <p>Aside: As a reference the <code><a href="http://www.lcdf.org/gifsicle/">Gifsicle</a></code> program lists a number of other color quantization methods (using it <code>--color-method</code> option). I have no idea as to how well these color quantization methods compare to IM. If you find a good reference to different methods of color quantization, please mail me.</p>
 </aside>
 <!-- <CODE EXECUTE ASSERT>
@@ -285,7 +282,7 @@ magick gradient.png   +dither  -colors 5   colors_gradient.gif</code></pre>
 Mail me if you know</code></pre>
 
 <h3 id="quantize">Color Quantization and ColorSpace</h3>
-<p>The other big influence on what colors are selected is defining exactly what we mean by colors that are 'close' or 'nearby'. This is defined by the colorspace used for the quantization (color selection), and is (as of IM v6.2.8-6) controlled by the <code><a href="https://imagemagick.org/command-line-options/#quantize">-quantize</a></code> colorspace setting.</p>
+<p>The other big influence on what colors are selected is defining exactly what we mean by colors that are 'close' or 'nearby'. This is defined by the colorspace used for the quantization (color selection), and is controlled by the <code><a href="https://imagemagick.org/command-line-options/#quantize">-quantize</a></code> colorspace setting.</p>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#quantize">-quantize</a></code> setting becomes particularly important when a very small number of colors are chosen. To demonstrate, let's reduce a standard '<a href="../images/colorwheel.png">colorwheel</a>' image using various different color spaces and defining different 'color distances'.</p>
 <pre class="im-code"><code>for S in    RGB CMY sRGB GRAY \
             XYZ LAB LUV  \
@@ -300,21 +297,17 @@ done</code></pre>
 <p>The sRGB color space is particularly good at picking colors for cartoon like images and icons, but is actually a bad color space for general picture-like photos.</p>
 <p>The CMY color space is exactly the same as sRGB color space as the color channels are simply negated to convert between sRGB and CMY colorspaces. As such the quantization colors end up with roughly the same solution.</p>
 <aside class="im-note im-note-expert" aria-label="Expert">
-<p>The CMYK colorspace (not shown) also produces the same but for different reasons. Because internal the 'K' channel and an images 'colormap' use the same data pointer (See <a href="../basics/#palette">Palette Channel</a>), IM converts it back to CMY before quantization.</p>
+<p>The CMYK colorspace (not shown) also produces the same but for different reasons. Because internal the 'K' channel and an images 'colormap' use the same data pointer (See <a href="../basics/#attributes">Palette Channel</a>), IM converts it back to CMY before quantization.</p>
 </aside>
 <p>The sRGB colorspace as expected produces a similar result as RGB, but is warped to remove the number of near-black colors in the colorspace. As such there is less colors for the center of the colorwheel to select from, producing a larger 'not quite so black' spot.</p>
 <p>The XYZ colorspace is also very similar to linear RGB colorspace. The big difference here is that the color axis has shifted so as to better contain <em>all</em> the possible colors we can (and even colors we normally cannot) see, as such the color data in the colorwheel are compressed a bit more, and as a result the quantizations seems to become spread out more.</p>
 <p>The LAB and LUV color spaces are based on a different but similar color axis to each other. That results a different arrangement of color quantizations.</p>
 <p>The special color spaces involving a 'Hue' channel, such as HSL (Hue Saturation, Lightness), HSL (Hue, Saturation, Brightness), and HWB (Hue, White, Black), all have a cyclic color wheel representation of color as part of its color space. Actually it was using an HSL color space what was used to generate this color wheel. See <a href="../color_basics/#colorwheel">Generating a Colorwheel</a>.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>At the time of writing, the color distance algorithm IM uses does not take into account the cyclic nature of the 'Hue' of the colorspace. The algorithm for this is very different. Because of this a strong discontinuity occurs along the 'red' path, where the 'Hue' wraps around, and results in very few red colors being selected in the color quantization process.</p>
+<p>The color distance algorithm IM uses does not take into account the cyclic nature of the 'Hue' of the colorspace. The algorithm for this is very different. Because of this a strong discontinuity occurs along the 'red' path, where the 'Hue' wraps around, and results in very few red colors being selected in the color quantization process.</p>
 </aside>
 <p>The YIQ, YUV are designed to produce more natural 'pastel' and 'mid-tone' shades of colors that are much better suited for photographs and images of the real world involving subtle shades of colors, and especially skin tones.</p>
 <p>Helmut Dersch notes on <a href="http://www.all-in-one.ee/~dersch/barrel/barrel.html">his web site</a> that you should consider using a LAB colorspace for distortions.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>In older versions of IM (specifically IM version 5) the color space that was used for quantization was set with the <code><a href="https://imagemagick.org/command-line-options/#colorspace">-colorspace</a></code> option. However in IM version 6 this operator is used for modifying how images are stored in memory, and as such is not a setting for color quantization.</p>
-<p>As such in IM v6.2.8-6, the <code><a href="https://imagemagick.org/command-line-options/#quantize">-quantize</a></code> setting was provided to do this job. However it is only as setting for the <code><a href="https://imagemagick.org/command-line-options/#colors">-colors</a></code>, Color Quantization process. It will not do anything for the replacement and dithering of colors using operators such as <code><a href="https://imagemagick.org/command-line-options/#remap">-remap</a></code> and <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code>, or the various dithering techniques.</p>
-</aside>
 <p>For a complete list of the colorspaces available see the <code><a href="https://imagemagick.org/command-line-options/#colorspace">-colorspace</a></code> operator.</p>
 <p>You can see more effects of the colorspace on color selection by looking at the examples on <a href="../misc/#spots">Random Spots of Solid Color</a>. There color quantization is used to reduce the number of colors in a randomized image using various colorspaces.</p>
 
@@ -327,7 +320,7 @@ done</code></pre>
 <p>So let me be clear...</p>
 <p class="text-center"><strong>Color Quantization ("</strong></p>
 <p>-colors") will generally avoid picking primary colors!</p>
-<p>As of IM version 6.3 the Color Quantization function was modified to try to include colors that are very common in the original image. As such if an image contains an area of a single color (such as <code>white</code> in the above), that color will generally be included in the final color map.</p>
+<p>The Color Quantization function tries to include colors that are very common in the original image. As such if an image contains an area of a single color (such as <code>white</code> in the above), that color will generally be included in the final color map.</p>
 <p>This improves the situation somewhat, especially for 'cartoon' like images or images on a solid color background. The 'solid' color will generally be picked so as to help avoid <a href="#dither_speckle">Dither Speckling</a> which we will look at below.</p>
 <p><strong>Specific Color in Colormap Solutions</strong></p>
 <p>At the moment there is only a few ways to guarantee a 'specific color' gets included into the selected colors for later dithering.</p>
@@ -340,7 +333,7 @@ done</code></pre>
 
 <h3 id="color_trans">Color Quantization and Transparency</h3>
 <p>ImageMagick by default not only generates fully opaque colors, but also attempts to generate semi-transparent colors. In this way, images containing transparent shadows or other overlay effects will not lose those effects.</p>
-<p>However as IM v6.2.6, color quantization that involves transparency was modified so as to treat all fully-transparent colors as being the same color. This is a linear modification, so colors which are only half-transparent are also thought to be closer together than if they were fully opaque.</p>
+<p>However color quantization that involves transparency treats all fully-transparent colors as being the same color. This is a linear modification, so colors which are only half-transparent are also thought to be closer together than if they were fully opaque.</p>
 <p>Because of this modification IM Color Quantization will still generate semi-transparent colors, but will concentrate more on the opaque colors and less on the fully transparent colors in the image.</p>
 <p>For example, here I generate a <a href="../canvas/#gradient_colorspace">Rainbow Gradient</a> of colors, with the image fully-opaque at the top, and fully-transparent at the top. I have displayed the images on a background pattern so that you can see just how transparent the image is.</p>
 <pre class="im-code"><code>magick xc:red xc:yellow xc:green1 xc:cyan xc:blue \
@@ -356,7 +349,7 @@ magick alpha_gradient.png  +dither  -colors 15   alpha_colors_15.png</code></pre
 <p>However just as I pointed out above, not only do <a href="#quantize_not_exact">primary colors not get picked</a>, but the fully-transparent color will also not get picked for exactly the same reasons. In actual fact even fully-opaque colors will not get picked! In other words every color in the color quantized images in the previous example is semi-transparent.</p>
 <p>Let me just make that clear.</p>
 <p class="text-center"><strong>When transparency is involved, IM Color Quantization<br> may not select any fully-opaque or even a fully-transparent color!</strong></p>
-<p>Of course as of IM v6.3, and the 'common color' bug fix (see <a href="#quantize_not_exact">Quantization does <em>not</em> Preserve Colors</a> above), that is less likely to happen if the image contains a lot of opaque and fully-transparent colors, which is commonly the case.</p>
+<p>As color quantization tries to include the very common colors (see <a href="#quantize_not_exact">Quantization does <em>not</em> Preserve Colors</a> above), that is less likely to happen if the image contains a lot of opaque and fully-transparent colors, which is commonly the case.</p>
 <p>As some images can contain a lot of semi-transparent colors, such as images involving smoke or shadows effects, you may like to do a trial run, to make sure a fully-transparent color is selected for inclusion in the resulting image. You can then map the most-transparent color to fully-transparent, and do the <a href="#remap">Remap Colors</a> yourself.</p>
 <p>If you really want to be sure you get both fully-opaque and fully-transparent colors in the resulting image you can <a href="../color_mods/#normalize">Normalize OR Contrast-Stretch</a> the alpha channel.</p>
 <p>For example, here I ensure the main color selects are made opaque by using <code><a href="https://imagemagick.org/command-line-options/#contrast-stretch">-contrast-stretch</a></code>. Though this is probably a little heavy handed for a more normal situation.</p>
@@ -414,7 +407,7 @@ magick alpha_gradient.png -channel RGBA -separate \
 <p>Because of this it is the logical default choice for general color reduction as provided by the IM operators, <code><a href="https://imagemagick.org/command-line-options/#colors">-colors</a></code>, <code><a href="https://imagemagick.org/command-line-options/#remap">-remap</a></code>, <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> and <code><a href="https://imagemagick.org/command-line-options/#monochrome">-monochrome</a></code>.</p>
 
 <h3 id="dither">E-Dither Methods</h3>
-<p>As of version 6.4.2-9, IM now provides more than one type of dithering style or method, which can be selected using the <code><a href="https://imagemagick.org/command-line-options/#dither">-dither</a></code> setting. Before this IM was limited to a variation of the <a href="http://www.compuphase.com/riemer.htm">Riemersma Dither</a>, or <a href="http://www.compuphase.com/hilbert.htm">Hilbert Curve Dither</a>. which you can set using <code>-dither Riemersma</code>.</p>
+<p>IM now provides more than one type of dithering style or method, which can be selected using the <code><a href="https://imagemagick.org/command-line-options/#dither">-dither</a></code> setting. Before this IM was limited to a variation of the <a href="http://www.compuphase.com/riemer.htm">Riemersma Dither</a>, or <a href="http://www.compuphase.com/hilbert.htm">Hilbert Curve Dither</a>. which you can set using <code>-dither Riemersma</code>.</p>
 <p>Now you can also select a Floyd-Steinberg Dither using <code>-dither FloydSteinberg</code>. You can see what types of dither methods has been implemented in your version of IM using:</p>
 <pre class="im-code"><code>magick -list dither</code></pre>
 <div class="im-textout"><a class="im-textout-src" href="dithers.txt">dithers.txt</a><pre><samp>None
@@ -457,7 +450,7 @@ magick -size 10x10 xc:'#999999' \
 <p>If we were to average the color generated by the above dither pattern, we would get the color <a href="dither_avg.txt"><samp>#999A99</samp></a>, which is very close to the images original average color of <a href="dither_not_avg.txt"><samp>#999999</samp></a> and that is the whole point of the dither pattern that was produced.</p>
 <p>However, as the 'path' used to assign colors is complex (though generally remains in the local area), the color assignments produce an essentially random pattern. It isn't technically random however as the same image will produce the same pattern, but the results may as well be random, or at least pseudo-random.</p>
 <p>The "F-S" dither is actually only one (the first one) of several 'Rasterized E-Dithers' that has been developed since its inception in the early 1970's. It is also probably the most widely implemented, even though it is not regarded as the best one. See the paper, <a href="http://www.efg2.com/Lab/Library/ImageProcessing/DHALF.TXT">Dithering Algorithms</a>, for a more complete summary of such algorithms.</p>
-<p>As of IM v6.4.3 it is also directly available in IM, and is implemented so as to follow a 'serpentine' path row-by-row from the top of the image to the bottom.</p>
+<p>It is also directly available in IM, and is implemented so as to follow a 'serpentine' path row-by-row from the top of the image to the bottom.</p>
 <pre class="im-code"><code>magick -size 10x10 xc:'#999999'  -dither FloydSteinberg \
         -remap colortable.gif   -scale 80x80  dither_fs.gif</code></pre>
 <figure class="im-figure"><a href="dither_not.gif"><img src="dither_not.gif" width="80" height="80" alt="Example output: dither_not.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="dither_fs.gif"><img src="dither_fs.gif" width="80" height="80" alt="Example output: dither_fs.gif" loading="lazy"></a></figure>
@@ -692,7 +685,7 @@ magick -size 15x640 gradient: -rotate 90 \
 <figure class="im-figure"><a href="mono_remap_grad_ctrl.gif"><img src="mono_remap_grad_ctrl.gif" width="640" height="15" alt="Example output: mono_remap_grad_ctrl.gif" loading="lazy"></a></figure>
 <p>What <code><a href="https://imagemagick.org/command-line-options/#monochrome">-monochrome</a></code> actually does is to first convert the given image first into a grey scale image, after that it performs a two color '<a href="#colors">Color Quantization</a>', to decide the threshold colors to dither the image with. This is what the next section of examples will explore.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>The <code><a href="https://imagemagick.org/command-line-options/#dither">+dither</a></code> setting currently has no effect on the result of <code><a href="https://imagemagick.org/command-line-options/#monochrome">-monochrome</a></code>. This however may change in the future, so make sure it is not turned off in your scripts when using this operator.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#dither">+dither</a></code> setting has no effect on the result of <code><a href="https://imagemagick.org/command-line-options/#monochrome">-monochrome</a></code>. The operator always dithers.</p>
 </aside>
 
 <h3 id="two_color">Two Color Quantization</h3>
@@ -750,14 +743,14 @@ magick gradient_rb.png       -monochrome       mono_threshold.gif</code></pre>
 <p>Note that while the <code><a href="https://imagemagick.org/command-line-options/#remap">-remap</a></code> operator will accept any image to use, do not use a JPEG image for this image or you will get a lot of extra colors due to its 'lossy compression' generating extra colors.</p>
 <p>On the other hand using JPEG to generate extra colors may help resolve the 'speckling' problem seen previously!</p>
 </aside>
-<p>For example, here I limit the colors used in the IM logo to a predefined map of named X window colors. The default is the <code>Riemersma</code> dither, but as of IM v6.4.4 <code><a href="https://imagemagick.org/command-line-options/#dither">-dither</a></code> was expanded to allow the selection of other dither methods such as <code>FloydSteinberg</code>. You can of course still turn off dithering using the <code><a href="https://imagemagick.org/command-line-options/#dither">+dither</a></code> option.</p>
+<p>For example, here I limit the colors used in the IM logo to a predefined map of named X window colors. The default is the <code>Riemersma</code> dither, but <code><a href="https://imagemagick.org/command-line-options/#dither">-dither</a></code> allows the selection of other dither methods such as <code>FloydSteinberg</code>. You can of course still turn off dithering using the <code><a href="https://imagemagick.org/command-line-options/#dither">+dither</a></code> option.</p>
 <pre class="im-code"><code>magick logo.png  -dither None       -remap colortable.gif  remap_logo_no.gif
 magick logo.png  -dither Riemersma  -remap colortable.gif  remap_logo_rm.gif
 magick logo.png  -dither FloydSteinberg \
                                      -remap colortable.gif  remap_logo_fs.gif</code></pre>
 <figure class="im-figure"><a href="logo.png"><img src="logo.png" width="100" height="100" alt="Example output: logo.png" loading="lazy"></a> <span class="im-op">+</span> <a href="../images/colortable.gif"><img src="../images/colortable.gif" width="210" height="115" alt="Example output: colortable.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="remap_logo_no.gif"><img src="remap_logo_no.gif" width="100" height="100" alt="Example output: remap_logo_no.gif" loading="lazy"></a> <a href="remap_logo_rm.gif"><img src="remap_logo_rm.gif" width="100" height="100" alt="Example output: remap_logo_rm.gif" loading="lazy"></a> <a href="remap_logo_fs.gif"><img src="remap_logo_fs.gif" width="100" height="100" alt="Example output: remap_logo_fs.gif" loading="lazy"></a></figure>
 <p>As you can see IM attempted to do a reasonable job of representing the image using just the given colors, though the results is nowhere near as good as the image you get if you allowed IM to select the color set to use.</p>
-<p>Mind you this <code><a href="../images/colortable.gif">colortable.gif</a></code> image was never designed for dithering images, but as a color set for designing cartoon-like color icons for older more primitive X window color displays (See <a href="http://www.ict.griffith.edu.au/anthony/icons/">Anthony's X Window Icon Library</a> and <a href="http://www.ict.griffith.edu.au/anthony/icons/docs/colors.html">AIcons Color Selection</a> for details).</p>
+<p>Mind you this <code><a href="../images/colortable.gif">color table.gif</a></code> image was never designed for dithering images, but as a color set for designing cartoon-like color icons for older more primitive X window color displays (See <a href="http://www.ict.griffith.edu.au/anthony/icons/">Anthony's X Window Icon Library</a> and <a href="http://www.ict.griffith.edu.au/anthony/icons/docs/colors.html">AIcons Color Selection</a> for details).</p>
 <!-- <CODE EXECUTE>
   magick remap_logo_no.gif -unique-colors \
           -format "%w colors" info: > remap_logo_count_no.txt
@@ -814,16 +807,13 @@ magick logo.png +dither -remap netscape:  remap_netscape_nd.gif</code></pre>
 </div>
 <figure class="im-output"><a href="colormap_332.png"><img src="colormap_332.png" width="96" height="96" alt="Example output: colormap_332.png" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The bit-shifting operators <code>&gt;&gt;</code> and <code>&lt;&lt;</code> was missing from the <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code> operator until IM version 6.2.9-2.</p>
-</aside>
 <p>A simpler way of doing the same thing is to use <a href="#od_posterize">Ordered Dither using Uniform Color Levels</a> using the operation, <code>-ordered-dither threshold,8,8,4</code> (see that examples area). A far easier and faster technique than the above <a href="../transform/#fx">DIY FX method</a>, and even allows you to use other built-in dithering maps for better gradient handling.</p>
 <p>The only drawback with this map is that it does not actually provide any 'gray' colors at all. However this drawback can be a plus when dithering is used as the slight color differences reduce the effect of color boundary changes in a grey-scale gradient, making it just that little bit smother looking.</p>
 <h4 id="16bit_colormap">TrueColor 16bit Colormap</h4>
 <p>A similar uniform colormap to the '332 colormap' above is used by X windows in a rarely used 16 bit visual class. In this case, 16 bits are used for the color index which is divided into 5 bits for red, 5 for green, and 6 for blue.</p>
 <p>In other words, this color map is more like a "556 colormap", and is best achieved using a <a href="#od_posterize">Ordered Dither using Uniform Color Levels</a> using a 'threshold' dithermap. Specifically the operation <code>-ordered-dither threshold,32,32,64</code>. 16 bit colormaps are however rarely seen as images using colormaps typically need a 8 bit color table. As such I won't mention it further.</p>
 <h4 id="gamma_colormap">Gamma Corrected Uniform Colormaps</h4>
-<p>At this time IM does not do gamma corrected color maps directly.</p>
+<p>IM does not do gamma corrected color maps directly.</p>
 <p>Instead what you should do is convert your image (assuming you have Q16 or better compile time <a href="../basics/#quality">quality</a> version of IM), from the sRGB or whatever gamma level the image has to a linear RGB model, before doing your dithering.</p>
 <p>This also goes for many other image processing operations, such as resize, blurring, etc.</p>
 <p>See <a href="../resize/#resize_gamma">Resizing with Gamma Correction</a> for an example.</p>
@@ -836,7 +826,7 @@ magick netscape: -scale 50%  +dither  -posterize 3   posterize_3_ns.gif
 magick netscape: -scale 50%  +dither  -posterize 6   posterize_6_ns.gif</code></pre>
 <figure class="im-figure"><a href="../images/netscape.gif"><img src="../images/netscape.gif" width="108" height="72" alt="Example output: netscape.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="posterize_2_ns.gif"><img src="posterize_2_ns.gif" width="108" height="72" alt="Example output: posterize_2_ns.gif" loading="lazy"></a> <a href="posterize_3_ns.gif"><img src="posterize_3_ns.gif" width="108" height="72" alt="Example output: posterize_3_ns.gif" loading="lazy"></a> <a href="posterize_6_ns.gif"><img src="posterize_6_ns.gif" width="108" height="72" alt="Example output: posterize_6_ns.gif" loading="lazy"></a></figure>
 <p>As you can see a <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> argument on <code>2</code> means to only provide 2 colors per color channel, producing a map of just 8 colors for a 3 channel RGB image, such as the above. Basically it will recolor images using the threshold set of 8 colors.</p>
-<p>An argument of <code>3</code> will map image colors based on a colormap of 27 colors, including mid-tone colors. While an argument of <code>4</code> will generate a 64 color colortable, and <code>5</code> generates a 125 color colormap. Of course as mentioned above, an argument of <code>6</code> will reproduce the same set of 216 colors, as provided by the in the built-in <code>netscape:</code> image.</p>
+<p>An argument of <code>3</code> will map image colors based on a colormap of 27 colors, including mid-tone colors. While an argument of <code>4</code> will generate a 64 color color table, and <code>5</code> generates a 125 color colormap. Of course as mentioned above, an argument of <code>6</code> will reproduce the same set of 216 colors, as provided by the in the built-in <code>netscape:</code> image.</p>
 <p>Please note that a <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> argument of <code>0</code> or <code>1</code> is non-sensible, and with the latest IM releases just converts images to pure black (which though logical, is quite useless).</p>
 <p>The result is that the image has been recolors using a mathematically derived or 'uniform' color map.</p>
 <p>You can see this more clearly on a gradient image, producing an even distribution of posterized gray levels.</p>
@@ -864,7 +854,7 @@ magick colorwheel.png  +dither  -posterize 6   posterize_6_cw.gif</code></pre>
 -->
 <figure class="im-figure"><a href="../images/colorwheel.png"><img src="../images/colorwheel.png" width="128" height="128" alt="Example output: colorwheel.png" loading="lazy"></a> <span class="im-op">→</span> <a href="posterize_2_dither.gif"><img src="posterize_2_dither.gif" width="128" height="128" alt="Example output: posterize_2_dither.gif" loading="lazy"></a> <a href="posterize_3_dither.gif"><img src="posterize_3_dither.gif" width="128" height="128" alt="Example output: posterize_3_dither.gif" loading="lazy"></a> <a href="posterize_6_dither.gif"><img src="posterize_6_dither.gif" width="128" height="128" alt="Example output: posterize_6_dither.gif" loading="lazy"></a></figure>
 <p>Of course many of the bitmap dithers we look at in the next section can also generate level 2 ordered dithers, using various sorts of dither styles. However few can use a larger number of grey levels.</p>
-<p><a href="#ordered-dither">Ordered Dither</a> as of IM v6.2.9, is also a posterization method, due to its current limitation in dithering using a uniform colormaps. However the dither pattern is more uniform, with a larger selection of styles, than the pseudo-randomized dither produced by <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code>. Compare these with the dithered <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> versions above.</p>
+<p><a href="#ordered-dither">Ordered Dither</a> is also a posterization method, as it can only dither using a uniform colormap. However the dither pattern is more uniform, with a larger selection of styles, than the pseudo-randomized dither produced by <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code>. Compare these with the dithered <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> versions above.</p>
 <pre class="im-code"><code>magick colorwheel.png  -ordered-dither o8x8,2   posterize_2_od.gif
 magick colorwheel.png  -ordered-dither o8x8,3   posterize_3_od.gif
 magick colorwheel.png  -ordered-dither o8x8,6   posterize_6_od.gif</code></pre>
@@ -890,7 +880,7 @@ magick logo.png     -threshold 100%   threshold_100.gif</code></pre>
 </div>
 <figure class="im-output"><a href="threshold_black.gif"><img src="threshold_black.gif" width="100" height="100" alt="Example output: threshold_black.gif" loading="lazy"></a></figure>
 </div>
-<p>If you actually want to convert all non-pure white colors to black, then I recommend that you threshold the <a href="../color_mods/#negate">negated</a> image instead of trying to work out the right threshold value to use (one less than IM's current 'MaxRGB'), a value that is dependent on your specific IM's compile time in <a href="../basics/#quality">Quality, or 'Q'</a> setting.</p>
+<p>If you actually want to convert all non-pure white colors to black, then I recommend that you threshold the <a href="../color_mods/#negate">negated</a> image instead of trying to work out the right threshold value to use (one less than IM's current 'QuantumRange'), a value that is dependent on your specific IM's compile time in <a href="../basics/#quality">Quality, or 'Q'</a> setting.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick logo.png  -negate -threshold 0 -negate threshold_white.gif</code></pre>
@@ -908,7 +898,7 @@ magick logo.png     -threshold 100%   threshold_100.gif</code></pre>
 <figure class="im-output"><a href="threshold_posterize.gif"><img src="threshold_posterize.gif" width="100" height="100" alt="Example output: threshold_posterize.gif" loading="lazy"></a></figure>
 </div>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>Note that <code><a href="https://imagemagick.org/command-line-options/#threshold">-threshold</a></code> treats any transparency in an image as a matte channel, not an alpha channel (just as it is stored internally within IM). As such caution is needed if you plan to apply this operator to the alpha channel. See <a href="../masking/#matte">Matte Channel</a> for more details.</p>
+<p>When you apply <code><a href="https://imagemagick.org/command-line-options/#threshold">-threshold</a></code> to the alpha channel, any alpha value above the threshold becomes fully opaque, and all others become fully transparent. ImageMagick 6 did the reverse, as it handled that channel as 'matte' values.</p>
 </aside>
 <p>For a more automatic thresholding technique, you can use a <a href="#two_color">Two Color Quantization</a> technique that we showed previously.</p>
 <p>For example, this will threshold the image based on the best two colors found in the image. These colors may not necessarily be greyscale or even opposites, just the two colors that best represent the whole image. The two colors are then mapped (using <code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code>) to pure black and white.</p>
@@ -999,12 +989,6 @@ magick logo.png    -ordered-dither o4x4    logo_o4x4.gif
 magick logo.png    -ordered-dither o8x8    logo_o8x8.gif</code></pre>
 <figure class="im-figure"><a href="logo_o2x2.gif"><img src="logo_o2x2.gif" width="100" height="100" alt="Example output: logo_o2x2.gif" loading="lazy"></a> <a href="logo_o3x3.gif"><img src="logo_o3x3.gif" width="100" height="100" alt="Example output: logo_o3x3.gif" loading="lazy"></a> <a href="logo_o4x4.gif"><img src="logo_o4x4.gif" width="100" height="100" alt="Example output: logo_o4x4.gif" loading="lazy"></a> <a href="logo_o8x8.gif"><img src="logo_o4x4.gif" width="100" height="100" alt="Example output: logo_o4x4.gif" loading="lazy"></a></figure>
 <p>Note how a larger tile size allows you to simulate more 'color levels', but also generates more noticeable defects or rectangular arrays of pixels at certain levels.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The <code>o8x8</code> ordered dither was part of the IM core code for a long time, but was not used. It was only added as an option to the <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator IM v6.2.9, when IM Examples started to detail the use of this operator.</p>
-<p>At this time the maps were given more definitive names to allow further expansion of the <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator, though the older backward compatible 'tile size' names, were retained as aliases to the new names.</p>
-<p>Also the 'maps' that produced the 'o3x3' and 'o4x4' were completely revised to produce a better 'diffused pixel' dither pattern. Before this, the maps produced distinct 'clumps' of pixels.</p>
-<p>See <a href="../bugs/ordered-dither/">Ordered Dither Upgrade</a> notes page for examples of the old patterns before they were fixed, as well as other changes made during the development for the official release of the upgrades in IM v6.3.0.</p>
-</aside>
 <p>Of course you need to convert the image to grey-scale first to produce a proper bitmap of all the channels in the image, however as the process is not random you don't need to post-process the image as you need to for the <a href="https://imagemagick.org/command-line-options/#random-threshold">-random-threshold</a>" operator simplifying things enormously.</p>
 <pre class="im-code"><code>magick logo.png -colorspace Gray  -ordered-dither o2x2  logo_bw_o2x2.gif
 magick logo.png -colorspace Gray  -ordered-dither o3x3  logo_bw_o3x3.gif
@@ -1031,9 +1015,9 @@ magick gradient.png   -ordered-dither o8x8       od_o8x8.gif</code></pre>
 </ol>
 
 <h3 id="halftone">Digital Halftone Dithers</h3>
-<p>The <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> was extended in IM v6.2.8-6 with a set of digital-halftone dither patterns (thanks Glenn Randers-Pehrson). All of which were set to produce a simple 45 degree dot pattern. With IM v6.3.0 this was further expanded with a similar set of larger un-angled halftones.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator also provides a set of digital-halftone dither patterns (thanks Glenn Randers-Pehrson). They produce a simple 45 degree dot pattern. There is also a similar set of larger un-angled halftones.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>Before the release of IM v6.3.0 halftone screens were selected by using an argument of the form <code>{number}x1</code>. With the <a href="../bugs/ordered-dither/">Re-Development of Ordered Dither</a> this limitation was lifted, better naming selected, and extra halftone screens (orthogonal forms) was added (see example arguments below).</p>
+<p>You may still see the older argument form <code>{number}x1</code> in old scripts, such as <code>6x1</code>. It selects the angled halftone screen of that size. See the <a href="../bugs/ordered-dither/">Re-Development of Ordered Dither</a> for the background.</p>
 </aside>
 <p>Note that digital halftoning is not strictly a true halftone screen, which is designed to handle round dots of ink mechanically deposited onto a medium such as paper, cardboard or even metal. Such dots can overlap, and smear during the printing process, thus requiring some non-linear level adjustment. This is not needed for producing purely digital halftone effects. For more details of the process see the document <a href="http://www.fho-emden.de/~hoffmann/hilb010101.pdf">Dithering and Halftoning (PDF)</a>.</p>
 <p>That said the <a href="#ordered-dither">Ordered Dither</a> digital halftone patterns do provide the same basic effect as seen in newspapers and cheaply printed magazines.</p>
@@ -1076,13 +1060,13 @@ magick gradient.png   -ordered-dither c7x7w      od_c7x7w.gif</code></pre>
 <figure class="im-figure"><a href="od_h4x4o.gif"><img src="od_h4x4o.gif" width="640" height="20" alt="Example output: od_h4x4o.gif" loading="lazy"></a> <a href="od_h6x6o.gif"><img src="od_h6x6o.gif" width="640" height="20" alt="Example output: od_h6x6o.gif" loading="lazy"></a> <a href="od_h8x8o.gif"><img src="od_h8x8o.gif" width="640" height="20" alt="Example output: od_h8x8o.gif" loading="lazy"></a> <a href="od_h16x16o.gif"><img src="od_h16x16o.gif" width="640" height="20" alt="Example output: od_h16x16o.gif" loading="lazy"></a></figure>
 <hr>
 <figure class="im-figure"><a href="od_c7x7b.gif"><img src="od_c7x7b.gif" width="640" height="20" alt="Example output: od_c7x7b.gif" loading="lazy"></a> <a href="od_c7x7w.gif"><img src="od_c7x7w.gif" width="640" height="20" alt="Example output: od_c7x7w.gif" loading="lazy"></a></figure>
-<p>Up until ImageMagick version 6.2.9 all the above threshold ordered dither map were all that was possible with IM. This has now changed, allowing users to add their own patterns, add even contribute them to the IM community.</p>
-<p>The 'Circle' halftone thresholds were added by Glenn Randers-Pehrson, IM v6.6.5-6.</p>
+<p>You are not limited to the above threshold maps. You can add your own patterns, and even contribute them to the IM community.</p>
+<p>The 'Circle' halftone thresholds were added by Glenn Randers-Pehrson.</p>
 
 <h3 id="halftone_offset">Offset HalfTone Dither</h3>
 <p>The only problem with the above halftone dither is that it is that the exact same threshold map (tile) is applied to all the color channels in the same way. That means the same set of primary color is arranged in dots with the same 'center'.</p>
 <p>To get what is known as 'Offset Printing' the threshold pattern is rotated in a particular pattern such that the colors form small scale 'rosette patterns' that destroys the more horrible looking interference (moiré) patterns that you could otherwise develop.</p>
-<p>This diagram basically explains the process, and is explained in great detail on the Wikipedia Page, <a href="http://en.wikipedia.org/wiki/Halftone">Halftone</a>.</p>
+<p>This diagram basically explains the process, and is explained in great detail on the Wikipedia Page, <a href="https://en.wikipedia.org/wiki/Halftone">Halftone</a>.</p>
 <figure class="im-figure"><img src="../img_diagrams/cmyk_offset.png" width="512" height="384" alt="Example output: cmyk_offset.png" loading="lazy"></figure>
 <p>Note however that the rotated screens do not tile very well, as such the best idea is to actually generate the rotated pattern directly, rather than use a tiles threshold pattern.</p>
 <p>Here is one way to give an image an offset-halftone printing look, using small rotated 2x2 pixel checkerboard pattern, which is about the smallest 'screen' that can be used.</p>
@@ -1128,7 +1112,7 @@ magick gradient.png   -ordered-dither c7x7w      od_c7x7w.gif</code></pre>
 <p>This discussion is also related to <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?f=1&amp;t=17389&amp;p=67746">B/W Halftone Dither</a> which takes a closer look at generating true halftone screens using actual dots of appropriate sized. That discussion however did not take it to the next step of using offset (rotated) screens. Such screens would probably require rotating the image to generate the dots, then rotating the dot pattern back again for that specific color channel.</p>
 
 <h3 id="thresholds_xml">XML Threshold Maps</h3>
-<p>From IM version 6.3.0, rather than using a fixed set of map that were built into the source code of IM (shown previously), the maps are now read in from a set of XML data files external to the program itself.</p>
+<p>Rather than using a fixed set of map that are built into the source code of IM, the maps are read in from a set of XML data files external to the program itself.</p>
 <p>As part of this change you can now list the available 'threshold maps' that <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator can use.</p>
 <pre class="im-code"><code>magick identify -list threshold</code></pre>
 <div class="im-textout"><a class="im-textout-src" href="tmaps_list.txt">tmaps_list.txt</a><pre><samp>   Threshold Maps for Ordered Dither Operations
@@ -1157,7 +1141,7 @@ c6x6w                         Circles 6x6 (white)
 c7x7b            c7x7         Circles 7x7 (black)
 c7x7w                         Circles 7x7 (white)
 
-PATH: /home/anthony/.magick/thresholds.xml
+PATH: /home/anthony/.config/ImageMagick/thresholds.xml
 
 Map              Alias        Description
 ----------------------------------------------------
@@ -1172,7 +1156,7 @@ hlines12x4       hlines       Horizontal Lines 12x4</samp></pre></div>
 <p>For example, here is a copy of the <code>diag5x5</code> threshold map I defined in my personal <code>threshold.xml</code> file.</p>
 <!-- <CODE EXECUTE NOIMAGE OUT=tmap_diag.txt>
   perl -ne 'print if /threshold map="diag5x5"/ .. /\/threshold/' \
-       $HOME/.magick/thresholds.xml
+       $HOME/.config/ImageMagick/thresholds.xml
 </CODE> -->
 <div class="im-textout"><a class="im-textout-src" href="tmap_diag.txt">tmap_diag.txt</a><pre><samp>  &lt;threshold map="diag5x5" alias="diag"&gt;
     &lt;description&gt;Simple Diagonal Line Dither&lt;/description&gt;
@@ -1198,7 +1182,7 @@ magick shadow.png  -channel A  -ordered-dither diag   shadow_diag.gif</code></pr
 <p>Pretty cool hey! More on dithering alpha channels later. First I need to also show how to use the coloring abilities of expanded <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator.</p>
 
 <h3 id="od_posterize">Ordered Dither using Uniform Color Levels</h3>
-<p>With the release of IM v6.3.0, not only was the threshold maps used by <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> changed so as to be read from external files, but the internal operations was enhanced to allow it to use mathematically defined 'posterized' color maps.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator can also use mathematically defined 'posterized' color maps.</p>
 <p>This means you can generate a more deterministic dithering of images than you can achieve with 'error correction dithering'. This is especially important for color reductions involving animations as you will not get problems from color differences between frames.</p>
 <p>The posterization levels is passed to the <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> argument using an extra comma separated list of numbers appended to the name of the threshold map to use. If no numbers are provided then the operator falls back to the normal 2 color (or posterize level 1) color map.</p>
 <p>For example and argument of <code>checks,6</code> will use a classic <a href="#web_safe">Web Safe Color Map</a> (posterized level 6) color map (also defined by the "<code>netscape:</code> built-in colormap image). However, as the minimal dither map of <code>checks</code> is used a single extra level of dithering is added between each of the 6 color levels creating 11 pseudo-levels of colors in each channel of the image.</p>
@@ -1268,9 +1252,6 @@ montage dpat_hlines2x2.gif    -tile x1 -background none -frame 2 \
         -virtual-pixel tile  -fx 'u[(floor((n-1)*u)+1) % n]' dgrad_hlines2x2.gif</code></pre>
 <figure class="im-figure"><a href="dgrad_hlines2x2.gif"><img src="dgrad_hlines2x2.gif" width="640" height="20" alt="Example output: dgrad_hlines2x2.gif" loading="lazy"></a></figure>
 <p>As you can see the dither pattern is nothing fancy. The <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code> function is a variation of the <a href="../color_mods/#color_lut">Color Lookup Tables</a> function, namely, an IM Dither Lookup Patterns' type function. And with a <code><a href="https://imagemagick.org/command-line-options/#virtual-pixel">-virtual-pixel</a></code> setting of <code>tile</code>, the function does not even need to know the size of the dither pattern image you are using.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The use of <code><a href="https://imagemagick.org/command-line-options/#virtual-pixel">-virtual-pixel</a></code> by the <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code> operator using calculated indexes like this was broken before IM version 6.2.9-2.</p>
-</aside>
 <p>Let's try this dither pattern set again but using a simple shadowed image:</p>
 <pre class="im-code"><code>magick shadow.png dpat_hlines2x2.gif  -channel A \
         -virtual-pixel tile  -fx 'u[floor((n-1)*u)+1].g' \
@@ -1279,10 +1260,10 @@ montage dpat_hlines2x2.gif    -tile x1 -background none -frame 2 \
 
 <h3 id="diy_threshold">DIY Ordered Dither Threshold Maps</h3>
 <p>The above DIY dither pattern is about as simple a dither pattern as you can get, and as such we can convert it directly into an XML threshold map, so that the fast built-in <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> operator can make use of it.</p>
-<p>Here is the final XML definition, which I saved in my own personal threshold map file <code>~/.magick/thresholds.xml</code> of my "$HOME" directory.</p>
+<p>Here is the final XML definition, which I saved in my own personal threshold map file <code>~/.config/ImageMagick/thresholds.xml</code> of my "$HOME" directory.</p>
 <!-- <CODE EXECUTE NOIMAGE OUT=tmap_hlines2x2.txt>
   perl -ne 'print if /threshold map="hlines2x2"/ .. /\/threshold/' \
-       $HOME/.magick/thresholds.xml
+       $HOME/.config/ImageMagick/thresholds.xml
 </CODE> -->
 <div class="im-textout"><a class="im-textout-src" href="tmap_hlines2x2.txt">tmap_hlines2x2.txt</a><pre><samp>  &lt;threshold map="hlines2x2" alias="hlines2"&gt;
     &lt;description&gt;Horizontal Lines 2x2&lt;/description&gt;
@@ -1303,7 +1284,7 @@ magick shadow.png  -channel A \
 <p>By adjusting the threshold values in the map, we can change the boundary's, so it does not divide the color space into 3 equal areas...</p>
 <!-- <CODE EXECUTE NOIMAGE OUT=tmap_hlines2x2a.txt>
   perl -ne 'print if /threshold map="hlines2x2a"/ .. /\/threshold/' \
-       $HOME/.magick/thresholds.xml
+       $HOME/.config/ImageMagick/thresholds.xml
 </CODE> -->
 <div class="im-textout"><a class="im-textout-src" href="tmap_hlines2x2a.txt">tmap_hlines2x2a.txt</a><pre><samp>  &lt;threshold map="hlines2x2a"&gt;
     &lt;description&gt;Horizontal Lines 2x2 (bounds adjusted)&lt;/description&gt;
@@ -1365,7 +1346,7 @@ magick sphere_shadow_dither.gif   -fill red  -stroke firebrick \
 <figure class="im-figure"><a href="dmap_hlines.png"><img src="dmap_hlines_mag.png" width="72" height="24" alt="Example output: dmap_hlines_mag.png" loading="lazy"></a> <span class="im-op">→</span> <a href="dgrad_dmap_hlines.gif"><img src="dgrad_dmap_hlines.gif" width="640" height="20" alt="Example output: dgrad_dmap_hlines.gif" loading="lazy"></a></figure>
 <p class="text-center">See how much simpler a threshold map is. You have only one image, and one direct comparison to do per pixel, for each channel that is being dithered. This makes dithering using a threshold map very fast. Much faster than full color quantization. This simplicity is the why ImageMagick and most graphics software use a threshold map to hold various dither patterns.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>The greater-then or equal (<code>&gt;=</code>) test was not added to the <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code> operator, until IM version 6.2.9-2. If this is a problem, use the inverted test <code>v&lt;u</code> in the above.</p>
+
 </aside>
 <p class="text-center">This simplicity however becomes a lot more complicated if the user wanted to dither using multiple color levels. The proof of concept of this was first worked out in the examples on the page <a href="../bugs/ordered-dither/#posterize">Posterized Ordered Dither</a> before being incorporated into the IM core functions.</p>
 <p class="text-center">Now that we have a merged threshold image, we next need to convert the above image into an XML threshold map, that IM can directly read, and the "<code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code>" operator can use.</p>
@@ -1379,7 +1360,7 @@ magick sphere_shadow_dither.gif   -fill red  -stroke firebrick \
 <p class="text-center">All the numbers (other than the '<code>P2</code>' image magic identifier) in the above are the numbers needed to generate the appropriate 'threshold map', that you can add to your personal "<code>thresholds.xml</code>" file. For example here is the resulting threshold map entry created from the above.</p>
 <!-- <CODE EXECUTE NOIMAGE OUT=tmap_hlines.txt>
   perl -ne 'print if /threshold map="hlines12x4"/ .. /\/threshold/' \
-       $HOME/.magick/thresholds.xml
+       $HOME/.config/ImageMagick/thresholds.xml
 </CODE> -->
 <div class="im-textout"><a class="im-textout-src" href="tmap_hlines.txt">tmap_hlines.txt</a><pre><samp>  &lt;threshold map="hlines12x4" alias="hlines"&gt;
     &lt;description&gt;Horizontal Lines 12x4&lt;/description&gt;
@@ -1420,7 +1401,7 @@ magick -seed 100 \
         -channel G -auto-level +channel -set colorspace sRGB \
         dpat_map.gif -virtual-pixel tile  -fx 'u[floor(5.999*u.g)+1]' \
         map.gif</code></pre>
-<figure class="im-figure"><a href="dpat_map_images.gif"><img src="dpat_map_images.gif" alt="Example output: dpat_map_images.gif" loading="lazy"></a><br> <a href="MAP.GIF"><img src="map.gif" width="200" height="200" alt="Example output: map.gif" loading="lazy"></a></figure>
+<figure class="im-figure"><a href="dpat_map_images.gif"><img src="dpat_map_images.gif" alt="Example output: dpat_map_images.gif" loading="lazy"></a><br> <a href="map.gif"><img src="map.gif" width="200" height="200" alt="Example output: map.gif" loading="lazy"></a></figure>
 <p class="text-center">Note that I needed to ensure that IM thought of the grayscale image as being already in the final sRGB colorspace (as the tile images are), even though it is actually linear RGB data that is being used for FX index lookups. Without this, the resulting 'map' is skewed toward wooded landscapes, with little chance of water areas.</p>
 <p class="text-center">As you can see any set of images can be used for the tiles, the images don't even need to line up with each other, or even be the same size tile. Of course if the tiles are the same size and are closely related to each other, as in the case of the 3 blue 'sea' tiles, the tiled pattern can 'flow' from one tiled area into another.</p>
 <p class="text-center">By replacing the tile with images of numbers you can also generate a sort of paint by numbers guide. However some extra processing may be needed to border the different areas. This is left as an exercise, mail your solutions to me, and you can have your name in IM examples as the author for this technique.</p>

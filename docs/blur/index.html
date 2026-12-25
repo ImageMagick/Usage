@@ -71,9 +71,6 @@ magick black_circle.png       -blur 0x8        black_blurred.png</code></pre>
 </div>
 <p>Just to summarize...</p>
 <p class="text-center"><strong>Always use a "<code>-channel RGBA</code>" setting when blurring images with transparency.</strong></p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>IM version 5.5.7 would have blurred all four color channels automatically but the operator has other, buggy effects for images with transparency. See <a href="../bugs/blur_trans/">Blur with Transparency Bug</a> for more details.</p>
-</aside>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>Some image formats such as GIF and JPEG do not handle semi-transparent pixels. As such I suggest you use PNG format for any images with some form of semi-transparent colors, if possible.</p>
 </aside>
@@ -145,10 +142,6 @@ magick yellow_circle.png       -blur 0x8           yellow_blurred.png</code></pr
 <p>This last example produced what a pure grey-scale operator would have produced if there was absolutely no interaction between the alpha channel and the colors within the image (transparent or otherwise). That is, each of the red, green, blue, and alpha channels are blurred completely separately to each other as if they were each a separate grey-scale image.</p>
 <p>Just remember, as the default <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting is <code>RGB</code>, the default action is not to blur the alpha channel, <em>and</em> to blur invisible colors with the visible color within the image.</p>
 <p>Aren't you glad that <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code> is no longer always a pure grey-scale operator. Though you can use it in that way if you really want. You didn't always have this choice however...</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM version 6.2.4-4, the <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code>, and <code><a href="https://imagemagick.org/command-line-options/#gaussian-blur">-gaussian-blur</a></code> operators were applied as pure grey-scale operation, and as such did not adjust color weighting according to their alpha channel 'visibility'. The result was that any form of blurring with transparency, almost always produced horrible 'black halo' effects, such as purposefully generated in the previous example.</p>
-<p>This was classed as a major long term bug within the IM distribution, and one that was very hard to workaround. For more details of this problem, see the <a href="../bugs/blur_trans/">Blur with Transparency Bug</a> page.</p>
-</aside>
 <pre class="im-code"><code>FUTURE: Blur and Trimming Images.</code></pre>
 
 <h3 id="blur_gaussian">Blur vs Gaussian Blur Operators</h3>
@@ -324,9 +317,6 @@ and a number of such methods are demonstrated (trialed) in the sub-section
 <figure class="im-output"><a href="shadow_other.png"><img src="shadow_other.png" alt="Example output: shadow_other.png" loading="lazy"></a></figure>
 </div>
 <p>While it is easiest to just use a <a href="../layers/#merge">Layers Merge</a>, it will tend to shift the overall offset of the resulting image. The shift however is not caused by the layering method, but due to <code><a href="https://imagemagick.org/command-line-options/#repage">+repage</a></code> removing any negative or positive offset that may be present in the resulting 'layer' image. See <a href="#shadow_offset">Shadows and the Offset Problem</a> for alternative techniques.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The <a href="../layers/#merge">Layers Merge</a> method was added to IM v6.3.6-2. Before this you would need to use the similar layer flattening operator <code><a href="https://imagemagick.org/command-line-options/#mosaic">-mosaic</a></code> instead. However this operator has problems (see next).</p>
-</aside>
 
 <h3 id="shadow_shape">Shaped Shadows</h3>
 <p>Now <code><a href="https://imagemagick.org/command-line-options/#shadow">-shadow</a></code> was designed with shaped images in mind, (and this is the reason for its complexity). For example, here is a typical shadowed font.</p>
@@ -478,7 +468,7 @@ An alternative is to over-do the transparency adjustment (using
 <p>For some practical examples of shadowing see <a href="../thumbnails/#shadow">Thumbnail shadowing</a> and <a href="../advanced/#3d-logos">Better 3-D Logo Generation</a>.</p>
 
 <h3 id="shadow_montage">Shadow in the Montage Command</h3>
-<p>As of IM v6.3.1 the <code>magick montage</code> <code><a href="https://imagemagick.org/command-line-options/#shadow">-shadow</a></code> setting, started to make use of the soft 'shaped' shadows this operator provides.</p>
+<p>The <code>magick montage</code> <code><a href="https://imagemagick.org/command-line-options/#shadow">-shadow</a></code> setting makes use of the soft 'shaped' shadows this operator provides.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>montage -label Rose  rose: \
@@ -527,30 +517,30 @@ be separate.  To generate that level of complexity, probably a 3-d ray-tracing
 program should be used instead (sigh).</code></pre>
 
 <h2 id="special_blurs">Specialized Blurs</h2>
-<p>There are a few other sorts of blurs that have been added to IM version 6, which have very special uses. These operate in specific ways, and not in all directions as most other 'convolve'-style operations do.</p>
+<p>ImageMagick has a few other sorts of blurs, which have very special uses. These operate in specific ways, and not in all directions as most other 'convolve'-style operations do.</p>
 <p>They also may not work as well as other methods of generating specialized blurs, such as distorting images before and after a more normal blur. For example see <a href="../distorts/#polar_tricks">Polar Cycle Tricks</a>, and <a href="../mapping/#blur_ellipse">Elliptical (mapped) Blurring</a>.</p>
 <p class="text-center"><strong>Warning: All these blurs are experimental, and syntax may change!</strong></p>
 
 <h3 id="radial-blur">Radial Blur</h3>
-<p>You can blur the image around in a circle using a <code><a href="https://imagemagick.org/command-line-options/#radial-blur">-radial-blur</a></code>, as if it was spinning around and around. Though technically this is a rotational or angular blur, rather than a radial blur.</p>
+<p>You can blur the image around in a circle using a <code><a href="https://imagemagick.org/command-line-options/#rotational-blur">-rotational-blur</a></code>, as if it was spinning around and around. Though technically this is a rotational or angular blur, rather than a radial blur.</p>
 <p><strong>Note:</strong>You can achieve a much higher quality result (though at a much slower speed) using a <a href="../distorts/#rotation_blur">Depolar-Polar - Rotational Blur</a> technique.</p>
-<p>Note however that like a normal <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code> operator, <code><a href="https://imagemagick.org/command-line-options/#radial-blur">-radial-blur</a></code> is affected by the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting.</p>
+<p>Note however that like a normal <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code> operator, <code><a href="https://imagemagick.org/command-line-options/#rotational-blur">-rotational-blur</a></code> is affected by the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -size 70x70 xc:none \
         -stroke red    -strokewidth 15 -draw 'line 35,5 35,65' \
         -stroke yellow -strokewidth  9 -draw 'line 35,5 35,65' \
-        -channel RGBA  -radial-blur 30   radial_blur.png</code></pre>
+        -channel RGBA  -rotational-blur 30   radial_blur.png</code></pre>
 </div>
 <figure class="im-output"><a href="radial_blur.png"><img src="radial_blur.png" width="70" height="70" alt="Example output: radial_blur.png" loading="lazy"></a></figure>
 </div>
-<p>You can place the object off center (by adding some space to an image) for more interesting <code><a href="https://imagemagick.org/command-line-options/#radial-blur">-radial-blur</a></code> effects.</p>
+<p>You can place the object off center (by adding some space to an image) for more interesting <code><a href="https://imagemagick.org/command-line-options/#rotational-blur">-rotational-blur</a></code> effects.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -size 70x70 xc:none \
         -stroke red    -strokewidth 15 -draw 'line 5,50 65,50' \
         -stroke yellow -strokewidth  9 -draw 'line 5,50 65,50' \
-        -channel RGBA  -radial-blur 90   radial_blur_90.png</code></pre>
+        -channel RGBA  -rotational-blur 90   radial_blur_90.png</code></pre>
 </div>
 <figure class="im-output"><a href="radial_blur_90.png"><img src="radial_blur_90.png" width="70" height="70" alt="Example output: radial_blur_90.png" loading="lazy"></a></figure>
 </div>
@@ -560,7 +550,7 @@ program should be used instead (sigh).</code></pre>
 <pre class="im-code"><code>magick -size 70x70 xc:none \
         -stroke red    -strokewidth 15 -draw 'line 5,50 65,50' \
         -stroke yellow -strokewidth  9 -draw 'line 5,50 65,50' \
-        -channel RGBA  -radial-blur 180   radial_blur_180.png</code></pre>
+        -channel RGBA  -rotational-blur 180   radial_blur_180.png</code></pre>
 </div>
 <figure class="im-output"><a href="radial_blur_180.png"><img src="radial_blur_180.png" width="70" height="70" alt="Example output: radial_blur_180.png" loading="lazy"></a></figure>
 </div>
@@ -569,7 +559,7 @@ program should be used instead (sigh).</code></pre>
 <pre class="im-code"><code>magick -size 70x70 xc:none \
         -stroke red    -strokewidth 15 -draw 'line 5,50 65,50' \
         -stroke yellow -strokewidth  9 -draw 'line 5,50 65,50' \
-        -channel RGBA  -radial-blur 360   radial_blur_360.png</code></pre>
+        -channel RGBA  -rotational-blur 360   radial_blur_360.png</code></pre>
 </div>
 <figure class="im-output"><a href="radial_blur_360.png"><img src="radial_blur_360.png" width="70" height="70" alt="Example output: radial_blur_360.png" loading="lazy"></a></figure>
 </div>
@@ -579,7 +569,7 @@ program should be used instead (sigh).</code></pre>
 <pre class="im-code"><code>magick -size 70x70 xc:none \
         -stroke red    -strokewidth 15 -draw 'line 5,50 65,50' \
         -stroke yellow -strokewidth  9 -draw 'line 5,50 65,50' \
-        -channel RGBA  -radial-blur 180 -swirl 180 radial_swirl.png</code></pre>
+        -channel RGBA  -rotational-blur 180 -swirl 180 radial_swirl.png</code></pre>
 </div>
 <figure class="im-output"><a href="radial_swirl.png"><img src="radial_swirl.png" width="70" height="70" alt="Example output: radial_swirl.png" loading="lazy"></a></figure>
 </div>
@@ -590,7 +580,7 @@ program should be used instead (sigh).</code></pre>
         -draw "path 'M 40,40   C 43,43 47,47 50,40 \
                 S 52,23 40,20   S 14,22 10,40   S 15,75 40,79 Z'" \
         radial_gradient_pre.gif
-magick radial_gradient_pre.gif  -radial-blur 360  radial_gradient.gif</code></pre>
+magick radial_gradient_pre.gif  -rotational-blur 360  radial_gradient.gif</code></pre>
 </div>
 <figure class="im-output"><a href="radial_gradient_pre.gif"><img src="radial_gradient_pre.gif" width="80" height="80" alt="Example output: radial_gradient_pre.gif" loading="lazy"></a> <a href="radial_gradient.gif"><img src="radial_gradient.gif" width="80" height="80" alt="Example output: radial_gradient.gif" loading="lazy"></a></figure>
 </div>
@@ -644,7 +634,7 @@ magick radial_gradient_pre.gif  -radial-blur 360  radial_gradient.gif</code></pr
 </div>
 <figure class="im-output"><a href="motion_wave.png"><img src="motion_wave.png" width="70" height="100" alt="Example output: motion_wave.png" loading="lazy"></a></figure>
 </div>
-<p>Note that while <code><a href="https://imagemagick.org/command-line-options/#radial-blur">-radial-blur</a></code> blurs in both directions, <code><a href="https://imagemagick.org/command-line-options/#motion-blur">-motion-blur</a></code> only blurs in one direction.</p>
+<p>Note that while <code><a href="https://imagemagick.org/command-line-options/#rotational-blur">-rotational-blur</a></code> blurs in both directions, <code><a href="https://imagemagick.org/command-line-options/#motion-blur">-motion-blur</a></code> only blurs in one direction.</p>
 <p>In both cases I recommend you pad your image with extra space around the edge (generally using <code><a href="https://imagemagick.org/command-line-options/#border">-border</a></code>) as both of these specialized blurs have strong edge effects that is best to avoid.</p>
 <p>If you find a more practical or interesting example or use of the above please email me a copy (address in footer of page).</p>
 

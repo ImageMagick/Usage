@@ -28,9 +28,6 @@ sample: |
 </div>
 <figure class="im-output"><a href="flop.gif"><img src="flop.gif" width="75" height="75" alt="Example output: flop.gif" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.6.6-5 both the <code><a href="https://imagemagick.org/command-line-options/#flip">-flip</a></code> and the <code><a href="https://imagemagick.org/command-line-options/#flop">-flop</a></code> operators did not modify the virtual canvas offset of the image, relative to a larger virtual canvas that may have been present</p>
-</aside>
 
 <h3 id="transpose"><span id="transverse"></span>Transpose and Transverse, Diagonally</h3>
 <p>The "<a href="https://imagemagick.org/command-line-options/#transpose"><code>-transpose</code></a>" and "<a href="https://imagemagick.org/command-line-options/#transverse"><code>-transverse</code></a>" image operations produce diagonal mirrors of the image.</p>
@@ -48,9 +45,6 @@ sample: |
 </div>
 <figure class="im-output"><a href="transverse.gif"><img src="transverse.gif" width="75" height="75" alt="Example output: transverse.gif" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.6.6-5 both the <code><a href="https://imagemagick.org/command-line-options/#transpose">-transpose</a></code> and the <code><a href="https://imagemagick.org/command-line-options/#transverse">-transverse</a></code> operators did not modify the virtual canvas offset of the image, relative to a larger virtual canvas that may have been present</p>
-</aside>
 
 <h3 id="rect_rotates">Rectangular Rotates</h3>
 <p>All four types of operations shown above, will essentially produce a mirror image of the original. The "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" operator provides the other non-mirrored versions of the image, including the original image itself.</p>
@@ -65,7 +59,7 @@ magick koala.gif  -rotate 360  rotate_360.gif</code></pre>
 <p>You may notice that a positive angle of rotation is clock-wise, which seems to be logically incorrect. Internally however, it is mathematically correct and is caused by use an of negated Y-axis. That is, the Y-axis goes from 0 at the top and positive downward. Because of this, the coordinate system in reversed, and thus the angle of rotation is also reversed mathematically.</p>
 </aside>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>Digital photos can also be rotated to match the recorded <a href="../photos/#orient">Camera Orientation</a> by using the "<a href="https://imagemagick.org/command-line-options/#auto-orient"><code>-auto-orient</code></a>" operator. This was added in IM v6.2.7-8.</p>
+<p>Digital photos can also be rotated to match the recorded <a href="../photos/#orient">Camera Orientation</a> by using the "<a href="https://imagemagick.org/command-line-options/#auto-orient"><code>-auto-orient</code></a>" operator.</p>
 </aside>
 
 <h3 id="roll">Rolling Images like a bad TV</h3>
@@ -127,7 +121,7 @@ magick koala.gif  -rotate 360  rotate_360.gif</code></pre>
 </div>
 <figure class="im-output"><a href="rotate_color.png"><img src="rotate_color.png" alt="Example output: rotate_color.png" loading="lazy"></a></figure>
 </div>
-<p>Of course if you want to fill with the transparent color, you will need to ensure the image can handle transparency (by enabling adding an <a href="../basics/#alpha">Alpha Channel</a>), and is saved to an image format that can handle transparency.</p>
+<p>Of course if you want to fill with the transparent color, you will need to ensure the image can handle transparency (by enabling adding an <a href="../masking/#alpha">Alpha Channel</a>), and is saved to an image format that can handle transparency.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick koala.gif -alpha set -background none -rotate 30 rotate_trans.png</code></pre>
@@ -135,9 +129,6 @@ magick koala.gif  -rotate 360  rotate_360.gif</code></pre>
 <figure class="im-output"><a href="rotate_trans.png"><img src="rotate_trans.png" alt="Example output: rotate_trans.png" loading="lazy"></a></figure>
 </div>
 <p>If the extra space comes out black, then your output image output format does not allow the use of an alpha channel, (most likely the JPEG format), so the transparency defaults to black.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before version 6.1.2, "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" did not handle transparency correctly, producing stripes of black and transparent in the corners of the rotated image. The workaround for this problem was rather complex, involving rotating the alpha channel separately to the colors.</p>
-</aside>
 <p>But what if you don't what that extra space, wanting to preserve the images original size? Well you can use a centered "<a href="https://imagemagick.org/command-line-options/#crop"><code>-crop</code></a>" to return the image to its original size.</p>
 <p>If you don't know what the original size was, you can use an alpha composition trick (see the <code><a href="../compose/#src">Src</a></code> compose method) to restore the image back to its original size.</p>
 <div class="im-example">
@@ -152,7 +143,7 @@ magick koala.gif  -rotate 360  rotate_360.gif</code></pre>
 <p>Another use of this flag is to rotate 'portrait' and 'landscape' images by different amounts. That is, you can just give two different "<a href="https://imagemagick.org/command-line-options/#rotate"><code>-rotate</code></a>" operations such that you angle 'portrait' one direction, and angle 'landscape' another direction.</p>
 <p>Digital photos can also be rotated to match the <a href="../photos/#orient">Camera Orientation</a> (based on the images EXIF meta-data) by using the "<a href="https://imagemagick.org/command-line-options/#auto-orient"><code>-auto-orient</code></a>" operator. However remember saving back to JPEG format may not be a good idea.</p>
 <h4 id="rotate_internals">Rotate Operator Internals</h4>
-<p>As of IMv6.7.3-4 the <a href="#rotate">Rotate Operator</a> is now using <a href="../distorts/#distort">Distort Operator</a> and <a href="../distorts/#srt">Scale-Rotate-Translate (SRT) Distortion</a>.</p>
+<p>The <a href="#rotate">Rotate Operator</a> uses the <a href="../distorts/#distort">Distort Operator</a> and <a href="../distorts/#srt">Scale-Rotate-Translate (SRT) Distortion</a>.</p>
 <p>Here is the more direct rotation using the underlying <a href="../distorts/#srt">SRT Distortion</a>.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -170,7 +161,7 @@ magick koala.gif  -rotate 360  rotate_360.gif</code></pre>
 <figure class="im-output"><a href="rotate_srt2.jpg"><img src="rotate_srt2.jpg" alt="Example output: rotate_srt2.jpg" loading="lazy"></a></figure>
 </div>
 <p>There are many other controls provided by the <a href="../distorts/#distort">General Distort Operator</a> for things like exact positioning of the center of rotation, scaling, filter control, output image size, and controls for <a href="../layers/">Image Layering</a>, that the simpler <a href="#rotate">Rotate Operator</a>, does not provide.</p>
-<p>Before IMv6.7.3-4 the <a href="#rotate">Rotate Operator</a> was implemented using <a href="#simple">Simple 90 rotation Distorts</a> followed by three <a href="#shear">Image Shears</a>, a technique known as 'Rotate by Shear' (RBS). A technique first publish in research papers by Alan Paeth.</p>
+<p>In the past the <a href="#rotate">Rotate Operator</a> was implemented using <a href="#simple">Simple 90 rotation Distorts</a> followed by three <a href="#shear">Image Shears</a>, a technique known as 'Rotate by Shear' (RBS). A technique first published in research papers by Alan Paeth.</p>
 <p>Unfortunately because this requires 3 separate shearing operations, you get highly variable and sever blurring effects, especially when shearing thin lines, which is why rotate is now implemented using Distort. You can see the detrimental effects of this in the rotation <a href="#animations">Animations</a> below.</p>
 <p>The library function that did rotates as 'shears' is still available in the API, but no longer available from the command line, unless you do the shears yourself. See <a href="#shear">Shear Operator</a> below the full details of the technique.</p>
 <p>For a more deeper understanding of the various image rotation algorithms, how they work, and the issues involved see <a href="http://www.leptonica.com/rotation.html">Leptonica Rotation</a>. And the examples used in <a href="../distorts/#summary">General Distortion Techniques</a>.</p>
@@ -196,9 +187,6 @@ magick koala.gif -background Blue  -shear 0x50  -shear 20x0   shear_yx.gif</code
 </div>
 <figure class="im-output"><a href="shear_trans.png"><img src="shear_trans.png" alt="Example output: shear_trans.png" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM version 6.1.2 "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" did not handle transparency. The workaround for this problem was rather complex, involving shearing the alpha channel separately to the colors.</p>
-</aside>
 <p>Note that using a "<a href="https://imagemagick.org/command-line-options/#shear"><code>-shear</code></a>" in this way is not a correct method for rotating an image.</p>
 <p>To actually use shear to rotate an image properly, you would need to perform multiple shearing operations in the form of "<code>-shear {X}x{Y} -shear {X}x0 -crop ...</code> ", however working out the proper values for the <code>{X}</code>, <code>{Y}</code> and final trim requires some trigonometry. The "<a href="#rotate">Rotate Operator</a>" actually used to be implemented in this way, and the API function to do this is still available, but no longer from the command line.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
@@ -291,7 +279,7 @@ rm -f top_shear.png left_shear.png right_shear.png</code></pre>
 </div>
 <p>The technique can be used to add a wave pattern or vibration to an image at any angle. Examples of this is given in the <a href="../fonts/#vibrato">Vibrato Font</a> and in the <a href="../fonts/#smoking">Smoking Font</a>.</p>
 <p>One other limitation with "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>", is that the wave only starts at zero. That is the left most column is not displaced, while the next few rows are displaced downward (positive X direction), unless you give a negative <em>amplitude</em> for an initial vertical offset.</p>
-<p>Basically the "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" operator does not (at this time) allow you to specify an offset for the start of the sine function. This can be rectified however by adding, then removing, an image offset using "<a href="https://imagemagick.org/command-line-options/#splice"><code>-splice</code></a>".</p>
+<p>Basically the "<a href="https://imagemagick.org/command-line-options/#wave"><code>-wave</code></a>" operator does not allow you to specify an offset for the start of the sine function. This can be rectified however by adding, then removing, an image offset using "<a href="https://imagemagick.org/command-line-options/#splice"><code>-splice</code></a>".</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick koala.gif  -splice 19x0+0+0 -background Blue  -wave 10x75 \
@@ -365,7 +353,7 @@ magick rose: -gravity center -crop 44x44+0+0 +repage \
 </div>
 <figure class="im-output"><a href="implode_border.jpg"><img src="implode_border.jpg" width="79" height="79" alt="Example output: implode_border.jpg" loading="lazy"></a></figure>
 </div>
-<p>As of IM version 6.2.1 you can also use a transparent border, or image with transparency:</p>
+<p>You can also use a transparent border, or image with transparency:</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick koala.gif -bordercolor none -border 20x20 \
@@ -464,9 +452,6 @@ magick rose: -gravity center -crop 44x44+0+0 +repage \
 <figure class="im-output"><a href="animated_rotate.gif"><img src="animated_rotate.gif" width="75" height="75" alt="Example output: animated_rotate.gif" loading="lazy"></a></figure>
 <div class="im-example-main">
 <p>The script "<a href="animate_rotate"><code>animate_rotate</code></a>" generated this rotating animation, but crops each frame with the original image as described above to preserve the original image size.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Update: As of IMv6.7.3-4 the <a href="#rotate">Rotate Operator</a> is now using <a href="../distorts/#distort">Distort Operator</a> and <a href="../distorts/#srt">SRT Distortion</a>. As such the previous example will now produce the much less blurry result of the next example.</p>
-</aside>
 </div>
 </div>
 <div class="im-example">

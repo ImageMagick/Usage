@@ -57,9 +57,6 @@ sample: |
 </div>
 <figure class="im-output"><a href="label_overflow.gif"><img src="label_overflow.gif" alt="Example output: label_overflow.gif" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before version 6.5.2-4, IM would completely ignore the <code><a href="https://imagemagick.org/command-line-options/#pointsize">-pointsize</a></code> setting if a <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> setting is also given. This causes the text in the above images to be auto-sized according to the 'best fit' handling (see next set of examples).</p>
-</aside>
 <!-- depreciate 20 July 2009 -->
 
 <h3 id="label_bestfit"><span id="best_fit"></span>Best Fit to Image</h3>
@@ -73,7 +70,7 @@ sample: |
 </div>
 <p>As you can see by setting a <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> setting, you could end up with some extra space to the right or below the image.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>When IM creates a 'bestfit' label, the actual pointsize it used is also saved into the <code>label:pointsize</code> <a href="../basics/#set">Image Property</a>, allowing you to use that information later. This was added to IM v6.6.2-7, during the forum discussion <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?t=16449">Pointsize Reporting</a></p>
+<p>When IM creates a 'bestfit' label, the actual pointsize it used is also saved into the <code>label:pointsize</code> <a href="../basics/#set">Image Property</a>, allowing you to use that information later. See the forum discussion <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?t=16449">Pointsize Reporting</a></p>
 </aside>
 <p>You can still adjust the position of the label in that extra space by adjusting the <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> setting.</p>
 <div class="im-example">
@@ -106,7 +103,7 @@ sample: |
 <!-- depreciate 20 July 2009 -->
 
 <h3 id="label_lines"><span id="multi-lines"></span>Labels over Multiple Lines</h3>
-<p>The <code>label:</code> generator can (as of IM version 6.2.5) generate multi-line labels.</p>
+<p>The <code>label:</code> generator can generate multi-line labels.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -background lightblue  -fill blue  -font Ravie -pointsize 20 \
@@ -115,7 +112,7 @@ sample: |
 <figure class="im-output"><a href="label_multiline.gif"><img src="label_multiline.gif" alt="Example output: label_multiline.gif" loading="lazy"></a></figure>
 </div>
 <p>As you can see <code>label:</code> understands the use of <code>\n</code> as representing newlines. This means you may have to pre-process your input text to ensure that any special characters are escaped when placing the data on the command line. See <a href="#escape_chars">Special Escape Characters in Text Arguments</a> below for more details.</p>
-<p>As <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> also affects <code>label:</code> generation (as of IM version 6.2.6), you can use it to 'justify' multi-line labels.</p>
+<p>As <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> also affects <code>label:</code> generation, you can use it to 'justify' multi-line labels.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -background lightblue -fill blue -font Corsiva -pointsize 24 \
@@ -136,9 +133,6 @@ sample: |
 <figure class="im-figure"><a href="label_file_multiline.gif"><img src="label_file_multiline.gif" alt="Example output: label_file_multiline.gif" loading="lazy"></a></figure>
 <p>Notice that the filename I used was just a <code>-</code> character. This means that the file is to be read from standard input. Remember you can use the <code>@<em>filename</em></code> to read <em>any</em> command line string arguments into IM. This includes all the other text input methods given below. However it can only be used to replace the whole string argument, not a part of a string argument.</p>
 <p>Note also that in the above examples, an extra blank line was added to the label image. This blank line is caused by a final newline in the input text file. Unless you somehow strip the final newline from the input file (see <a href="#caption">caption:</a> example below for method to fix this), <code>label:</code> will always have this blank line from input text files.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Most older versions of IM (before v6.2.5), do not handle multiple line labels. In these versions the lines would have been appended together to form a single, very long line.</p>
-</aside>
 
 <h3 id="label_vertical">Vertical Labels</h3>
 <p>Of course you can also add newlines to the input text too. For example, here I take a simple word and add a newline between each and every letter, to create some centered vertical text.</p>
@@ -165,7 +159,7 @@ sample: |
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>The <code>caption:</code> image generated will also have the <code>caption</code> <a href="../basics/#set">Image Property</a> meta-data 'set' to the same string, allowing you to re-use that information later. All the common image file formats will save this information with the image. See <a href="../montage/#metadata">Montage using Saved Meta-Data</a> for examples.</p>
 </aside>
-<p>By default the text is all left justified, however as of IM version 6.2.0, <code>caption:</code> respects <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> for text justification purposes.</p>
+<p>By default the text is all left justified, however <code>caption:</code> respects <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> for text justification purposes.</p>
 <pre class="im-code"><code>magick -background lightblue  -fill blue  -font Candice -pointsize 40 \
         -size 320x  -gravity Center  caption:'ImageMagick Rules OK!' \
         caption_centered.gif</code></pre>
@@ -183,7 +177,7 @@ sample: |
 <figure class="im-figure"><a href="caption_height_toosmall.gif"><img src="caption_height_toosmall.gif" width="320" height="60" alt="Example output: caption_height_toosmall.gif" loading="lazy"></a></figure>
 
 <h3 id="caption_bestfit">Best Fit Caption</h3>
-<p>As of IM v6.3.2, if you provide both the width and the height of the final image, but do not define the <code><a href="https://imagemagick.org/command-line-options/#pointsize">-pointsize</a></code> of the font (or turn off the pointsize with <code><a href="https://imagemagick.org/command-line-options/#pointsize">+pointsize</a></code>), IM will attempt to automatically adjust the size of the font so as to best fill the <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> of the image you requested.</p>
+<p>If you provide both the width and the height of the final image, but do not define the <code><a href="https://imagemagick.org/command-line-options/#pointsize">-pointsize</a></code> of the font (or turn off the pointsize with <code><a href="https://imagemagick.org/command-line-options/#pointsize">+pointsize</a></code>), IM will attempt to automatically adjust the size of the font so as to best fill the <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> of the image you requested.</p>
 <p>For example, here I ask ImageMagick to fill a fairly large area:</p>
 <pre class="im-code"><code>magick -background lightblue -fill blue -font Candice -size 320x140 \
         caption:'This text is resized to best fill the space given.' \
@@ -202,7 +196,7 @@ sample: |
 <p>This is extremely useful for fitting an unknown bit of text into a given space, without it overflowing the area bounds. However internally it is equivalent to running caption multiple times as IM searches for the right point size to use to best fill the given space. In other words it can often be 10 times or more slower than if you supplied a specific <code><a href="https://imagemagick.org/command-line-options/#pointsize">-pointsize</a></code> to use.</p>
 
 <h3 id="caption_paragraphs">Captions with Paragraphs</h3>
-<p>The <code>caption:</code> image operator (as of IM v6.2.5) understands the use of the <code>\n</code> shell escape (and thus you need to double backslash <code>\\</code> to escape backslashes), as meaning a new line or paragraph. Before this version separate paragraphs would have to be processed by separate <code>caption:</code> operations.</p>
+<p>The <code>caption:</code> image operator understands the use of the <code>\n</code> shell escape (and thus you need to double backslash <code>\\</code> to escape backslashes), as meaning a new line or paragraph. Before this version separate paragraphs would have to be processed by separate <code>caption:</code> operations.</p>
 <pre class="im-code"><code>magick -background lightblue -fill blue \
         -font Ravie -pointsize 24 -size 360x \
         caption:"Here I use caption to wordwrap.\nTwo separate lines." \
@@ -213,7 +207,7 @@ sample: |
   magick -background  lightblue  -fill blue  -pointsize 12 \
           -size 320x  caption:@-  caption_file.gif</code></pre>
 <figure class="im-figure"><a href="caption_file.gif"><img src="caption_file.gif" width="320" alt="Example output: caption_file.gif" loading="lazy"></a></figure>
-<p>As you can see newlines in the input text will (as of IM v6.2.5) will be treated as paragraph separators. This includes any final newlines in the input file. Of course <code><a href="#label">label:</a></code> will not word wrap the lines, but preserve them.</p>
+<p>As you can see newlines in the input text will be treated as paragraph separators. This includes any final newlines in the input file. Of course <code><a href="#label">label:</a></code> will not word wrap the lines, but preserve them.</p>
 <p>If you really want a file to be treated as a single paragraph, then you will need to replace the newline characters with a space character, so your text is all on one line. For example, here we take the same text, but replace the line feeds with spaces, then replace any multiple spaces between the words, with a single space:</p>
 <pre class="im-code"><code>mesgs FilePrivate |      tr '\012' ' ' | sed 's/  */ /g' |\
   magick -background  lightblue  -fill blue  -pointsize 12 \
@@ -231,7 +225,7 @@ sample: |
 
 <h2 id="attributes">Text Attributes</h2>
 <p>Original the settings that effect text handling included: <code><a href="https://imagemagick.org/command-line-options/#font">-font</a></code>, <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code>, <code><a href="https://imagemagick.org/command-line-options/#pointsize">-pointsize</a></code>, <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code>, and <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code>. We have already introduced many of these attribute controls above. But there are other attribute controls that are not used as often, and originally did not affect <code>label:</code> or <code>caption:</code> text image generation.</p>
-<p>As of IM v6.3.2 you can also use the <code><a href="https://imagemagick.org/command-line-options/#stroke">-stroke</a></code>, <code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code>, and <code><a href="https://imagemagick.org/command-line-options/#undercolor">-undercolor</a></code>. <code>label:</code> or <code>caption:</code>. For example, here I make use of a lot of different settings to control the attributes of the IM text image rendering:</p>
+<p>You can also use the <code><a href="https://imagemagick.org/command-line-options/#stroke">-stroke</a></code>, <code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code>, and <code><a href="https://imagemagick.org/command-line-options/#undercolor">-undercolor</a></code>, with either <code>label:</code> or <code>caption:</code>. For example, here I make use of a lot of different settings to control the attributes of the IM text image rendering:</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -background white -fill dodgerblue  -font Candice \
@@ -240,9 +234,9 @@ sample: |
 </div>
 <figure class="im-output"><a href="label_color.gif"><img src="label_color.gif" alt="Example output: label_color.gif" loading="lazy"></a></figure>
 </div>
-<p>For more details on these settings see <a href="#box">Undercolor Box</a> below, and <a href="../draw/#stroke">Stroke, StrokeWidth</a> in the drawing section.</p>
+<p>For more details on these settings see <a href="#undercolor">Undercolor Box</a> below, and <a href="../draw/#stroke">Stroke, StrokeWidth</a> in the drawing section.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>At this time, you cannot use tiling images defined using <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code>, <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code>, <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code>, and <code><a href="https://imagemagick.org/command-line-options/#origin">-origin</a></code>, with either <code>label:</code> or <code>caption:</code>. Only solid colors can be used. Attempting to so will just produce an undefined (black) color.</p>
+<p>You cannot use tiling images defined using <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code>, <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code>, <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code>, and <code><a href="https://imagemagick.org/command-line-options/#origin">-origin</a></code>, with either <code>label:</code> or <code>caption:</code>. Only solid colors can be used. Attempting to do so will just produce an undefined (black) color.</p>
 </aside>
 <!--
 
@@ -310,9 +304,6 @@ universal use of imported True Type fonts.
 <figure class="im-output"><a href="label_overflow_font.gif"><img src="label_overflow_font.gif" alt="Example output: label_overflow_font.gif" loading="lazy"></a></figure>
 </div>
 <p>As you can see IM manages to contain this font in a label without cutting of the fonts leader or trailing graphics.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.3.2, <code><a href="#label">label:</a></code> would have chopped of the 'H' lead-in and parts of the tails from both characters, in the above example.</p>
-</aside>
 <p>The reason this problem existed is because the fonts 'glyphs' or character description draw outside the fonts defined boundaries for specific letters, allowing them to overlap (generally either above or below) the other characters within the font.</p>
 <p>This is a problem with the way the font itself is designed and defined, and was not the fault of IM, though IM now handles these odd situations in the best interests of the users. In other situations it could still be a problem, and one that cannot be solved simply due to multi-line text interactions. For more information see <a href="#overflow">Bounding Box Overflow</a> examples below, for a more precise description.</p>
 
@@ -408,7 +399,7 @@ magick -pointsize 48 -font SoundFX  label:' V 3 t f 9 '  label_soundfx.gif</code
 <p class="text-center"><span id="kerning"></span></p>
 
 <h3 id="inter-character-kerning">Inter-character Kerning</h3>
-<p class="text-center">As of IM v6.4.7-8 you can use "<code><a href="https://imagemagick.org/command-line-options/#kerning">-kerning</a></code>" to insert extra inter-character space between each letter in text strings. For example</p>
+<p class="text-center">You can use "<code><a href="https://imagemagick.org/command-line-options/#kerning">-kerning</a></code>" to insert extra inter-character space between each letter in text strings. For example</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -pointsize 12               label:Anthony   label_kerning_0.gif
@@ -424,7 +415,7 @@ magick -pointsize 12 -kerning -1   label:Anthony   label_kerning-1.gif</code></p
 <p class="text-center"><span id="interword-spacing"></span></p>
 
 <h3 id="inter-word-spacing">Inter-Word Spacing</h3>
-<p class="text-center">Also as of IM v 6.4.8-0 the option "<code><a href="https://imagemagick.org/command-line-options/#interword-spacing">-interword-spacing</a></code>" can be used to modify the size of a space character used between words. For example</p>
+<p class="text-center">Similarly the option "<code><a href="https://imagemagick.org/command-line-options/#interword-spacing">-interword-spacing</a></code>" can be used to modify the size of a space character used between words. For example</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick                       label:'I Love IM!'  label_wspace_off.gif
@@ -452,7 +443,7 @@ magick -size 150x -interword-spacing 50 label:'I Love IM!' label_wsize_50.gif</c
 <p class="text-center"><span id="interline-spacing"></span></p>
 
 <h3 id="inter-line-spacing">Inter-Line Spacing</h3>
-<p class="text-center">As of IM v6.5.5-8 an another option was added "<code><a href="https://imagemagick.org/command-line-options/#interline-spacing">-interline-spacing</a></code>". This was heavily requested by users in light of the previous settings, and in many ways is much more useful.</p>
+<p class="text-center">There is also "<code><a href="https://imagemagick.org/command-line-options/#interline-spacing">-interline-spacing</a></code>", to adjust the space between lines of text. In many ways is much more useful.</p>
 <p class="text-center">Basically it will add or subtract this many pixels between the individual lines of text. That is, you can use it to expand or squash together the individual lines of text.</p>
 <p class="text-center">For example:</p>
 <pre class="im-code"><code>magick                        label:'First\nSecond'  label_lspace_off.gif
@@ -500,13 +491,10 @@ magick -interline-spacing -10  label:'First\nSecond'  label_lspace-10.gif</code>
 </aside>
 <p class="text-center">Not only do these escape characters effect "<code><a href="https://imagemagick.org/command-line-options/#format">-format</a></code>", for use by the "<code>magick identify</code>" (as well as "<code><a href="https://imagemagick.org/command-line-options/#identify">-identify</a></code>" and the "<code><a href="../files/#info">info:</a></code>"), but they also affect "<code><a href="#label">label:</a></code>", and "<code><a href="#caption">caption:</a></code>" text to image generators, and control the image meta-data setting options "<code><a href="https://imagemagick.org/command-line-options/#label">-label</a></code>", "<code><a href="https://imagemagick.org/command-line-options/#comment">-comment</a></code>", "<code><a href="https://imagemagick.org/command-line-options/#caption">-caption</a></code>". And finally they are also used by "<code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code>".</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>While backslash <code>\</code> is used by the <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> <code>text</code> method, the percent <code>%</code> escapes are <strong>not</strong> as it interferes with ImageMagick's SVG image handling. This was one of the reasons the <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code> operator was created for IM version 6.</p>
+<p>While backslash <code>\</code> is used by the <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> <code>text</code> method, the percent <code>%</code> escapes are <strong>not</strong> as it interferes with ImageMagick's SVG image handling. Use the <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code> operator if you need them.</p>
 </aside>
 <p class="text-center">The other important point about escape characters is that while they are used for command line text arguments. At no time do they apply within the data being read from a text file (usually read in using the '<code>@</code>' escape).</p>
 <p class="text-center">This means you do not need to worry about escaping 'escapes' for text file data, but it also means you have to process file data yourself outside of IM if you need to insert information into the text.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Protecting input text file from escape handling was finalised in IM version 6.3.3.</p>
-</aside>
 <p class="text-center">For example, here I set and the report an images 'label' and 'comment' meta-data using the two methods to set that information from a source text file. The "<code>info.txt</code>" file contains the string</p>
 <!-- <CODE EXECUTE>
   printf '@ \\n %%wx%%h' > info.txt
@@ -584,9 +572,6 @@ magick rose: -set comment @info.txt  -format '%c set "'   info:</code></pre>
 </div>
 <figure class="im-output"><a href="label_escapes.gif"><img src="label_escapes.gif" alt="Example output: label_escapes.gif" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM version 6.3.2, you could not use a backslash to escape an initial <code>@</code> to turn off the 'read from a file' function. In that case the only way to escape an initial <code>@</code> was to read it from a file. This was not very practical in APIs.</p>
-</aside>
 <p class="text-center">Here is a similar 'escape the escapes' example for "<code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code>"...</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -606,38 +591,12 @@ magick rose: -set comment @info.txt  -format '%c set "'   info:</code></pre>
 </div>
 <p class="text-center">In other words when reading from a file you don't have to worry about escaping things, but can just write exactly the text you want IM to use.</p>
 
-<h3 id="escapes-on-older-versions-of-im">Escapes on Older versions of IM</h3>
-<p class="text-center">The above definitions were only finalised in IM version 6.3.3. Before this escapes were sometimes handled in some options, and sometimes not, according to any requests, problems, and complaints, sent by IM users.</p>
-<p class="text-center">This was especially the case with regards to the percent escapes with "<code><a href="#label">label:</a></code>" and "<code><a href="#caption">caption:</a></code>", which was for a period deemed as 'non-sensible'.</p>
-<p class="text-center">For example whether you see a '<code>%c</code>' in the following label image is very version dependent (at least before IM v6.3.3).</p>
-<div class="im-example">
-<div class="im-example-main">
-<pre class="im-code"><code>magick -background lightblue -fill blue -font Candice -pointsize 48 \
-        label:'ab%cde'    label_percent.gif</code></pre>
-</div>
-<figure class="im-output"><a href="label_percent.gif"><img src="label_percent.gif" alt="Example output: label_percent.gif" loading="lazy"></a></figure>
-</div>
-<p class="text-center">If you see a '<code>abde</code>' (percent escape applied) or '<code>ab%cde</code>' (percent not applied) depends on exactly what version of IM you are using.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>IM v6.2.4, percent escapes were removed from <code><a href="#label">label:</a></code> and <code><a href="#caption">caption:</a></code> as being non-sensible.</p>
-<p>However they returned in IM v6.3.2, as a new '<code>%[fx:...]</code> construct, which can reference any image, made percent escapes in text to image generators useful again. See <a href="../transform/#fx_escapes">FX Expression Escapes</a>.</p>
-</aside>
-<p class="text-center">This 'what is escaped' was also a problem with regard to the handling of escapes from files. Before IM v6.3.3, the following would have produced two lines, rather than a single line.</p>
-<div class="im-example">
-<div class="im-example-main">
-<pre class="im-code"><code>echo -n ' Love \n/ Hate ' |\
-  magick -background lightblue -fill blue -font Ravie -pointsize 18 \
-          label:@-    label_escapes_file.gif</code></pre>
-</div>
-<figure class="im-output"><a href="label_escapes_file.gif"><img src="label_escapes_file.gif" alt="Example output: label_escapes_file.gif" loading="lazy"></a></figure>
-</div>
-<p class="text-center">As the results of escape handling vary greatly from version to version, in IM's older than v6.3.3, I recommend that scripts test its escape handling, adjust themselves if it is important to the programs correct working.</p>
-<p class="text-center"><em>If anyone like to create an automatic test for IM scripts, please contribute. Or if you find such as test, please let me know.</em></p>
+
 <hr>
 <p class="text-center"><span id="pango"></span></p>
 
 <h2 id="pango-basic-formatted-text">Pango - Basic Formatted Text</h2>
-<p class="text-center">The "<code>pango:</code>" text coder (fully working as of IM v6.7.6-3) works in much the same way as the <a href="#label">Label</a> and <a href="#caption">Caption</a> coders. It provides a limited text formatting language on systems in which "Pango" is installed. On Linux and macOS systems pango is standard, on Windows it is optional.</p>
+<p class="text-center">The "<code>pango:</code>" text coder works in much the same way as the <a href="#label">Label</a> and <a href="#caption">Caption</a> coders. It provides a limited text formatting language on systems in which "Pango" is installed. On Linux and macOS systems pango is standard, on Windows it is optional.</p>
 <p class="text-center">Here is a simple example without using any special pango formatting:</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -762,7 +721,7 @@ magick rose: -set comment @info.txt  -format '%c set "'   info:</code></pre>
 <p class="text-center">On the other hand, "<code>text:</code>" will handle just about any text file, without modifying the final image size produced, or word-wrapping very long lines. You also do not need to pre-process and special characters as you would if you used the text on the command line. Finally and more importantly if a fixed width font (like Courier) is used, files with spaced out columns of data, will still have that data in spaced out columns.</p>
 <p class="text-center">Basically "<code>text:</code>" will convert the input file 'AS IS'.</p>
 <aside class="im-note im-note-expert" aria-label="Expert">
-<p>The input text data read from the file is essentially passed directly to the font library to draw the UTF text. As a consequence of this some control characters may be drawn using unusual 'glyphs'. This includes <code>TAB</code> and <code>FORMFEED</code> characters, which, at the time of writing, the 'FreeType' library gets wrong.</p>
+<p>The input text data read from the file is essentially passed directly to the font library to draw the UTF text. As a consequence of this some control characters may be drawn using unusual 'glyphs'. This includes <code>TAB</code> and <code>FORMFEED</code> characters, which the 'FreeType' library does not handle in the usual way.</p>
 <p>If this is a concern, you may like to pre-process your text file using a filter program, such as <code>expand</code>, to convert <code>TAB</code> characters into the appropriate number of spaces.</p>
 </aside>
 <p class="text-center">When drawing text, a large 'letter' sized page is created (or the page size or type specified with a "<code><a href="https://imagemagick.org/command-line-options/#page">-page</a></code>" )at the current resolution (set with "<code><a href="https://imagemagick.org/command-line-options/#density">-density</a></code>"). By default (at 72 dpi) this will be '<code>612x792</code>' pixels in size, which for most purposes is very large.</p>
@@ -776,7 +735,7 @@ magick rose: -set comment @info.txt  -format '%c set "'   info:</code></pre>
 </div>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>The above manual to image conversion however generates multiple pages (images), so I <a href="../basics/#delete">Deleted</a> the second and later ones to leave me with just the first page, instead of a GIF animation of all the pages.</p>
-<p>I could also have appended a <a href="../files/#read_mods">Read Modifier</a>, <code>[0]</code> input filename, such as <code>text:-'[0]'</code>, to tell IM only to read the first image generated. Though at this time all the page selection is still handled by generating all pages and deleting the unwanted pages.</p>
+<p>I could also have appended a <a href="../files/#read_mods">Read Modifier</a>, <code>[0]</code> input filename, such as <code>text:-'[0]'</code>, to tell IM only to read the first image generated. Though the page selection is still handled by generating all pages and deleting the unwanted pages.</p>
 </aside>
 <p class="text-center">I purposely used the 'fixed-width' font '<code>CourierNew</code>' in the above so as to preserve the character spaced formatting that is present in the printed page.</p>
 <p class="text-center">Note how this output varies from that of <a href="#caption">caption:</a> above. The overall look of this image can also be improved by using the same techniques given in <a href="#ps">Postscript</a> section next.</p>
@@ -878,8 +837,8 @@ magick rose: -set comment @info.txt  -format '%c set "'   info:</code></pre>
         -trim +repage   -bordercolor white -border 3  ps_unsharp.gif</code></pre>
 <figure class="im-figure"><a href="ps_unsharp.gif"><img src="ps_unsharp.gif" alt="Example output: ps_unsharp.gif" loading="lazy"></a></figure>
 <p class="text-center">But I would be careful of these adjustments, as it could make things worse.</p>
-<p class="text-center">If you like to have a transparent background instead of white, you can specify a "<code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code>" setting of '<code>RGBA</code>', to include the alpha channel in the image. Of course you will need to use an image format that can handle semi-transparent colors.</p>
-<pre class="im-code"><code>magick -channel RGBA -density 196  ps_version.ps'[0]' -resample 72 \
+<p class="text-center">ImageMagick 7 normally returns Postscript and PDF pages with a transparent background. You can use this to get a transparent image:</p>
+<pre class="im-code"><code>magick -density 196  ps_version.ps'[0]' -resample 72 \
         -trim +repage   -bordercolor none -border 3  ps_transparent.png</code></pre>
 <figure class="im-figure"><a href="ps_transparent.png"><img src="ps_transparent.png" alt="Example output: ps_transparent.png" loading="lazy"></a></figure>
 <p class="text-center">Notice that the banner still uses an off white color for its backgrounds, rather than also being made transparent or semi-transparent. That is, because the postscript generated actually draws that background, replacing the default background of the page (be it white or transparent).</p>
@@ -925,7 +884,7 @@ magick rose: -set comment @info.txt  -format '%c set "'   info:</code></pre>
 <pre class="im-code"><code>magick -size 320x100 xc:lightblue  -font Candice -pointsize 72 \
         -fill blue  -draw "text 25,65 'Anthony'" text_draw.gif</code></pre>
 <figure class="im-figure"><a href="text_draw.gif"><img src="text_draw.gif" width="320" height="100" alt="Example output: text_draw.gif" loading="lazy"></a></figure>
-<p class="text-center">However to use it we need to generate a background image of the appropriate size to draw the font, which can be tricky when drawing some unknown text. See <a href="#size">Auto Sizing of Font Images</a> for ways to solve this problem.</p>
+<p class="text-center">However to use it we need to generate a background image of the appropriate size to draw the font, which can be tricky when drawing some unknown text. See <a href="#label_bestfit">Auto Sizing of Font Images</a> for ways to solve this problem.</p>
 <p class="text-center">A lot of extra options, beyond the standard text options also affect how "<code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code>", actually draws text on an image. Not only can you specify a "<code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code>" color, but you can also specify a "<code><a href="https://imagemagick.org/command-line-options/#undercolor">-undercolor</a></code>", as well as an edge or "<code><a href="https://imagemagick.org/command-line-options/#stroke">-stroke</a></code>" color, both of which are turned off by default (set to a color of '<code>none</code>'.</p>
 <p class="text-center">The "<code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code>" color can also be replaced by a "<code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code>" image pattern, while the stroke edge width can be changed using "<code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code>". Then the relative position of the drawn text can be changed a with "<code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code>" setting.</p>
 <p class="text-center">For example, here I used many of the extra features I just mentioned.</p>
@@ -934,8 +893,8 @@ magick rose: -set comment @info.txt  -format '%c set "'   info:</code></pre>
         -gravity center  -draw "text 0,0 'Anthony'" text_options.gif</code></pre>
 <figure class="im-figure"><a href="text_options.gif"><img src="text_options.gif" width="320" height="100" alt="Example output: text_options.gif" loading="lazy"></a></figure>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>As of IM version 6.2.4, the "<code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> text" operation no longer understands the use of <code>\n</code> as meaning newline, or the use of percent <code>%</code> image information escapes. (See <a href="../bugs/draw_percent/">Drawing a Percent Bug</a>).</p>
-<p>These abilities, and problems, however remain available in the new IM v6 operator <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code>. See the <a href="#annotate">Annotate Text Drawing Operator</a> below.</p>
+<p>The "<code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> text" operation does not understand the use of <code>\n</code> as meaning newline, or the use of percent <code>%</code> image information escapes. (See <a href="../bugs/draw_percent/">Drawing a Percent Bug</a>).</p>
+<p>These abilities, and problems, are available in the operator <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code>. See the <a href="#annotate">Annotate Text Drawing Operator</a> below.</p>
 </aside>
 <p class="text-center">All the above options can also be used within the "<code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code>" (MVG - Magick Vector Graphic) string. However if you set the above option within the draw argument, that option will only apply to that specific draw MVG string.</p>
 <p class="text-center">On top of this the draw MVG format can do much more, such a text rotation and font 'decorating' and of course you can also draw various shapes like circles onto the image.</p>
@@ -975,7 +934,7 @@ magick rose: -set comment @info.txt  -format '%c set "'   info:</code></pre>
 <p class="text-center"><span id="annotate"></span></p>
 
 <h2 id="annotate-text-drawing-operator">Annotate - Text Drawing Operator</h2>
-<p class="text-center">With IM version 6, a new font drawing operator, "<code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code>", was made available. This operator is in many ways much simpler than using a "<code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> text" operation, but as it uses the '<code>annotate()</code>' API (Application Program Interface), it is also more powerful.</p>
+<p class="text-center">The "<code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code>" operator is in many ways much simpler than using a "<code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> text" operation, but as it uses the '<code>annotate()</code>' API (Application Program Interface), it is also more powerful.</p>
 <p class="text-center">While the operator does make use of the "<code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code>" primitives, it does so in a more complex way, such as expanding special <a href="#escape_chars">escape characters</a> to add extra image information and even multiple lines, and applying a coordinate system transform to the drawn text to produce slants and rotations.</p>
 <p class="text-center">Because of this, the operator is now the preferred text drawing operator for all ImageMagick text drawing and image annotation, and this is now reflected in these example pages.</p>
 <p class="text-center">Here is a basic example using this operator.</p>
@@ -1021,7 +980,7 @@ magick rose: -set comment @info.txt  -format '%c set "'   info:</code></pre>
 <figure class="im-output"><a href="annotate_rose.gif"><img src="annotate_rose.gif" alt="Example output: annotate_rose.gif" loading="lazy"></a></figure>
 </div>
 <p class="text-center">For more information see <a href="#escape_chars">Special Escape Characters in Text Arguments</a> below.</p>
-<p class="text-center">For other examples of annotating text onto a larger image in various ways (such as centered on the side, or rotated in the bottom-right corner) see <a href="../annotating/#practical">Practical Text Annotation Examples</a>.</p>
+<p class="text-center">For other examples of annotating text onto a larger image in various ways (such as centered on the side, or rotated in the bottom-right corner) see <a href="../annotating/#annotating">Practical Text Annotation Examples</a>.</p>
 <p class="text-center"><span id="annotate_size"></span></p>
 
 <h3 id="automatically-sized-annotated-text-canvases">Automatically Sized Annotated Text Canvases</h3>
@@ -1135,9 +1094,6 @@ use...
   underline position: -1.64062; underline thickness: 0.78125</samp></pre></div>
 <p class="text-center">As you can see you get a mixed bag of information you can use: from the declared bounds of the drawn string (which is not necessarily the strings actual bounds), relative to the origin; to the amount the 'carat' (origin) should advance before drawing the next string.</p>
 <p class="text-center">The full debug output (which is rather verbose, and not shown in the above) also reports the actual font file used (twice) so you can also use it to check that you have the right font too.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The <code><a href="https://imagemagick.org/command-line-options/#debug">-debug</a> annotate</code> method was added to IM v6.3.9-2</p>
-</aside>
 
 <h3 id="older-techniques">Older techniques</h3>
 <p class="text-center">This debug output however may not be convenient, or you may have to handle IM's that are older than this version. The following are older examples where the text is actually drawn in various ways and colors, and then information (as integers) extracted from the resulting image.</p>
@@ -1184,10 +1140,10 @@ use...
 <p class="text-center">Creating a single line using multiple fonts, point sizes, and styles is not something IM is really designed to do. It gets even worse when you also start to consider things like text justification, word wrapping, and wrapping around images and other things.</p>
 <p class="text-center">This is the sort of thing that programs like Word Processors, Web Browsers, Document Printers do very well, usually under user interaction, but few can do so well under program control.</p>
 <p class="text-center">One exception to this is "<code>TeX</code>", and its family of programs (see <a href="#tex">A Complete Text Processing System</a> below), so if you are serious about processing text graphically, I suggest you look at this program family.</p>
-<p class="text-center">Another alternative is to look at various document 'pretty' printing programs such as an HTML converter. You can use these to magick program generated documents into postscript which IM can then happily post-process into whatever image format or style you want.</p>
+<p class="text-center">Another alternative is to look at various document 'pretty' printing programs such as an HTML converter. You can use these to convert program generated documents into postscript which IM can then happily post-process into whatever image format or style you want.</p>
 <p class="text-center">An API solution (using the C MagickWand API interface) has been created by "El Supremo" (from the IM discussion forums) in his <a href="http://members.shaw.ca/el.supremo/MagickWand/fontmetrics.htm">FontMetrics</a> program. And here is <a href="http://members.shaw.ca/el.supremo/MagickWand/metric1.htm">Example Output of "FontMetrics"</a>.</p>
 <p class="text-center">Now while IM command-line is not designed for 'word processing', it does not mean you can't use it for such. It is just more difficult. Here I will give some examples of mixing text in different fonts and styles, to give people a starting point.</p>
-<p class="text-center">The simplest solution people usually think of is to just append "<code><a href="../fonts/#label">label:</a></code>" images together:</p>
+<p class="text-center">The simplest solution people usually think of is to just append "<code><a href="../text/#label">label:</a></code>" images together:</p>
 <pre class="im-code"><code>magick -font LokiCola     -pointsize 36  label:'LokiCola ' \
         -font Candice      -pointsize 24  label:'Candice ' \
         -font SheerBeauty  -pointsize 48  label:'SheerBeauty' \
@@ -1212,7 +1168,7 @@ use...
 <p class="text-center">What this did was to add some extra padding to the top of each label, and cropping them all to the same height before appending them horizontally. After that a simple "<code><a href="https://imagemagick.org/command-line-options/#trim">-trim</a></code>" and a "<code><a href="https://imagemagick.org/command-line-options/#flatten">-flatten</a></code>" was used to set the height of the line to the highest label, and fill in the background.</p>
 <p class="text-center">As you can see this produces a better job, but a small font tends to produce subscript like behaviour, rather than properly aligned text.</p>
 <p class="text-center">What we really need to do is align all the text strings by their 'baselines' and that is very difficult without access to more textual information. This information is easily obtainable under a program API, but much more difficult from the command line. One method is shown in the previous example section.</p>
-<p class="text-center">However it is possible to align words by their baseline without actually collecting baseline information. While "<code><a href="../fonts/#label">label:</a></code>" text images do not provide any clue as to the images baseline, you can specifically draw images at a fixed baseline.</p>
+<p class="text-center">However it is possible to align words by their baseline without actually collecting baseline information. While "<code><a href="../text/#label">label:</a></code>" text images do not provide any clue as to the images baseline, you can specifically draw images at a fixed baseline.</p>
 <p class="text-center">Without an API you also cannot directly find out how long or high drawn text is, so you first need to use a canvas that is large enough to ensure that we don't lose any information about text image. Then to preserve trailing spaces and text height you also have to make good use of the ("<code><a href="https://imagemagick.org/command-line-options/#undercolor">-undercolor</a></code>") feature available to text annotation and provide a boundary for image trimming.</p>
 <p class="text-center">So let's see how you can do it from the command line.</p>
 <pre class="im-code"><code>magick -size 500x100 xc:none  -fill blue  -draw 'line 15,0 15,99' \
@@ -1289,7 +1245,7 @@ done |
   <td>Text processor for documents, and books...</td>
 </tr>
 <tr>
-  <td><a href="http://en.wikipedia.org/wiki/TeX">TeX</a></td>
+  <td><a href="https://en.wikipedia.org/wiki/TeX">TeX</a></td>
   <td>Underlying Text format<br> (positions symbols and fonts on pages)</td>
 </tr>
 <tr>
@@ -1303,4 +1259,4 @@ done |
 <p class="text-center">They provides a way of generating any type of document, from a simple page, newsletter or even a full book If you are serious about document generation, then these tools are well worth looking at and learning.</p>
 <p class="text-center">Pango (Linux and macOS only) also provides an alternative. It provides many text to image processing features not available in ImageMagick. For example TABs, justification, margins, headers, and so on. It even has a markup language of some kind to allow font changes in the middle of text.</p>
 <p class="text-center">Other solutions also include the many text to postscript conversion programs, such as "a2ps" which I demonstrate in generating an example postscript file in <a href="#postscript">Postscript Handling</a> above. This converts and formats may different types of text files, with word wrapping, bolding and tab control, as well as a reasonably nice header, footer, border, and multi-page options. Of course this is indirect image processing via a <a href="../formats/#ps">Postscript or PDF</a> intermediate language.</p>
-<p class="text-center">Another is to layout the text using SVG, or the ImageMagick <a href="../draw/#draw">Drawing Command</a>, though you will then need to deal with the layout. There are lots of tools out there to convert text into images, and most can be combined with ImageMagick to post-process the text image and merge it into your image. This lets ImageMagick get on with what it does best, image processing.</p>
+<p class="text-center">Another is to layout the text using SVG, or the ImageMagick <a href="../draw/#primitives">Drawing Command</a>, though you will then need to deal with the layout. There are lots of tools out there to convert text into images, and most can be combined with ImageMagick to post-process the text image and merge it into your image. This lets ImageMagick get on with what it does best, image processing.</p>

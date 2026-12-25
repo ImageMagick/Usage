@@ -105,7 +105,7 @@ sample: |
 
 <h3 id="perlmagick-and-other-apis">PerlMagick, and Other APIs</h3>
 <p>It should also be possible to adapt any of these examples to use the IM API from languages such as Perl, C, C++, Ruby, PHP, and so on. I recommend trying things out on the command line first, until you get them right, and then converting the operations to the specific API you are using.</p>
-<p>Although the situation has improved enormously with IM version 6, the command line really only deals with a single image sequence at any one time. However, APIs do not have this limitation, and allow you to manipulate multiple image sequences, separately or together, to perform more complex operations. This ability makes it simpler to implement these examples using the IM API, and removes the need to save images as temporary files, as many of the command line examples require. When using an API, only permanent and semi-permanent images need be saved to disk.</p>
+<p>The command line really only deals with a single image sequence at any one time. However, APIs do not have this limitation, and allow you to manipulate multiple image sequences, separately or together, to perform more complex operations. This ability makes it simpler to implement these examples using the IM API, and removes the need to save images as temporary files, as many of the command line examples require. When using an API, only permanent and semi-permanent images need be saved to disk.</p>
 <p>Basically, let the example pages give you a start, to let you see what is possible with ImageMagick. Then, formulate what you want to do on the command line, before coding the operations in scripts and API code, where it is harder to make extensive changes.</p>
 <p>I also recommend that you comment your API code, <strong>heavily</strong>, adding the command line equivalents to what you are trying to do, if possible. That way, you can check and compare the results against those using the command line. This lets you debug problems that you may come across later, especially as improvements are made to image processing in the Core ImageMagick Library.</p>
 
@@ -126,7 +126,7 @@ sample: |
 <h3 id="PNG">PNG Images on Web Pages</h3>
 <figure class="im-figure"><a href="images/test.png"><img src="images/test.png" width="150" height="100" alt="Test image: test.png, with semi-transparent colored shapes" loading="lazy"></a></figure>
 <p>Many examples use an image in PNG format, such as the one above. PNG supports semi-transparent pixels, a feature that few of the older image formats provide. It is also very well understood, and works in today's image programs and web browsers.</p>
-<p>When these pages were first written, some browsers did not handle transparent PNG images correctly. For this reason most examples use the JPEG and GIF formats, and only use PNG for images with semi-transparent pixels, or when exact colors are needed in later examples.</p>
+<p>Many examples are older than that, and use the JPEG and GIF formats, and only use PNG for images with semi-transparent pixels, or when exact colors are needed in later examples.</p>
 
 <h3 id="display">Displaying Images on Your Screen</h3>
 <p>Display problems can also occur when displaying images on-screen. Because of this, I recommend using a command like the following to tile a <code>checkerboard</code> pattern underneath the image, to highlight any transparent or semi-transparent pixels in it.</p>
@@ -138,15 +138,15 @@ sample: |
 </div>
 <p>The image displayed in the above example is a special PNG-format <a href="images/test.png">test image</a>, which was generated using a shell script. Normally, the command would output the results to your display, not onto a Web page like this.</p>
 <p>If you look carefully, you can see the checkerboard pattern through the semi-transparent colors. However, the image, as a whole, is fully opaque. So, this technique should work on all displays, Web browsers, and image viewers.</p>
-<p>As of IM v6.0.2, the <code>magick display</code> program performs something like this automatically. However, it does not seem to handle images using color tables (i.e., GIF) in this way. Using the <code>x:</code> output image format (as above) causes an image to be displayed directly to the screen, without having to save it. See <a href="files/#show">Show Output Display</a> for more information.</p>
+<p>The <code>magick display</code> program performs something like this automatically. However, it does not seem to handle images using color tables (i.e., GIF) in this way. Using the <code>x:</code> output image format (as above) causes an image to be displayed directly to the screen, without having to save it. See <a href="files/#show">Show Output Display</a> for more information.</p>
 
 <h3 id="font">Font Usage</h3>
 <p>The fonts I use in these examples are from a small collection of TrueType fonts I have found over the years, and saved for my own use. Some of these are under copyright, so I cannot publish them online.</p>
 <p>You are, however, welcome to substitute other fonts that you have available. The examples should work (perhaps with some changes to image size) with any appropriate font you have available on your system. Microsoft "Arial" font, or even "Times-BoldItalic", should work on most systems.</p>
 <p>To see what fonts are currently available to your version of IM, run the following command:</p>
 <pre class="im-code"><code>magick -list font</code></pre>
-<p>Warning: If the font requested is not found, ImageMagick used to silently substitute a default font, typically Arial or Times. It still does this, but a warning is now given. So, test the font beforehand, to make sure that it is the one you want, and not the default font.</p>
-<p>On my Linux system, I use a special Perl script, <code><a href="scripts/imagick_type_gen"><strong>imagick_type_gen</strong></a></code>, to generate a file, <code>type.xml</code>, saved in the <code>.magick</code> sub-directory of my home directory. ImageMagick uses that file, which contains a font list in XML format, to find fonts. The script <code>locate</code>s (run <code>updatedb</code> first, if you have just added new fonts), and describes all the fonts available on my system. With this setup, I only need to specify the name of the font I want to use, and not the full path to a specific font file.</p>
+<p>Warning: If the font requested is not found, ImageMagick will give a warning, and then substitute a default font. So, test the font beforehand, to make sure that it is the one you want, and not the default font.</p>
+<p>On my Linux system, I use a special Perl script, <code><a href="scripts/imagick_type_gen"><strong>imagick_type_gen</strong></a></code>, to generate a file, <code>type.xml</code>, saved in the <code>.config/ImageMagick</code> sub-directory of my home directory. ImageMagick uses that file, which contains a font list in XML format, to find fonts. The script <code>locate</code>s (run <code>updatedb</code> first, if you have just added new fonts), and describes all the fonts available on my system. With this setup, I only need to specify the name of the font I want to use, and not the full path to a specific font file.</p>
 <p>For example:</p>
 <pre class="im-code"><code># Instead of using the command...
 magick -font $HOME/lib/font/truetype/favorite/candice.ttf \
@@ -154,9 +154,6 @@ magick -font $HOME/lib/font/truetype/favorite/candice.ttf \
 
 # I can use the simpler font label...
 magick -font Candice -pointsize 72 label:Anthony  anthony.gif</code></pre>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.1.2-3, the <code>type.xml</code> file was named <code>type.mgk</code>. If you are using an earlier version of IM.</p>
-</aside>
 <p>The fonts used in these IM examples are listed in a <a href="montage/#fonts">Montage of Example Fonts Example</a>. My personal favorite is Candice, so it gets used quite a bit.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>If you also like the <code>Candice</code> font, or any of the other fonts I use, grab them from <a href="http://www.webpagepublicity.com/free-fonts.html">Free Fonts</a> or <a href="http://www.1001fonts.com/">1001 Fonts .com</a>.</p>
@@ -164,7 +161,7 @@ magick -font Candice -pointsize 72 label:Anthony  anthony.gif</code></pre>
 
 <h3 id="example-page-updates">Example Page Updates</h3>
 <p>These example pages are in an on-going cycle of improvement. Generally, I find I stop adding to these pages for long periods of time, when my interests become focused on other things.</p>
-<p>Often these examples are re-built using the latest beta release of IM, allowing me to see changes and bugs that may appear in each version of IM, before it is generally released. However, the example images shown are what the given IM command produces on <strong>my</strong> system. If you get something different, your IM is probably a much older version (with old bugs), or is not correctly installed.</p>
+<p>Often these examples are re-built using the latest beta release of IM, allowing me to see changes and bugs that may appear in each version of IM, before it is generally released. However, the example images shown are what the given IM command produces on <strong>my</strong> system. If you get something different, your version of IM, or of the fonts and libraries it uses, may be different.</p>
 <p>Note that e-mailing me, or discussing some aspect of ImageMagick on the <a href="https://github.com/ImageMagick/ImageMagick/discussions">discussions forum</a> will generally result in new examples, or whole new sections, being added to these examples. The more discussion there is, the better the examples become.</p>
 <p>If you are doing anything interesting with IM, please share, and allow me to provide examples of your technique to the rest of the IM community. Some of the biggest advances in IM usage have come from users just like you.</p>
 

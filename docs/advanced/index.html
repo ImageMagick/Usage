@@ -130,7 +130,7 @@ create_bullet heart.png  cyan    heart_cyan.png</code></pre>
         -fill white -draw 'circle    60,50  40,50' \
                     -draw 'circle   110,50 130,50' \
                     -draw 'rectangle 60,30 110,70' \
-        -gaussian 1x1 -alpha off logo_mask.png</code></pre>
+        -gaussian-blur 1x1 -alpha off logo_mask.png</code></pre>
 </div>
 <figure class="im-output"><a href="logo_mask.png"><img src="logo_mask.png" width="170" height="100" alt="Example output: logo_mask.png" loading="lazy"></a></figure>
 </div>
@@ -319,7 +319,7 @@ create_bullet heart.png  cyan    heart_cyan.png</code></pre>
 <p>The technique works as a good percentage of the light being reflected is not a perfect reflection, but more of the global environment. The more distant you are from the original image, less of the original image is reflected.</p>
 <h4 id="blurred-attenuation">Blurred Attenuation</h4>
 <p>The component that makes up the real reflection of the source object, does not simply get weaker with distance. In reality reflections get more blurry, fuzzy and distorted with distance, as the reflecting surface is generally not very smooth. This is not a macro distortion, but distortions at very small microscopic levels. The same effect that produces specular lighting reflections. That is, close in to the source of the reflection they can be reasonably sharp, but the further you get from the source the more blurred the image becomes.</p>
-<p>Before IM version 6.5.5-0, this was something that was very difficult to achieve (it was possible, but not without a lot of trickiness). However now you can use <a href="../mapping/#blur">Variable Blur Map</a> to blur a reflection based on its distance from the source image quite easily.</p>
+<p>You can reproduce this effect with a <a href="../mapping/#blur">Variable Blur Map</a>, which blurs the reflection according to its distance from the source image.</p>
 <p>However for this to work, it is a good idea to add a transparent border around the object into which to blur. In these examples, I extended the final image so you can see the whole reflection, so you can appreciate its effect.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -411,7 +411,7 @@ create_bullet heart.png  cyan    heart_cyan.png</code></pre>
 <figure class="im-output"><a href="jigsaw_cutout.png"><img src="jigsaw_cutout.png" width="100" height="100" alt="Example output: jigsaw_cutout.png" loading="lazy"></a></figure>
 </div>
 <p>Note that we cropped the source image to the area covered by out template shape. We will not need the area outside the mask, and removing it early will speed up the image processing.</p>
-<p>Also note the special use of a <a href="../crop/#viewport">viewport crop</a>, followed by <code><a href="https://imagemagick.org/command-line-options/#flatten">-flatten</a></code>. This method of cropping will ensure that we will be guaranteed a 100x100 pixel image from which to 'cutout' the template, even when using masks of edge or corner pieces, and also handle a negative offset for pieces on or near the top, or left, edges of the image.</p>
+<p>Also note the special use of a <a href="../crop/#crop_viewport">viewport crop</a>, followed by <code><a href="https://imagemagick.org/command-line-options/#flatten">-flatten</a></code>. This method of cropping will ensure that we will be guaranteed a 100x100 pixel image from which to 'cutout' the template, even when using masks of edge or corner pieces, and also handle a negative offset for pieces on or near the top, or left, edges of the image.</p>
 <p>The rotate is also performed at this point as most enhancements will add effects based on a specific direction. The result of that rotate is also center cropped as this operator, normally expands the resulting image size, depending on the rotation angle used, and we don't want it to do that.</p>
 <p>The first enhancement is to give the pieces a slightly beveled, or rounded, highlight around the edges. This is as per <a href="../transform/#shade_overlay">Shade Highlight Overlays</a>, which allows fine control (4 separate factors) of way the highlight is produced.</p>
 <div class="im-example">

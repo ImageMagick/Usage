@@ -114,7 +114,7 @@ magick -size 100x60 xc:skyblue -gravity center \
 <figure class="im-output"><a href="draw_text.gif"><img src="draw_text.gif" width="100" height="60" alt="Example output: draw_text.gif" loading="lazy"></a><br> <a href="draw_image.gif"><img src="draw_image.gif" width="100" height="60" alt="Example output: draw_image.gif" loading="lazy"></a></figure>
 </div>
 <p>These last two fill type operations are currently the only draw operations that are affected by <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code>.</p>
-<p>Other modifiers for these operations, include: <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code>, <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code>, <code><a href="https://imagemagick.org/command-line-options/#origin">-origin</a></code>, <code><a href="https://imagemagick.org/command-line-options/#stroke">-stroke</a></code>, <code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code>, <code><a href="https://imagemagick.org/command-line-options/#font">-font</a></code>, <code><a href="https://imagemagick.org/command-line-options/#pointsize">-pointsize</a></code>, <code><a href="https://imagemagick.org/command-line-options/#box">-box</a></code>,</p>
+<p>Other modifiers for these operations, include: <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code>, <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code>, <code><a href="https://imagemagick.org/command-line-options/#origin">-origin</a></code>, <code><a href="https://imagemagick.org/command-line-options/#stroke">-stroke</a></code>, <code><a href="https://imagemagick.org/command-line-options/#strokewidth">-strokewidth</a></code>, <code><a href="https://imagemagick.org/command-line-options/#font">-font</a></code>, <code><a href="https://imagemagick.org/command-line-options/#pointsize">-pointsize</a></code>, <code><a href="https://imagemagick.org/command-line-options/#undercolor">-undercolor</a></code>,</p>
 <p>There are other modifiers but these are related to the more advanced <a href="#mvg">Magick Vector Graphics language</a>.</p>
 
 <h3 id="bezier">Bézier Primitive</h3>
@@ -358,10 +358,7 @@ magick color_test.png   -fill none   -fuzz 15%   \
 <aside class="im-note im-note-expert" aria-label="Expert">
 <p>Note that sRGB colorspace (which is the correct way to save images) is not exactly the same as simply applying a 2.2 gamma correction. However the differences in results between the two are minor, and only visible in very dary images.</p>
 </aside>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.7.5-1 the colorspace names 'sRGB' and 'RGB' (linear-RGB), was actually reversed. As such on older versions of IM the two labels in the above should be swapped.</p>
-</aside>
-<p>To correctly draw (or do any 'linear' image processing) using a real image (in IMv7) you need to first remove any existing gamma, process the image, then restore that gamma correction. See <a href="../resize/#resize_colorspace">Resizing using Colorspace Correction</a> for more details.</p>
+<p>To correctly draw (or do any 'linear' image processing) using a real image you need to first remove any existing gamma, process the image, then restore that gamma correction. See <a href="../resize/#resize_colorspace">Resizing using Colorspace Correction</a> for more details.</p>
 <p>Here is an example of drawing on a real image... First without any color correction (raw), and then with gamma, and colorspace corrections.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -391,7 +388,7 @@ magick color_test.png   -fill none   -fuzz 15%   \
 </aside>
 <aside class="im-note im-note-expert" aria-label="Expert">
 <p>Colornames are actually defined using values for 'sRGB' colorspace BUT are being applied by draw as if the image is in linear-RGB colorspace. As such using the above gamma correction with named colors (other than 'white' or 'black') will result in those colors becoming distorted. In such cases it may be better to not use gamma or colorspace correction, so that named colors will map correctly.</p>
-<p>Correct mapping of named 'sRGB' colors, to the colorspace of the image being draw to, will be fixed as part of IMv7 Development.</p>
+<p>ImageMagick does not convert the colors you give to <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> into the colorspace of the image. If the image is in a linear colorspace, <code>gray50</code> is stored as a linear value of 50%, which appears much lighter once the image is converted back to sRGB.</p>
 </aside>
 
 <h3 id="stroke">Stroke, StrokeWidth and Fill Interaction</h3>
@@ -631,7 +628,7 @@ magick bound_left.gif bound_right.gif -compose Plus -composite bound_add.gif</co
     -kerning           -                 extra inter-character spacing
 
     +antialias       text-antialias      0/1 aliasing drawing text
-    -box             text-undercolor     fill color for font bounding box
+    -undercolor             text-undercolor     fill color for font bounding box
       -              decorate        (None, Underline, LineThrough or Overline)
 
     -gravity         gravity             (None, North, South-East,...)
@@ -646,7 +643,7 @@ Notes:
 </aside>
 <p>As you can see the special settings for the 'color fill' primitives do not have direct equivalents in the MVG. That is, the "<a href="https://imagemagick.org/command-line-options/#bordercolor">-bordercolor</a>" and the "<a href="https://imagemagick.org/command-line-options/#fuzz">-fuzz</a>" factor setting. These must be specified from the command line before using the <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> operator.</p>
 <p>Some MVG settings would probably be more useful as global command line settings, such as the <code>decorate</code> setting for font drawing.</p>
-<p>Warning: "<a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a>" is not part of the SVG specification. Within MVG it is only used for text and image placement, and justification. There is currently no justification setting that is separate to the default 'gravitational' effects. However as justification is part of SVG text handling, that will probably change sometime in the future.</p>
+<p>Warning: "<a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a>" is not part of the SVG specification. Within MVG it is only used for text and image placement, and justification. To set the text justification separately, use the MVG primitive <code>text-anchor</code> with a value of <code>start</code>, <code>middle</code> or <code>end</code>.</p>
 <p>Now the global command line settings (outside the MVG draw string) are used to initialise the settings for each "<a href="https://imagemagick.org/command-line-options/#draw">-draw</a>" operation you apply, which is why you can set a "<a href="https://imagemagick.org/command-line-options/#fill">-fill</a>" colour which you can then use to draw a circle of that color.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -1425,9 +1422,6 @@ done |\
 <figure class="im-output"><a href="points_tri.gif"><img src="points_tri.gif" alt="Example output: points_tri.gif" loading="lazy"></a></figure>
 </div>
 <p>The <a href="#paths">SVG Path</a> actually makes this easier, by allowing relative pixel moves, allowing you to design the symbol so it only requires a single initial absolute move <code>M</code> before giving the sequence of 'moves' and 'lines' to draw the symbol. Because of this you actually do not need any floating point calculations at all, as IM draw will do the positioning mathematics needed.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The relative move <a href="#paths">SVG Path</a> item <code>m</code> is broken before IM v6.4.3-5. If your IM is older than this, the above (and next) examples may not draw anything. You can fix this for older versions by replacing the relative moves <code>m</code> in the above with an appropriate sequence of relative lines, <code>l</code>.</p>
-</aside>
 <p>Now you can take this even one step further, feed a fully formed MVG file, complete with draw canvas specification, directly into IM as a pipeline of drawing commands. This time let's do a 'cross' which is similar to the first 'plus' example above which needed a lot of calculations.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -1486,7 +1480,7 @@ magick points_pixels.gif -morphology Dilate Cross:3 points_crosses.gif</code></p
         -delete 0 -channel RGBA -combine point_markers.png</code></pre>
 <figure class="im-figure"><a href="points_pixels.gif"><img src="points_pixels.gif" width="80" height="80" alt="Example output: points_pixels.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="point_markers.png"><img src="point_markers.png" width="80" height="80" alt="Example output: point_markers.png" loading="lazy"></a></figure>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>Before IM v6.7.6-9 The <a href="../color_basics/#combine">Combine Operator</a> requires the transparency channel of the image to be given as 'opacity' values rather than alpha values, as such the resulting alpha channel created needs to be negated. e.g. </p>
+<p>The <a href="../color_basics/#combine">Combine Operator</a> expects alpha values, where 0 is transparent. If your marker data holds opacity values instead, negate it. For example:</p>
 <pre class="im-code"><code>... "`cat marker_A.dat`" -negate \) \</code></pre>
 </aside>
 <p>Only small images should be used, with the pixel points spread out enough that the symbols do not overlap. This because <a href="../convolve/#convolve">Convolve</a> will add together overlapping areas, making them brighter than expected.</p>
@@ -1544,9 +1538,6 @@ magick points_pixels.gif -morphology Dilate Cross:3 points_crosses.gif</code></p
 <figure class="im-output"><a href="circle_path.gif"><img src="circle_path.gif" width="100" height="60" alt="Example output: circle_path.gif" loading="lazy"></a></figure>
 </div>
 <p>Only the initial absolute move <code>M</code> is needed to define the center, the <code>25</code> and <code>50</code> in the rest of the path components that follow define the circle radius and diameter relative to this center.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The relative move <a href="#paths">SVG Path</a> item <code>m</code> is broken before IM v6.4.3-5. If your IM is older than this, the circle may only appear as a single pixel. You can fix this for older versions by replacing the <code>m</code> in the above with a <code>l</code>.</p>
-</aside>
 <p><a href="http://www.fmwconcepts.com/fmw/fmw.html">Fred Weinhaus</a> added the following Bézier circle method. It is very close to a real circle (though not exact), and requires a floating point calculation.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -1714,7 +1705,9 @@ magick -size 100x100 xc: \
 <p>However instead of drawing the arrow like I did previously, I created it as a reversed arrow symbol, that starts 10 pixels away from the origin (or start point). That is, a symbol is located at position I want to indicate, so I don't actually want the arrow directly on top of that position, but a little away from it.</p>
 <p>Now while indicators are simpler to handle than vectors, typically not needing a variable length, you typically want to add text at the far end of the indicator to specify what is being indicated. As before it can be difficult to calculate that position, so why bother.</p>
 <p>The solution for positioning the text is also the same as for vectors. Keep the original warped space used to draw the indicator arrow, and translate the origin to the tail end of that arrow (40 pixels horizontally in warped space). Now that we have re-positioned things, we can un-rotate the warp around that new position, so you can draw the text as normal (with a slight offset).</p>
-<p>Unfortunately while the default text justification of 'left' works in the above, you cannot currently specify a text justification in MVG, as a separate setting to gravity. If this is a problem put in a request on the IM bugs forum, and hopefully text justification (as separate to gravity positioning) will become a reality, especially as it is actually part of SVG specification.</p>
+<p>The default text justification of 'left' works in the above, but the default is not what you want for centered text. Use the MVG primitive <code>text-anchor middle</code> (or <code>end</code>) to set the justification independently of gravity. For example:</p>
+<pre class="im-code"><code>magick -size 100x30 xc:white \
+        -draw "text-anchor middle  text 50,20 'Centered'"  text_anchor.png</code></pre>
 
 <h2 id="objects">Drawing Objects</h2>
 
@@ -1803,7 +1796,7 @@ magick -size 100x100 xc: \
 <p>For example, here is how to handle the four special characters I talked about.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick -size 250x50 xc:none  -box white  -pointsize 20 -gravity center \
+<pre class="im-code"><code>magick -size 250x50 xc:none  -undercolor white  -pointsize 20 -gravity center \
         -draw 'text 0,0 "  '\''  \"  $  \\  " ' \
         -trim +repage  text_special_sd.gif</code></pre>
 </div>
@@ -1819,7 +1812,7 @@ magick -size 100x100 xc: \
 <p>On the other hand, the shell will not then need to use single quote characters as its end-of-argument de-limiting character, so that aspect is simplified. Let's summarize the results for our short list of special characters.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick -size 250x50 xc:none  -box white  -pointsize 20 -gravity center \
+<pre class="im-code"><code>magick -size 250x50 xc:none  -undercolor white  -pointsize 20 -gravity center \
         -draw "text 0,0 '  \\'  \"  \$  \\\\  ' " \
         -trim +repage  text_special_ds.gif</code></pre>
 </div>
@@ -1833,7 +1826,7 @@ magick -size 100x100 xc: \
 <p>Let's finish this off with a summary of the final two quoting combinations. I'll leave you to figure out how they are decoded by the shell and MVG.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick -size 250x50 xc:none  -box white  -pointsize 20 -gravity center \
+<pre class="im-code"><code>magick -size 250x50 xc:none  -undercolor white  -pointsize 20 -gravity center \
         -draw 'text 0,0 '\''  \'\''  "  $  \\  '\'' ' \
         -trim +repage  text_special_ss.gif</code></pre>
 </div>
@@ -1844,7 +1837,7 @@ magick -size 100x100 xc: \
 Using Double Quotes for the shell argument,<br> with Double Quotes around the MVG text string.
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick -size 250x50 xc:none  -box white  -pointsize 20 -gravity center \
+<pre class="im-code"><code>magick -size 250x50 xc:none  -undercolor white  -pointsize 20 -gravity center \
         -draw "text 0,0 \"  '  \\\"  \$  \\\\  \"" \
         -trim +repage  text_special_dd.gif</code></pre>
 </div>
@@ -1871,12 +1864,12 @@ Using Double Quotes for the shell argument,<br> with Double Quotes around the MV
 <p id="percent"><strong>About Percent Characters</strong></p>
 <p>Just one final point about special 'escape' characters in the "<a href="https://imagemagick.org/command-line-options/#draw">-draw</a> text" operator. Percent characters <code>%</code> should draw 'as is'. You should not need to do anything special to draw them. If they don't draw 'as is', then you have an old version of IM and should upgrade ASAP.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Up until IM version 6.2.4, the <code>%</code> character was used as an escape character to include extra image information in the drawn text string. This is no longer the case as such escapes were confusing and incorrect when SVG images also tried to draw percent characters.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> operator does not expand percent escapes in its text strings, so <code>%</code> is an ordinary character. Use <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code> when you want image information in the text.</p>
 </aside>
-<p>This use of percent 'escapes' (as well as <code>\n</code> newline escapes) was deemed incompatible with the <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> operator, and MVG format's intended use for handling SVG image formats. As such from IM version 6.2.4 onward, % escapes do not work, and backslashes only escape itself and the surround quotes.</p>
+<p>This use of percent 'escapes' (as well as <code>\n</code> newline escapes) was deemed incompatible with the <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> operator, and MVG format's intended use for handling SVG image formats. % escapes do not work, and backslashes only escape itself and the surround quotes.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick -size 250x50 xc:none -box white  -pointsize 20 -gravity center \
+<pre class="im-code"><code>magick -size 250x50 xc:none -undercolor white  -pointsize 20 -gravity center \
         -draw 'text 0,0 "%w\n%h"'    -trim +repage text_escapes.gif</code></pre>
 </div>
 <figure class="im-output"><a href="text_escapes.gif"><img src="text_escapes.gif" alt="Example output: text_escapes.gif" loading="lazy"></a></figure>
@@ -1889,7 +1882,7 @@ Using Double Quotes for the shell argument,<br> with Double Quotes around the MV
 <p>For example, using single quotes:</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick -size 200x50 xc:none  -box white  -pointsize 20 -gravity center \
+<pre class="im-code"><code>magick -size 200x50 xc:none  -undercolor white  -pointsize 20 -gravity center \
         -annotate 0 '\@  '\''  "  $  \\  %% ' \
         -trim +repage  annotate_s.gif</code></pre>
 </div>
@@ -1898,7 +1891,7 @@ Using Double Quotes for the shell argument,<br> with Double Quotes around the MV
 <p>and for double quotes:</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick -size 200x50 xc:none -box white -pointsize 20 -gravity center \
+<pre class="im-code"><code>magick -size 200x50 xc:none -undercolor white -pointsize 20 -gravity center \
         -annotate 0 "\@  '  \"  \$  \\\\  %% " \
         -trim +repage  annotate_d.gif</code></pre>
 </div>
@@ -1908,7 +1901,7 @@ Using Double Quotes for the shell argument,<br> with Double Quotes around the MV
 <p>For example, here we include information on an images width and height!</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick -size 200x50 xc:none -box white -pointsize 20 -gravity center \
+<pre class="im-code"><code>magick -size 200x50 xc:none -undercolor white -pointsize 20 -gravity center \
         -annotate 0 '%w\n%h' -trim +repage    annotate_percents.gif</code></pre>
 </div>
 <figure class="im-output"><a href="annotate_percents.gif"><img src="annotate_percents.gif" alt="Example output: annotate_percents.gif" loading="lazy"></a></figure>
@@ -1917,7 +1910,7 @@ Using Double Quotes for the shell argument,<br> with Double Quotes around the MV
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>echo -n '@ %w\n%h' |\
-  magick -size 200x50 xc:none -box white -pointsize 20 -gravity center \
+  magick -size 200x50 xc:none -undercolor white -pointsize 20 -gravity center \
           -annotate 0 '@-'  -trim +repage  annotate_file.gif</code></pre>
 </div>
 <figure class="im-output"><a href="annotate_file.gif"><img src="annotate_file.gif" alt="Example output: annotate_file.gif" loading="lazy"></a></figure>
@@ -1930,7 +1923,7 @@ Using Double Quotes for the shell argument,<br> with Double Quotes around the MV
 <p>Handling the actual SVG image format is a very complex business. The engine needs to handle all its aspects, as defined by the <a href="http://www.w3.org/TR/SVG/">SVG -- Scalable Vector Graphics</a> document. Something that requires a lot of programming effort, and time.</p>
 <p>Therefore, ImageMagick provides two methods in the handling of SVG format images. The first is to use an open source RSVG library, to convert the SVG format into a raster image that IM has no problems handling. This engine is complete in just about all aspects of SVG handling.</p>
 <p>The second method is for IM to try to convert SVG into MVG, using a built-im method called <strong>MSVG</strong>. MSVG tries to convert an SVG image into the IM "<a href="https://imagemagick.org/command-line-options/#draw">-draw</a>" operators "MVG" drawing language. A lot of the functionality of the draw MVG was created specifically for this purpose. Unfortunately while the basic line drawing and coloring is present, it is far from being a complete SVG converter.</p>
-<p>You can force the use of the internal MSVG converter by reading the SVG image using the special input format <code>MSVG:</code> (added IM v6.3.4). But if the RSVG library is present most ImageMagick's will use it instead to do render SVG images.</p>
+<p>You can force the use of the internal MSVG converter by reading the SVG image using the special input format <code>MSVG:</code>. But if the RSVG library is present most ImageMagick's will use it instead to do render SVG images.</p>
 <p>To find out what your IM will do use:</p>
 <pre class="im-code"><code>magick -list format | grep SVG</code></pre>
 <div class="im-textout"><a class="im-textout-src" href="svg_handling.txt">svg_handling.txt</a><pre><samp>     MSVG  SVG       rw+   ImageMagick's own SVG internal renderer
@@ -1994,7 +1987,7 @@ magick -density 144 -background none    home.svg  home_3.png</code></pre>
 </aside>
 
 <h2 id="svg_output">SVG Output Handling</h2>
-<p>As of IM v6.4.2, IM can convert <em>any</em> bitmap image into an SVG vector graphic! The conversion is not always successful, but larger and/or simpler images (like a bitmap mask) will convert very well.</p>
+<p>IM can convert <em>any</em> bitmap image into an SVG vector graphic! The conversion is not always successful, but larger and/or simpler images (like a bitmap mask) will convert very well.</p>
 <p>For example, here I convert a horrible bitmap shape into an SVG image, then convert it back again, so as to smooth the bitmap into a proper anti-aliased shape.</p>
 <pre class="im-code"><code>magick -pointsize 72 -font Candice label:A -threshold 50% \
         -trim +repage -bordercolor white -border 5x5 A.gif
@@ -2035,7 +2028,7 @@ require IM to be compiled with the autotrace library, but only the
 <figure class="im-output"><a href="A_traced.png"><img src="A_traced.png" alt="Example output: A_traced.png" loading="lazy"></a></figure>
 </div>
 <p>Of course this will <em>not</em> get you the SVG output from the <code>autotrace</code> command, just filter the input image through SVG to smooth it.</p>
-<p>An an alternative, you can actually use the "autotrace" command directly, as shown in the examples <a href="../transform/#edge_vector">Raster to Vector Edging</a> and <a href="../morphology/#autotrace_skeleton">Skeleton using Autotrace</a>.</p>
+<p>As an alternative, you can actually use the "autotrace" command directly, as shown in the examples <a href="../transform/#edge_vector">Raster to Vector Edging</a> and <a href="../morphology/#autotrace_skeleton">Skeleton using Autotrace</a>.</p>
 <p>You may also like to look at the results by <a href="https://magick.imagemagick.org/memberlist.php?mode=viewprofile&amp;u=39994">cancerberosgx</a>, at <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?p=167161">Generating SVG Images</a> who looked at solutions for converting photos.</p>
 
 <h2 id="other">Non-IM Vector Graphic Editors</h2>

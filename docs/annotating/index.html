@@ -21,13 +21,13 @@ sample: |
 <p>In these examples, I am limiting myself to the default font of ImageMagick. You are encouraged to use different fonts and point sizes appropriate to what you want to achieve.</p>
 
 <h3 id="anno_below">Labeling Below (or Above) an Image</h3>
-<p><strong>Append a Label</strong> with centering is now possible, from IM v6.4.7-1, as <a href="../layers/#append">Image Appending</a> now follows the gravity setting, for alignment purposes.</p>
+<p><strong>Append a Label</strong> can be centered, as <a href="../layers/#append">Image Appending</a> follows the gravity setting for alignment purposes.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick dragon.gif   -background Khaki  label:'Faerie Dragon' \
         -gravity Center -append    anno_label.jpg</code></pre>
 </div>
-<figure class="im-output"><a href="anno_label_append.jpg"><img src="anno_label.jpg" alt="Example output: anno_label.jpg" loading="lazy"></a></figure>
+<figure class="im-output"><a href="anno_label.jpg"><img src="anno_label.jpg" alt="Example output: anno_label.jpg" loading="lazy"></a></figure>
 </div>
 <p>By reordering the images you can append the label above the image.</p>
 <div class="im-example">
@@ -112,7 +112,7 @@ sample: |
 <figure class="im-output"><a href="anno_dim_draw.jpg"><img src="anno_dim_draw.jpg" alt="Example output: anno_dim_draw.jpg" loading="lazy"></a></figure>
 </div>
 <p>This method works well, but as you can see I decided not to use <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> in this example to place the text, as the darkened rectangle cannot be positioned with gravity (this may change in the future). Also its size and position can depend on the image and final text size, which may require some extra math calculations.</p>
-<p><strong>Undercolor Box</strong>: Instead of trying to draw the background box yourself, you can get ImageMagick to use an 'undercolor' on the box. See <a href="../text/#box">Text Undercolor Box</a>.</p>
+<p><strong>Undercolor Box</strong>: Instead of trying to draw the background box yourself, you can get ImageMagick to use an 'undercolor' on the box. See <a href="../text/#undercolor">Text Undercolor Box</a>.</p>
 <p>The text 'undercolor' (as used in the library API), can be specified on the command line using the <code><a href="https://imagemagick.org/command-line-options/#undercolor">-undercolor</a></code> option.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -134,7 +134,7 @@ sample: |
 </div>
 <p>This last technique has very some distinct advantages. The dimmed box can be sized to fit the label, and it can be position with <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> to position it correctly, without needing any specific knowledge of the image it is being added to, or of the drawn font being used.</p>
 <p>Also you are not limited to using just a simple dimmed box. Instead you can prepare very complex font image, either before-hand, so you can apply it many times, or on the fly on a per image basis. Just about all the <a href="../fonts/">Compound Font Effects</a> styles are also available to you, allowing you to make your text additions very exciting and professional looking.</p>
-<p><strong>Auto-Sized Caption</strong>: With the release of IM v6.3.2, the <code><a href="../text/#caption">caption:</a></code> can now automatically adjust the size of text to best fit a box of a particular size.</p>
+<p><strong>Auto-Sized Caption</strong>: The <code><a href="../text/#caption">caption:</a></code> can automatically adjust the size of text to best fit a box of a particular size.</p>
 <p>But to make proper use of this for an overlay you really need to know how wide the image being annotated is. Here I gather that info then create and overlay a caption such that the text is automatically sized to best fit the space provided, with word wrapping.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -184,7 +184,7 @@ burn or color dodge compose operation, to distort the image with the text.</code
 
 <h2 id="overlay">Overlaying Images</h2>
 <p>The <code>magick composite</code> command and the <code><a href="https://imagemagick.org/command-line-options/#composite">-composite</a></code> image operator in ImageMagick provides the primary means to place image on top of other images in various ways. The details of these methods are given in <a href="../compose/">Alpha Compositing</a> Examples Page.</p>
-<p>However there are more higher level operators that also make use of alpha compositing of images. These include <a href="../layers/">Image Layering</a>, as well as <a href="#image_gravity">Positioning Images with Gravity</a>, further down this examples page.</p>
+<p>However there are more higher level operators that also make use of alpha compositing of images. These include <a href="../layers/">Image Layering</a>, as well as <a href="#gravity_image">Positioning Images with Gravity</a>, further down this examples page.</p>
 <p>The default compose method of compose is <code>Over</code> which just overlays the overlay image onto the background image, handling transparencies just as you would expect.</p>
 <p>The background image also determines the final size of the result, regardless of where the overlay is placed (using the <code><a href="https://imagemagick.org/command-line-options/#geometry">-geometry</a></code> option). It doesn't matter if the overlay is in the middle, halfway off the background image, or far away, the output image is the same size as the background image.</p>
 <p>The geometry position of the image is also affected by <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code>, so the positioning of the overlaid image can be defined relative to any of nine (9) different locations. See "<a href="#gravity">Positioning Images and Text</a>" below.</p>
@@ -309,9 +309,6 @@ magick mogrify -trim +repage stamp.png</code></pre>
 </div>
 <figure class="im-output"><a href="../images/wmark_image.png"><img src="../images/wmark_image.png" alt="Example output: wmark_image.png" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM version 6, the options "<a href="https://imagemagick.org/command-line-options/#watermark"><code>-watermark</code></a>" and "<a href="https://imagemagick.org/command-line-options/#dissolve"><code>-dissolve</code></a>" were broken with their handling of the alpha channel (transparency) for the overlaying image, producing some very strange effects.</p>
-</aside>
 <p id="watermark"><strong>Watermark</strong> compositing was meant to watermark images, and while it works, it tends only to work with pure white and black overlay images, producing ugly edge artifacts.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -339,7 +336,7 @@ magick mogrify -trim +repage stamp.png</code></pre>
 </div>
 <figure class="im-output"><a href="wmark_tiled.jpg"><img src="wmark_tiled.jpg" width="180" height="180" alt="Example output: wmark_tiled.jpg" loading="lazy"></a></figure>
 </div>
-<p id="grey_bumpmap"><strong>Greyed Bumpmap:</strong> To use bumpmap properly as a watermark the image needs some preparation to make both white and black a lighter grey color range, using a <a href="../color_basics/#greying">Grey-Scale Adjustment</a> technique. If this is not done the result would be very bold.</p>
+<p id="grey_bumpmap"><strong>Greyed Bumpmap:</strong> To use bumpmap properly as a watermark the image needs some preparation to make both white and black a lighter grey color range, using a <a href="../color_mods/#colorize">Grey-Scale Adjustment</a> technique. If this is not done the result would be very bold.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick wmark_image.png  -fill Gray91 -colorize 80  miff:- |\
@@ -466,7 +463,7 @@ magick composite label:NorthEast -geometry +10+10 -gravity northeast \
 <figure class="im-output"><a href="gravity_text_none.jpg"><img src="gravity_text_none.jpg" width="94" height="94" alt="Example output: gravity_text_none.jpg" loading="lazy"></a></figure>
 </div>
 <p>If you look carefully you will only see the small loop tail of the 'g' in 'String' was visible at the top edge of the resulting image. The rest of the string has been drawn outside the background image.</p>
-<p>However if you set <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> to <code>NorthWest</code> the text will be positioned as if it was an image. That is, relative to its <a href="../text/#box">bounding or undercolor box</a> as defined by the font.</p>
+<p>However if you set <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> to <code>NorthWest</code> the text will be positioned as if it was an image. That is, relative to its <a href="../text/#undercolor">bounding or undercolor box</a> as defined by the font.</p>
 <p>For example:</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -497,7 +494,7 @@ magick composite label:NorthEast -geometry +10+10 -gravity northeast \
         -gravity West -annotate 90x90+10+0 'String' \
         gravity_text_left_fail.jpg</code></pre>
 <p>As you can see the text was positioned on the left edge, but only so that start (where the pre-rotated 'handle' is) is centered.</p>
-<p>The cause of this problem is that in IMv7 the "<a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a>" setting is also directly used to set the text 'justification' (which sets the 'handle' used to position the text).</p>
+<p>The cause of this problem is that the "<a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a>" setting is also directly used to set the text 'justification' (which sets the 'handle' used to position the text).</p>
 <p>There is some animated demos of gravity effects on rotated text written in PerlMagick API (Download <code><a href="../scripts/im_annotation.pl"><strong>im_annotation.pl</strong></a></code>. I also created a shell script version of the same program, <code><a href="../scripts/im_annotation"><strong>im_annotation</strong></a></code>, and <code><a href="../scripts/im_annotation_2"><strong>im_annotation_2</strong></a></code>.</p>
 <p>A trick to making this work is to rotate the whole image first then use center south! It is a non-sensible solution, but it works.</p>
 <div class="im-example">
@@ -587,8 +584,8 @@ magick composite label:NorthEast -geometry +10+10 -gravity northeast \
 </div>
 <figure class="im-output"><a href="rotate_annotate.jpg"><img src="rotate_annotate.jpg" width="100" height="100" alt="Example output: rotate_annotate.jpg" loading="lazy"></a></figure>
 </div>
-<p>The problem with the above examples is that the IMv7 <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> setting not only refers to the position on the background image, but also the position in the overlay image that is to be drawn.</p>
-<p>IMv7 will be adding 'Text Justification', which refers to the overlay position, as a separate (but related) setting to gravity (background position).</p>
+<p>The problem with the above examples is that the <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> setting not only refers to the position on the background image, but also the position in the overlay image that is to be drawn.</p>
+<p>ImageMagick has no separate 'text justification' setting for the overlay position. Until it does, use one of the following methods when you need the two to differ.</p>
 <h4 id="distort">Text Positioning using Distort</h4>
 <p>Using <a href="../distorts/#srt">SRT Distortion</a> with <a href="../layers/#flatten">Layering Images</a>, is particularly good method for placing images (or text in images).</p>
 <p>Basically it allows you complete low level control over both the point at which the image is placed, as well as how the image is to be arranged at relative to that point.</p>
@@ -612,7 +609,7 @@ magick composite label:NorthEast -geometry +10+10 -gravity northeast \
 </div>
 <p>Note that the text position was <em>not</em> changed! All that happens was that the distort rotated the text around the center point (the handle), but so that relative to the 'virtual canvas' that point did not move. Thus when the now larger image is <a href="../layers/#flatten">Flattened</a> its point of rotation 'the center of the text image' did not move.</p>
 <p>The next step is to move that handle, but for this we need to use almost the full set of <a href="../distorts/#srt">SRT Distortion</a> arguments.</p>
-<p>Because we want to continue to use the 'center handle' as well we need to use some <a href="http://imagemagick.org/script/escape.php">Image Property Percent Escapes</a>, or more specifically <a href="../transform/#fx_escapes">FX Percent Escapes</a>.</p>
+<p>Because we want to continue to use the 'center handle' as well we need to use some <a href="https://imagemagick.org/script/escape.php">Image Property Percent Escapes</a>, or more specifically <a href="../transform/#fx_escapes">FX Percent Escapes</a>.</p>
 <p>So let's place the center at <code>+60+60</code> in the background image</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -639,4 +636,4 @@ magick composite label:NorthEast -geometry +10+10 -gravity northeast \
 <figure class="im-output"><a href="layer_on_left.jpg"><img src="layer_on_left.jpg" width="94" height="94" alt="Example output: layer_on_left.jpg" loading="lazy"></a></figure>
 </div>
 <p>The <code>my:</code> string can be anything that does not clash with existing prefixes. That is, I use it to hold MY settings, separate to any other settings ImageMagick may use for coders or specific options. Prefixing <code>my:</code> is a good choice for this.</p>
-<p>Percent escapes are handled purely as string substitutions, and in fact we could generate the whole Distort option as a string. The only problem is you cannot do math on your <code>my:</code> settings, after they have been set. So any mathematics must be done before hand. This is something that will be looked at for IMv7, so that FX expressions use % escape variables.</p>
+<p>Percent escapes are handled purely as string substitutions, and in fact we could generate the whole Distort option as a string. You can also do math on such settings, by nesting the escape inside an FX expression. For example, <code>%[fx:%[my:angle]*2]</code>.</p>

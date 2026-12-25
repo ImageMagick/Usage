@@ -13,7 +13,7 @@ sample: |
 <p>You can for example think of each image in the list as a single frame in time, so that the whole list can be regarded as being a <em>Animation</em>. This will be explored in other IM Example Pages. See <a href="../anim_basics/">Animation Basics</a>.</p>
 <p>Alternatively, you can think of each image in the sequence as <em>Layers</em> of a set of see-through overhead transparencies. That is, each image represents a small part of the final image. For example: the first (lowest) layer can represent a background image. Above that you can have a fuzzy see-through shadow. Then the next layer image contains the object that casts that shadow. On top of this a layer with some text that is written over that object.</p>
 <p>That is, you can have a sequence of images or 'layers' that each add one more piece to a much more complex image. Each image layer can be moved, edited, or modified completely separately from any other layer, and even saved into a multi-image file (such as TIFF:, MIFF: or XCF:) or as separate images, for future processing. And that is the point of image layering.</p>
-<p>Only when all the image layers have been created do you <a href="#flatten">Flatten</a>, <a href="#mosaic">Mosaic</a>, or <a href="#merge">Merge</a> all the <a href="#example">Layered Images</a> into a single final image.</p>
+<p>Only when all the image layers have been created do you <a href="#flatten">Flatten</a>, <a href="#mosaic">Mosaic</a>, or <a href="#merge">Merge</a> all the <a href="#layer_examples">Layered Images</a> into a single final image.</p>
 
 <h2 id="append">Appending Images</h2>
 <p>Appending is probably the simplest of the multi-image operations provided to handle multiple images.</p>
@@ -33,7 +33,7 @@ sample: |
 <figure class="im-output"><a href="append_label.jpg"><img src="append_label.jpg" alt="Example output: append_label.jpg" loading="lazy"></a></figure>
 </div>
 <p>Note that the <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color was used to fill in any space that was not filled in. Of course if all the images are the same width, no space will be left for this fill.</p>
-<p>From IM v6.4.7-1 the <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> setting can be used to specify how the images should be added together. As such in a vertical append, a setting of <code>Center</code> will center the image relative to the final resulting image (so will a setting of either <code>North</code> or <code>South</code>).</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> setting can be used to specify how the images should be added together. As such in a vertical append, a setting of <code>Center</code> will center the image relative to the final resulting image (so will a setting of either <code>North</code> or <code>South</code>).</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick rose: -background LawnGreen label:Rose \
@@ -52,19 +52,7 @@ sample: |
 <figure class="im-output"><a href="append_east.jpg"><img src="append_east.jpg" alt="Example output: append_east.jpg" loading="lazy"></a></figure>
 </div>
 <p>Similar vertical alignment can be achieved when using <code><a href="https://imagemagick.org/command-line-options/#append">+append</a></code></p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.4.7 it was much more difficult to align appended images, and generally involved using a <code><a href="https://imagemagick.org/command-line-options/#flop">-flop</a></code> for right alignment. Or using <code><a href="https://imagemagick.org/command-line-options/#extent">-extent</a></code> or <code><a href="https://imagemagick.org/command-line-options/#border">-border</a></code> to adjust the image width for center-aligned appends.</p>
-<p>For example, this will work with an older 6.3.2 version of IM:</p>
-<div class="im-example">
-<div class="im-example-main">
-<pre class="im-code"><code>magick rose: -background SkyBlue label:Rose \
-        -background White -gravity center -extent 200x \
-        -append -trim +repage   append_center_old.jpg</code></pre>
-</div>
-<figure class="im-output"><a href="append_center_old.jpg"><img src="append_center_old.jpg" alt="Example output: append_center_old.jpg" loading="lazy"></a></figure>
-</div>
-</aside>
-<p>You can also use multiple append operations, in the same command without conflict or confusion as to the outcome of the operations (which was not the case before IM v6).</p>
+<p>You can also use multiple append operations, in the same command without conflict or confusion as to the outcome of the operations.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick font_{0,0,6,1,2}.gif +append  dragon_long.gif \
@@ -123,7 +111,7 @@ sample: |
 <p>It can be easily modified for vertical overlapping, or even right to left overlapping relatively easily.</p>
 
 <h2 id="smush">Smushing Append</h2>
-<p>Another way of appending images is by smushing. The <code><a href="https://imagemagick.org/command-line-options/#smush">-smush</a></code> operator works much like the <a href="#addend">Append Operator</a> (see above) does, but it takes an argument of how much space (or anti-space) you want between the images.</p>
+<p>Another way of appending images is by smushing. The <code><a href="https://imagemagick.org/command-line-options/#smush">-smush</a></code> operator works much like the <a href="#append">Append Operator</a> (see above) does, but it takes an argument of how much space (or anti-space) you want between the images.</p>
 <p>For example, let's use it to so the previous example more simply.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -143,7 +131,7 @@ sample: |
 <figure class="im-output"><a href="smush_append.png"><img src="smush_append.png" alt="Example output: smush_append.png" loading="lazy"></a></figure>
 </div>
 <p>Notice that how the two letters were appended together far closer than append would, taking advantage of the empty space of the images 'shape'. The gap in the above is caused by anti-aliasing edge pixels of the two letters.</p>
-<p>That is, what <code><a href="https://imagemagick.org/command-line-options/#smush">-smush</a></code> is designed to do, though it requires a lot of calculations, so is a lot slower than <a href="#addend">Append</a> (see above).</p>
+<p>That is, what <code><a href="https://imagemagick.org/command-line-options/#smush">-smush</a></code> is designed to do, though it requires a lot of calculations, so is a lot slower than <a href="#append">Append</a> (see above).</p>
 <p>The argument, is an offset for that final position, and is usually a positive value to generate a gap, but can be negative to create an overlap.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -189,7 +177,7 @@ magick composite -geometry 16x16+10+55 shading.gif comp_resize.gif comp_resize.g
 <p>The <code>magick composite</code> command also has a few other advantages in that you can use to control the way the image is drawn onto the background with the <code><a href="https://imagemagick.org/command-line-options/#compose">-compose</a></code> option and its relative position is affected by the <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> setting.</p>
 <p>You can also <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> the overlay so that it will just cover the background image, without needing to specify tile limits. This is something only available when using <code>magick composite</code>.</p>
 <p>The big disadvantage with this method is that you are using multiple commands, and IM has to write-out the working image, either to a pipeline, or to disk, for the next command to read-in again.</p>
-<p>To find more examples of using the <code>magick composite</code> command, to overlay images on top of other images, see "<a href="../annotating/#overlay">Annotating by Overlaying Images</a>" and "<a href="../annotating/#image_gravity">Image Positioning using Gravity</a>".</p>
+<p>To find more examples of using the <code>magick composite</code> command, to overlay images on top of other images, see "<a href="../annotating/#overlay">Annotating by Overlaying Images</a>" and "<a href="../annotating/#gravity_image">Image Positioning using Gravity</a>".</p>
 
 <h3 id="magick">Composite Operator of Convert</h3>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#composite">-composite</a></code> operator is available within the <code>magick</code> command. For more details see <a href="../compose/#compose">Image Composition in IM</a>. This allows you to do the same as the above, but all in one command.</p>
@@ -261,7 +249,7 @@ magick composite -geometry 16x16+10+55 shading.gif comp_resize.gif comp_resize.g
 
 <h2 id="layers">Layering Multiple Images</h2>
 <p>True layering of images requires methods to combine multiple images together, without needing to individually compose each pair of images separately. This is where the various <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> operator methods come into their own.</p>
-<p>Ordering of layered images can be important, so it is a good idea to understand the special <a href="../basics/#image_seq">Image Sequence or List Operators</a>.</p>
+<p>Ordering of layered images can be important, so it is a good idea to understand the special <a href="../basics/#image_lists">Image Sequence or List Operators</a>.</p>
 <p>Note that 'layered images' is practically identical to the handling 'animated frames'. As such it is recommended you also look at both <a href="../anim_basics/">Animation Basics</a> and <a href="../anim_mods/">Animation Modifications</a> for techniques involving processing individual 'layers' or 'frames'. Actually animations often use the same <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> operator for processing images.</p>
 
 <h3 id="flatten">Flatten - onto a Background Image</h3>
@@ -277,15 +265,11 @@ magick composite -geometry 16x16+10+55 shading.gif comp_resize.gif comp_resize.g
 </div>
 <figure class="im-output"><a href="flatten_canvas.gif"><img src="flatten_canvas.gif" alt="Example output: flatten_canvas.gif" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>As of IM v6.3.6-2 the <code><a href="https://imagemagick.org/command-line-options/#flatten">-flatten</a></code> operator is only an alias for a <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a> 'flatten'</code> method.</p>
-<p>Thus the <code><a href="https://imagemagick.org/command-line-options/#flatten">-flatten</a></code> option can be regarded as a short cut for the <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method of the same name.</p>
-</aside>
 <p>You don't need to create an initial canvas as we did above, you can instead let <code><a href="https://imagemagick.org/command-line-options/#flatten">-flatten</a></code> create one for you. The canvas color will be the current <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color, while its size is defined by the first images <a href="../basics/#page">Virtual Canvas</a> size.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick \( -page 100x100+5+10  balloon.gif \)   \( -page +35+30 medical.gif \)  \
-        \( --page +62+50        present.gif \)   \( -page +10+55 shading.gif \)  \
+        \( -page +62+50        present.gif \)   \( -page +10+55 shading.gif \)  \
         -background dodgerblue  -layers flatten  flatten_page.gif</code></pre>
 </div>
 <figure class="im-output"><a href="flatten_page.gif"><img src="flatten_page.gif" width="100" height="100" alt="Example output: flatten_page.gif" loading="lazy"></a></figure>
@@ -349,10 +333,6 @@ magick composite -geometry 16x16+10+55 shading.gif comp_resize.gif comp_resize.g
 </div>
 <figure class="im-output"><a href="mosaic.gif"><img src="mosaic.gif" alt="Example output: mosaic.gif" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>As on IM v6.3.6-2 the <code><a href="https://imagemagick.org/command-line-options/#mosaic">-mosaic</a></code> operator is only an alias for a <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a> 'mosaic'</code>.</p>
-<p>Thus the <code><a href="https://imagemagick.org/command-line-options/#mosaic">-mosaic</a></code> option can be regarded as a short cut for the <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method of the same name.</p>
-</aside>
 <p>Note that both <code><a href="https://imagemagick.org/command-line-options/#mosaic">-mosaic</a></code> and <code><a href="https://imagemagick.org/command-line-options/#flatten">-flatten</a></code> still creates a canvas that started from the 'origin' or 0,0 pixel. This is part of the definition of an images 'virtual canvas' or 'page' and because of this you can be sure that the final image for both operators will have a no virtual offset, and the whole canvas will be fully defined in terms of actual pixel data.</p>
 <p>Also note that <code><a href="https://imagemagick.org/command-line-options/#mosaic">-mosaic</a></code> will only expand the canvas in the positive directions (the bottom or right edges), as the top and left edge are fixed to the virtual origin. That of course means <code><a href="https://imagemagick.org/command-line-options/#mosaic">-mosaic</a></code> will still clip images with negative offsets:</p>
 <div class="im-example">
@@ -365,7 +345,7 @@ magick composite -geometry 16x16+10+55 shading.gif comp_resize.gif comp_resize.g
 </div>
 
 <h3 id="merge">Merging - to Create a New Layer Image</h3>
-<p>The <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a> <strong>merge</strong></code> operator is almost identical to the previous operators and was added with IM v6.3.6-2. It only creates a canvas image just large enough to hold all the given images at their respective offsets.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a> <strong>merge</strong></code> operator is almost identical to the previous operators. It only creates a canvas image just large enough to hold all the given images at their respective offsets.</p>
 <p>Like <a href="#mosaic">Mosaic</a> will also expand the canvas, but not only in the positive direction, but also in the negative direction. Basically it means that you don't have to worry about clipping, offset, or other aspects when merging layer images together. All images will be merged relative to each others location.</p>
 <p>The output does not include or ensure the origin is part of the expanded canvas. As such the output of a <a href="#merge">Layers Merge</a> can contain a 'layers offset' which may be positive or negative.</p>
 <p>In other words. <a href="#merge">Layers Merge</a> merges layer images to produce a new <em>layer image</em>.</p>
@@ -426,7 +406,7 @@ virtual (positive) canvas of minimal size.</code></pre>
 </div>
 <p>When dealing with an image consisting on multiple layers, <a href="#coalesce">Coalesce</a> can be used to generate a 'Progressive Layering' of the image. But to do this we need to take a few precautions, to disable any 'GIF animation' handling by the operator.</p>
 <pre class="im-code"><code>magick \( -page 100x100+5+10 balloon.gif \)   \( -page +35+30 medical.gif \)  \
-        \( --page +62+50       present.gif \)   \( -page +10+55 shading.gif \)  \
+        \( -page +62+50       present.gif \)   \( -page +10+55 shading.gif \)  \
         -set dispose None  -coalesce  miff:- |\
   montage - -frame 4 -tile x1 -geometry +2+2 \
           -background none -bordercolor none  coalesce_none.gif</code></pre>
@@ -436,7 +416,7 @@ virtual (positive) canvas of minimal size.</code></pre>
 <p>The last image in the sequence will thus be the same as if you did a normal <code><a href="https://imagemagick.org/command-line-options/#flatten">-flatten</a></code> with a transparent background.</p>
 <p>You can get a completely different sort of effect if you had used a <code><a href="https://imagemagick.org/command-line-options/#dispose">-dispose</a></code> setting of <code><a href="../anim_basics/#background">Background</a></code>. In this case <code><a href="https://imagemagick.org/command-line-options/#coalesce">-coalesce</a></code> will just 'fill out' the canvas of each image, as if they were completely separate images!</p>
 <pre class="im-code"><code>magick \( -page 100x100+5+10 balloon.gif \)   \( -page +35+30 medical.gif \)  \
-        \( --page +62+50       present.gif \)   \( -page +10+55 shading.gif \)  \
+        \( -page +62+50       present.gif \)   \( -page +10+55 shading.gif \)  \
         -set dispose Background  -coalesce  miff:- |\
   montage - -frame 4 -tile x1 -geometry +2+2 \
           -background none -bordercolor none  coalesce_bgnd.gif</code></pre>
@@ -451,7 +431,7 @@ virtual (positive) canvas of minimal size.</code></pre>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick \( -page 100x100+5+10 balloon.gif \)   \( -page +35+30 medical.gif \)  \
-        \( --page +62+50       present.gif \)   \( -page +10+55 shading.gif \)  \
+        \( -page +62+50       present.gif \)   \( -page +10+55 shading.gif \)  \
         -background none  -compose DstOver  -flatten  flatten_dstover.gif</code></pre>
 </div>
 <figure class="im-output"><a href="flatten_dstover.gif"><img src="flatten_dstover.gif" alt="Example output: flatten_dstover.gif" loading="lazy"></a></figure>
@@ -492,10 +472,10 @@ virtual (positive) canvas of minimal size.</code></pre>
 </div>
 
 <h3 id="layer_composite">Layers Composite - Merge Two Layer Lists</h3>
-<p>With IM v6.3.3-7 the <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method, <code><strong>Composite</strong></code> was added allowing you compose two completely separate sets of images together.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method, <code><strong>Composite</strong></code> allows you to compose two completely separate sets of images together.</p>
 <p>To do this on the command line a special <code><a href="../files/#null">null:</a></code> marker image is needed to define where the first <em>destination</em> list of images ends and the overlaid <em>source</em> image list begins. But that is the only real complication of this method.</p>
 <p>Basically each image from the first list is composed against the corresponding image in the second list, effectively merging the two lists together.</p>
-<p>The second list can be positioned globally relative to the first list, using a <a href="../compose/#geometry">Geometry Offset</a>, just as you can with a normal <a href="../compose/#convert">Composite Operator</a> (see above). Gravity is also applied using the canvas size of the first image, to do the calculations.</p>
+<p>The second list can be positioned globally relative to the first list, using a <a href="../compose/#geometry">Geometry Offset</a>, just as you can with a normal <a href="../compose/#compose">Composite Operator</a> (see above). Gravity is also applied using the canvas size of the first image, to do the calculations.</p>
 <p>On top of that 'global offset', the individual virtual offset of image is also preserved, as each pair of images is composited together.</p>
 <p>One special case is also handled. If one of the image lists contains only one image, that image will be composed against all the images of the other list. Also in that case the image meta-data (such as animation timings) of larger list is what will be kept, even if it is not the destination side of the composition.</p>
 <p>This laying operator is more typically used when composing two animations, which can be regarded as a sort of time-wise layered image list. Because of this it is better exampled in the <a href="../anim_mods/">Animation Modifications</a> section of the examples. So see <a href="../anim_mods/#compose">Multi-Image Alpha Composition</a> for more details.</p>
@@ -538,7 +518,7 @@ virtual (positive) canvas of minimal size.</code></pre>
 <p>For example this sets the position of each image to be to the right of the previous image. That is, the previous image's position plus its width.</p>
 <pre class="im-code"><code>magick rose: netscape: granite: \
         \
-        +repage -set page '+%[fx:u[t-1]page.x+u[t-1].w]+0' \
+        +repage -set page '+%[fx:u[t-1].page.x+u[t-1].w]+0' \
         \
         -background none -layers merge +repage append_diy.png</code></pre>
 <figure class="im-figure"><a href="append_diy.png"><img src="append_diy.png" alt="Example output: append_diy.png" loading="lazy"></a></figure>
@@ -550,7 +530,7 @@ virtual (positive) canvas of minimal size.</code></pre>
 </aside>
 <p>Here is another example. Each image is offset relative to the previous image, using both position and width of that image, so as to calculate a <a href="#append_overlap">Overlapped Append</a>.</p>
 <pre class="im-code"><code>magick font_[0-9].gif \
-        -set page '+%[fx:u[t-1]page.x+u[t-1].w-8]+%[fx:u[t-1]page.y+4]' \
+        -set page '+%[fx:u[t-1].page.x+u[t-1].w-8]+%[fx:u[t-1].page.y+4]' \
         -background none -layers merge +repage append_offset.gif</code></pre>
 <figure class="im-figure"><a href="append_offset.gif"><img src="append_offset.gif" alt="Example output: append_offset.gif" loading="lazy"></a></figure>
 <p>This ability to access attributes of other images, also includes the pixel data of other images. That means you could create a special image where the color values represent the 'mapped positions' of the other images. Of course that 'mapping' image would also be positioned, and would need to be removed before the overlay is performed. How useful creating special 'mapped position' images is another matter. It is just another possibility.</p>
@@ -581,7 +561,7 @@ done |
   magick -background skyblue   MIFF:-  -layers merge +repage \
           -bordercolor skyblue -border 3x3   overlapped_polaroids.jpg</code></pre>
 <figure class="im-figure"><a href="overlapped_polaroids.jpg"><img src="overlapped_polaroids.jpg" alt="Example output: overlapped_polaroids.jpg" loading="lazy"></a></figure>
-<p>The script above seem complicated but isn't really. It simply generates each thumbnail image in a loop, while at the same time center pads (using <a href="../crop/#extent">Extent</a>) and <a href="../canvas/#trim">Trims</a> each image so that the images 'center' is in a known location on the virtual canvas. It could actually calculate that position, though that may require temporary files, so it is better to ensure it is in a well known location, for all images.</p>
+<p>The script above seem complicated but isn't really. It simply generates each thumbnail image in a loop, while at the same time center pads (using <a href="../crop/#extent">Extent</a>) and <a href="../crop/#trim">Trims</a> each image so that the images 'center' is in a known location on the virtual canvas. It could actually calculate that position, though that may require temporary files, so it is better to ensure it is in a well known location, for all images.</p>
 <p>The image is then translated (using a relative <code><a href="https://imagemagick.org/command-line-options/#repage">-repage</a></code> operator, see <a href="../basics/#page">Canvas Offsets</a>), so that each image generated will be exactly 60 pixels to the right of the previous image. That is, each image center is spaced a fixed distance apart, regardless of the images actual size, which could have changed due to aspect ratios and rotations.</p>
 <p>The other major trick with this script is that rather than save each 'layer image' into a temporary file, you can just write the image into a pipeline using the <a href="../files/#miff">MIFF:</a> file format. A method known as a <a href="../files/#miff_stream">MIFF Image Streaming</a>.</p>
 <p>This works because the <code>MIFF:</code> file format allows you to simply concatenate multiple images together into a single data stream, while preserving all the images meta-data, such as its virtual canvas offset.</p>
@@ -784,7 +764,7 @@ cat map_venice_pins.txt |\
 <figure class="im-output"><a href="coalesced_shadows.png"><img src="coalesced_shadows.png" alt="Example output: coalesced_shadows.png" loading="lazy"></a></figure>
 </div>
 <p>The first block of operators is just generating the list of layered images. It could be a separate programmed loop, as shown previously.</p>
-<p>The the operation starts with a <code>-layers trim-bounds</code>, a <a href="../anim_mods/#trim">Bounds Trimming</a> operation that expands the virtual canvas of all images so as to contain all the images, and also ensure all offsets are positive.</p>
+<p>The operation starts with a <code>-layers trim-bounds</code>, a <a href="../anim_mods/#trim">Bounds Trimming</a> operation that expands the virtual canvas of all images so as to contain all the images, and also ensure all offsets are positive.</p>
 <p>This is then cloned, <a href="#coalesce">Coalesced</a> and shadowed to create a separate progressing list of shadows.</p>
 <p>Now we can use <a href="#layer_composite">Layer Composition</a> to merge the shadows and the original list of images together. The complication here is that before merging we need to not only add a special <code>null:</code> marker image to divide the two lists, but also add a special blank image <code>xc:none</code> so as to offset the shadow list. That way each shadow image will be overlaid <code><a href="../compose/#atop">ATop</a></code> the next image of the original list.</p>
 <p>All that is left is to merge the now correctly shadowed images from bottom to top (<a href="../basics/#reverse">Reverse</a>) order.</p>
@@ -820,7 +800,7 @@ cat map_venice_pins.txt |\
 <p>You can see the same set of blocks that was used previously, but with much more complicated calculations to set the initial <a href="../anim_mods/#trim">Bounds Trimming</a>, and later calculate the offsets needed for the 'progressive shadow list'.</p>
 <p>However the shadow currently does not become more blurry with depth.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>The above will be a lot simpler using the IMv7 "magick" command, which would allow you to use 'fx calculations' directly the argument to <code>-shadow</code>, that would let you not only calculate a larger offset for the shadow with depth, but also let you mak ethe shadow more blurry with depth.</p>
+<p>As ImageMagick expands percent escapes in most arguments, you can use an FX expression directly in the argument to <code>-shadow</code>. That lets you not only calculate a larger offset for the shadow with depth, but also let you make the shadow more blurry with depth.</p>
 </aside>
 
 <h3 id="layer_distort"><span id="layer_distort_perspective"></span>Positioning Distorted Perspective Images</h3>
@@ -1046,7 +1026,7 @@ translate shape by +21.408223 +3.334305</samp></pre></div>
 <pre class="im-code"><code>magick ... -background white -compose multiply -layers flatten ...</code></pre>
 
 <h2 id="poly">Poly - Merge Multiple Images Using a Polynomial</h2>
-<p>Closely related to <code><a href="https://imagemagick.org/command-line-options/#evaluate-sequence">-evaluate-sequence</a></code> and specifically to the '<a href="#eval-seq_mean">mean</a>' method (image averaging), is the <code><a href="https://imagemagick.org/command-line-options/#poly">-poly</a></code> operator (added IM v6.8.0-5).</p>
+<p>Closely related to <code><a href="https://imagemagick.org/command-line-options/#evaluate-sequence">-evaluate-sequence</a></code> and specifically to the '<a href="#eval-seq_mean">mean</a>' method (image averaging), is the <code><a href="https://imagemagick.org/command-line-options/#poly">-poly</a></code> operator.</p>
 <p>This operator is given a list of two numbers for each image in memory, one to provide a multiplicative weight for each image, but also a power-of exponent to each image. This lets you merge a list of images as if each image was the variable input to a polynomial equation. The color values from each image is treated as if they were a normalized 0 to 1 value.</p>
 <p>With each pair of values the image color (normalized) is first powered by the second 'power-of' exponent, then it is weighted (multiplied) by the first number.</p>
 <p>If the exponent is <code>1</code> then the value is just multiplied by the given weighting. However if the exponent is <code>0</code> the weight becomes the final value, producing a normalized color constant addition (value from 0.0 to 1.0).</p>

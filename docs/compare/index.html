@@ -6,7 +6,7 @@ sample: |
           compare.gif
 ---
 <p>The ability to compare two or more images, or find duplicate images in a large collection, is a very tricky matter. In these examples we look at comparing images to determine how similar they are, and where they differ.</p>
-<p>This may involve classifying or grouping images into various types for better handling. Discovering some <a href="http://en.wikipedia.org/wiki/Metric_%28mathematics%29">metric</a> to simplify and group similar images. And <a href="http://en.wikipedia.org/wiki/Data_clustering">clustering</a> similar images together based on such metrics.</p>
+<p>This may involve classifying or grouping images into various types for better handling. Discovering some <a href="https://en.wikipedia.org/wiki/Metric_%28mathematics%29">metric</a> to simplify and group similar images. And <a href="https://en.wikipedia.org/wiki/Data_clustering">clustering</a> similar images together based on such metrics.</p>
 <p>However such comparisons and studies, while difficult, can be rewarding, with the ability to find image duplicates, copies, and even removal of 'spam' or other text or notices from images.</p>
 
 <h2 id="methods">Methods of Comparing Images</h2>
@@ -20,7 +20,7 @@ sample: |
 <p>Rather than saving the 'compare' image, you can of course view it directly, which I find more convenient, by output to the special <code><a href="../files/#x">x:</a></code> output format, or using the <code><a href="../basics/#display">display</a></code> program. For example.</p>
 <pre class="im-code"><code>magick compare bag_frame1.gif bag_frame2.gif  x:
 magick compare bag_frame1.gif bag_frame2.gif  miff:- | display</code></pre>
-<p>As of IM v6.4 you can change the color of the differences from red to some other more interesting color:</p>
+<p>You can change the color of the differences from red to some other more interesting color:</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick compare bag_frame1.gif bag_frame2.gif \
@@ -28,7 +28,7 @@ magick compare bag_frame1.gif bag_frame2.gif  miff:- | display</code></pre>
 </div>
 <figure class="im-output"><a href="compare_color.gif"><img src="compare_color.gif" width="97" height="92" alt="Example output: compare_color.gif" loading="lazy"></a></figure>
 </div>
-<p>As of IM v6.4.2-8 you can specify the other color as well.</p>
+<p>You can specify the other color as well.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick compare bag_frame1.gif bag_frame2.gif \
@@ -37,7 +37,7 @@ magick compare bag_frame1.gif bag_frame2.gif  miff:- | display</code></pre>
 </div>
 <figure class="im-output"><a href="compare_colors.gif"><img src="compare_colors.gif" width="97" height="92" alt="Example output: compare_colors.gif" loading="lazy"></a></figure>
 </div>
-<p>If you don't want that 'shadow' of the second image, from IM v6.4.2-8 you can add a <code>-compose src</code> to the options to remove it.</p>
+<p>If you don't want that 'shadow' of the second image, you can add a <code>-compose src</code> to the options to remove it.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick compare bag_frame1.gif bag_frame2.gif \
@@ -102,7 +102,7 @@ magick compare bag_frame1.gif bag_frame1.jpg   compare_lossy_jpeg.gif</code></pr
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick bag_frame1.gif bag_frame2.gif -compose difference -composite \
-        -threhold 0 -separate -evaluate-sequence Add \
+        -threshold 0 -separate -evaluate-sequence Add \
         difference_mask.gif</code></pre>
 </div>
 <figure class="im-output"><a href="difference_mask.gif"><img src="difference_mask.gif" width="97" height="92" alt="Example output: difference_mask.gif" loading="lazy"></a></figure>
@@ -151,7 +151,7 @@ magick compare bag_frame1.gif bag_frame1.jpg   compare_lossy_jpeg.gif</code></pr
 </div>
 <p>This is actually very similar to what you would get for a "<code>-colorspace&nbsp;Gray</code>' difference image (as above), but it is much more accurate representation of color difference.</p>
 <p>You could leave of the second <code>Pow 0.5</code> modification in which case you will get a Squared difference Image.</p>
-<p>There are other color distance metrics, which you can read about on the <a href="http://en.wikipedia.org/wiki/Color_difference">Color Difference, Wikipedia</a> page. Most of these involve generating vector differences (see last) but using a different colorspace, such as LAB or LUV. This would however be more important in comparing real world color differences (e.g. human vision difference measures).</p>
+<p>There are other color distance metrics, which you can read about on the <a href="https://en.wikipedia.org/wiki/Color_difference">Color Difference, Wikipedia</a> page. Most of these involve generating vector differences (see last) but using a different colorspace, such as LAB or LUV. This would however be more important in comparing real world color differences (e.g. human vision difference measures).</p>
 <p>Also see <a href="../masking/#bg_remove">Background Removal</a>, where difference images like the above are used to perform background removal. You may also like to look at this external page on <a href="http://ecocam.evsc.virginia.edu/change_detection_description/change_detection_description.htm">Change Detection</a> as a practical example of its use.</p>
 
 <h3 id="flicker">Flicker Compare</h3>
@@ -328,6 +328,27 @@ Dissimilarity-threshold
 
   But what is this threshold?</code></pre>
 <p>For more info, see my very old raw text notes... <a href="http://www.ict.griffith.edu.au/anthony/info/graphics/image_comparing">Image Comparing, Tower of Computational Sorcery</a></p>
+
+<h3 id="metrics">Which Metric to Use</h3>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#metric">-metric</a></code> setting selects how <code>magick compare</code> calculates the difference. Use <code>magick -list metric</code> to see all of them. The most useful are:</p>
+<div class="table-responsive">
+<table class="im-table">
+<tr><th>Metric</th><th>Good for</th></tr>
+<tr><td><code>AE</code></td><td>Counting the pixels that are different. Add <code><a href="https://imagemagick.org/command-line-options/#fuzz">-fuzz</a></code> to ignore small differences.</td></tr>
+<tr><td><code>RMSE</code></td><td>General use. The average color difference, with large differences counting for more.</td></tr>
+<tr><td><code>PAE</code></td><td>Finding the single largest difference in the image.</td></tr>
+<tr><td><code>PSNR</code></td><td>Judging image compression. Given in decibels.</td></tr>
+<tr><td><code>SSIM</code>, <code>DSSIM</code></td><td>Structural similarity. Closer to what a person would notice than the above.</td></tr>
+<tr><td><code>NCC</code></td><td>Finding a sub-image in a larger image, even if the brightness is different.</td></tr>
+<tr><td><code>PHASH</code></td><td>Comparing images that were resized, rotated, or compressed. Uses a perceptual hash of each image.</td></tr>
+</table>
+</div>
+<p>Be careful with the meaning of the result, as it depends on the metric, and in some cases on the version of ImageMagick. For example, two identical images give 0 for <code>AE</code> and <code>RMSE</code> in all versions. But older versions return 1 for <code>SSIM</code> and <code>NCC</code>, while the current version returns 0. So always first test how your version reports an image compared to itself:</p>
+<pre class="im-code"><code>magick compare -metric SSIM rose: rose: null:</code></pre>
+<p>The program returns an exit status of 0 if the images are similar, 1 if they are not, and 2 if there was an error. That makes it easy to use in a script.</p>
+<p>You can also compare two images as part of a larger <code>magick</code> command. The result is available as the percent escape <code>%[distortion]</code>:</p>
+<pre class="im-code"><code>magick rose: rose.jpg -metric RMSE -compare \
+        -format '%[distortion]\n' info:</code></pre>
 
 <h2 id="sub-image">Matching Sub-Images and Shapes</h2>
 <aside class="im-note im-note-warning" aria-label="Work in progress">
@@ -812,7 +833,7 @@ magick identify -verbose -alpha off granite_bw_test.png | \
  skewness: 0.298392</samp></pre></div></figure>
 </div>
 <p>Note how the 'mean' is now much larger, toward the middle of the color range, with a 'standard deviation' that is much smaller than the size of the 'mean'.</p>
-<p>As of IM v6.4.8-3 you will also see two other statistic values that can be helpful in determining the type of image. Both '<a href="http://en.wikipedia.org/wiki/Kurtosis">Kurtosis</a>' and '<a href="http://en.wikipedia.org/wiki/Skewness">Skewness</a>', are is relatively large (and positive) in the first Black and White image also reflects the fact that very few grays are involved when compared to a Gray image. However 'mean' vs 'standard divination' is still probably the better indicator for comparison purposes.</p>
+<p>You will also see two other statistic values that can be helpful in determining the type of image. Both '<a href="https://en.wikipedia.org/wiki/Kurtosis">Kurtosis</a>' and '<a href="https://en.wikipedia.org/wiki/Skewness">Skewness</a>', are is relatively large (and positive) in the first Black and White image also reflects the fact that very few grays are involved when compared to a Gray image. However 'mean' vs 'standard divination' is still probably the better indicator for comparison purposes.</p>
 <p>Note that this comparison does not differentiate between 'black on white', or 'white on black' but once you know it is not really a gray-scale image a simple check of the images normal mean will tell you what the background color really is.</p>
 
 <h3 id="type_spot_color">Spot Colored Images</h3>
@@ -934,12 +955,12 @@ rather than an average, you can use -colors
 
 <h3 id="foreground-background-color-separation">Foreground/background Color Separation</h3>
 <p>Using -colors you can attempt to separate the image into foreground and background parts, by reducing the image to just two colors.</p>
-<p>Using a -median filter first will remove the effect of minor details, and line edges and noise that may be in the image. Of course that is not very good for mostly white sketch-like images.</p>
-<pre class="im-code"><code>magick rose: -median 5 +dither -colors 2 \
+<p>Using a <code>-statistic Median</code> filter first will remove the effect of minor details, and line edges and noise that may be in the image. Of course that is not very good for mostly white sketch-like images.</p>
+<pre class="im-code"><code>magick rose: -statistic Median 5x5 +dither -colors 2 \
         -depth 8 -format %c histogram:info:-</code></pre>
 <p>This shows a red and a grey color as the predominant colors in the image.</p>
 <p>A trim/crop into the center of the image should then determine what is foreground and what is background.</p>
-<pre class="im-code"><code>magick rose: -median 5 +dither -colors 2 \
+<pre class="im-code"><code>magick rose: -statistic Median 5x5 +dither -colors 2 \
         -trim +repage  -gravity center -crop 50% \
         -depth 8 -format %c histogram:info:-</code></pre>
 <p>Which shows the red 'rose' color is the predominant foreground color.</p>
@@ -1018,13 +1039,13 @@ rather than an average, you can use -colors
 <p>This operator blocks out areas of similar colors removing the detail from those areas. Then, when you compare the two images, you are comparing areas rather than low level details in the images.</p>
 <p>IM implements a segmentation algorithm, <code><a href="https://imagemagick.org/command-line-options/#segment">-segment</a></code>, for its implementation details see <a href="https://imagemagick.org/www/api/segment.html">SegmentImage()</a>.</p>
 <p>Example:</p>
-<pre class="im-code"><code>magick logo: -median 10 -segment 1x1 \
+<pre class="im-code"><code>magick logo: -statistic Median 10x10 -segment 1x1 \
         +dither -scale 100x100\! segment_image.gif</code></pre>
 <p>One problem is that -segment is <em>very</em> slow, and it only seems to work for larger images. Small images (like a rose: or a 100x100 scaled logo:) seems to result in just a single color being produced. This may be a bug.</p>
 <p>Of course you can still scale the image after segmenting it, as we did above. That way you can store a larger number of images in memory to compare with each other.</p>
 <p>Also the resulting segmentation does not seem to work very well, when compared to the image segmentation algorithm that Leptonica provides. See <a href="http://www.leptonica.com/color-segmentation.html">Leptonica: Color Segmentation</a>.</p>
 <p>However an alternative to the IM segmentation, is to miss-use the color quantization function to find areas of similar color. Example:</p>
-<pre class="im-code"><code>magick logo: -scale 100x100\! -median 3 \
+<pre class="im-code"><code>magick logo: -scale 100x100\! -statistic Median 3 \
         -quantize YIQ +dither -colors 3 segment_image.gif</code></pre>
 <p>The disadvantage is that -color limits the number of color areas that may be present in an image, where segment tries to preserve similar areas, regardless of how many areas are really present in the image (or at least that is what it should do).</p>
 
@@ -1032,11 +1053,11 @@ rather than an average, you can use -colors
 <p>Image color is notoriously unreliable, particularly for cartoon like images. Different users could quite easily recolor such images, add different colors backgrounds, or even take a sketch and color it in.</p>
 <p>One way to match up such images is to use some basic color reduction, as per method above, but then rather than comparing images based on the resulting color you perform an edge detection, and further processing so that only the outlines of the most important color changes are used for the metrics and comparison of the images.</p>
 <p>For example:</p>
-<pre class="im-code"><code>magick logo: -scale 100x100\! -median 3 \
+<pre class="im-code"><code>magick logo: -scale 100x100\! -statistic Median 3 \
         -quantize YIQ +dither -colors 3 -edge 1 \
         -colorspace gray -blur 0x1   outline_image.gif</code></pre>
 <p>An alternative may be to use the -lat (Local Area threshold) for edge detection, which may give you some better control:</p>
-<pre class="im-code"><code>magick logo: -scale 100x100\! -median 3 \
+<pre class="im-code"><code>magick logo: -scale 100x100\! -statistic Median 3 \
         -quantize YIQ +dither -colors 3 \
         -lat 3x3-5% -negate \
         -colorspace gray -blur 0x1  outline_image.gif</code></pre>

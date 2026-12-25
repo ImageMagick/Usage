@@ -8,7 +8,7 @@ sample: |
 
 <h2 id="alpha_channel">Alpha Channel</h2>
 <p>The transparency (alpha) channel of an image is completely optional, and often requires special handling separate to the normal 'color' channels. See <a href="../color_basics/#colorspace">Image Color Space</a> above.</p>
-<p>The existence of a transparency channel can also affect how the various operators treat the other color channels, generally because a fully-transparent color should often be completely ignored by an operation. If this were not the case you would get 'Black Halos' around images, such as was seen in major IM Bugs in the early days of IM v6. For example the <a href="../bugs/resize_halo/">Resize Halo Bug</a>, and the <a href="../bugs/blur_trans/">Blur with Transparency Bug</a>.</p>
+<p>The existence of a transparency channel can also affect how the various operators treat the other color channels, generally because a fully-transparent color should often be completely ignored by an operation. If this were not the case you would get 'Black Halos' around images, such as was seen in major IM Bugs in the early days of ImageMagick 6. For example the <a href="../bugs/resize_halo/">Resize Halo Bug</a>, and the <a href="../bugs/blur_trans/">Blur with Transparency Bug</a>.</p>
 <p>To make matters worse, this channel is also sometimes referred to as an image's 'transparency' or 'opacity' channel, or even the image's 'mask'. All however refer to the same, special, fourth channel of the image.</p>
 <p><a href="../images/moon.png"><img src="../images/moon.png" width="70" height="70" alt="Example output: moon.png" loading="lazy"></a> To explain the difference we need a working example image and for this I'll use a PNG image of a 'crescent moon' image (from a <a href="../compose/#copyopacity">CopyOpacity Composition</a> example). Now as you can see this image has a lot of areas which are fully transparent. Not only that, I needed to save the image using the 'PNG' image format which is one of the small number of image formats that properly understands and handles transparent and semi-transparent colors.</p>
 <p>I can demonstrate this transparency by overlaying the image onto the IM built-in checkerboard pattern, using <a href="../compose/">Alpha Composition</a>.</p>
@@ -21,22 +21,22 @@ sample: |
 </div>
 
 <h3 id="alpha">Internal Alpha Channel</h3>
-<p>Now internally IM v7 stores the transparency information in an 'alpha' channel, which just like the color channel is just a plain grey scale image of values which range from white, for fully-transparent (or clear), to black for fully-opaque. It is sort of like what you would get if you look at a silhouette of the original image.</p>
+<p>Internally IM stores the transparency information in an 'alpha' channel, which just like the color channel is just a plain grey scale image of values which range from black, for fully-transparent (or clear), to white for fully-opaque. It is sort of like what you would get if you look at a silhouette of the original image.</p>
 <p>Low level operators such as <code><a href="https://imagemagick.org/command-line-options/#level">-level</a></code> and <code><a href="https://imagemagick.org/command-line-options/#threshold">-threshold</a></code> handle the data as alpha. Check the <a href="https://imagemagick.org/command-line-options/">Official Option Reference</a> if you are unsure.</p>
 <hr>
-<p>Here is a very old way to extract an 'alpha' transparency values from an image. It saves the transparency channel as an 'alpha' image file format, and requires two separate steps, and commands to define the right image file format.</p>
+<p>Here is a very old way to extract an 'alpha' transparency values from an image. It saves the transparency channel as a 'matte' image file format, and requires two separate steps, and commands to define the right image file format.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick moon.png alpha:moon.matte
+<pre class="im-code"><code>magick moon.png matte:moon.matte
 
-magick MIFF:moon.alpha moon_matte2.png
+magick MIFF:moon.matte moon_matte2.png
 
 # You can join those two steps in a pipeline as well...
-magick moon.png alpha:- | magick - moon_matte3.png</code></pre>
+magick moon.png matte:- | magick - moon_matte3.png</code></pre>
 </div>
 <figure class="im-output"><a href="moon_matte3.png"><img src="moon_matte3.png" width="70" height="70" alt="Example output: moon_matte3.png" loading="lazy"></a></figure>
 </div>
-<p>This technique for extracting the 'alpha' of an image was common when IM v5 was in use. Basically it was the only method provided to get access to the transparency of an image. It is now very rarely used.</p>
+<p>This technique is now very rarely used. The <a href="#alpha_extract">Alpha Extract</a> method below is much simpler.</p>
 
 <h3 id="controlling-image-transparency">Controlling Image Transparency</h3>
 <p>There are two operators that give you low-level control of the transparency channel of an image in memory. The newer operator <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a></code> methods are now the recommended method of control, though many IM Examples still show and use the older <code>-matte</code> operator.</p>
@@ -139,7 +139,7 @@ magick moon.png alpha:- | magick - moon_matte3.png</code></pre>
 </div>
 <figure class="im-output"><a href="alpha_opaque.png"><img src="alpha_opaque.png" width="70" height="70" alt="Example output: alpha_opaque.png" loading="lazy"></a></figure>
 </div>
-<p>On older versions of IM, this was equivalent to using both <code><a href="https://imagemagick.org/command-line-options/#alph">-alpha off</a></code> to turn off the alpha channel, then using <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha on</a></code> to turn it on, while resetting it to be opaque.</p>
+<p>This is equivalent to using both <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha off</a></code> to turn off the alpha channel, then using <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha on</a></code> to turn it on, while resetting it to be opaque.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick moon.png  -alpha off -alpha on  alpha_opaque_matte.png</code></pre>
@@ -171,7 +171,7 @@ magick moon.png alpha:- | magick - moon_matte3.png</code></pre>
 <figure class="im-figure"><a href="../images/moon.png"><img src="../images/moon.png" width="70" height="70" alt="Example output: moon.png" loading="lazy"></a> <span class="im-op">→</span> <a href="alpha_extract.png"><img src="alpha_extract.png" width="70" height="70" alt="Example output: alpha_extract.png" loading="lazy"></a></figure>
 <p>Note that fully-opaque is white, while fully-transparent is pure black.</p>
 <p>As image contained some semi-transparent pixels along the edges (for anti-aliasing providing the images shape with a smoother look), this image is not pure black and white, but also contains some gray colored pixels around the edges.</p>
-<p>If your ImageMagick is an old IMv7 version, this is a (near) equivalent technique, using channel extraction.</p>
+<p>This is a (near) equivalent technique, using channel extraction.</p>
 <pre class="im-code"><code>magick moon.png  -channel a -separate +channel -negate alpha_extract.png</code></pre>
 <p>The <code><a href="#alpha_extract">Extract</a></code> method will also turn <code><a href="#alpha_extract">Off</a></code> the alpha, but it is not cleared, so turning the alpha channel back <code><a href="#alpha_extract">On</a></code> will re-create a shape mask of the original image.</p>
 <div class="im-example">
@@ -208,7 +208,7 @@ magick moon.png alpha:- | magick - moon_matte3.png</code></pre>
 <figure class="im-output"><a href="alpha_colormask.png"><img src="alpha_colormask.png" width="70" height="70" alt="Example output: alpha_colormask.png" loading="lazy"></a></figure>
 </div>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Background is not actually the right color to use for this 'shape' coloring operation. It should be using the 'fill' color to set the shapes foreground color. As such which color should be used is likely to change. Background is only used due to internal difficulties in accessing the current fill color. This change will likely happen as part of IMv7.</p>
+<p>Note that this method uses the <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color for the shape, and not the <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code> color, as you might expect.</p>
 </aside>
 <p>Of course a faster and better way to map a black and white image, directly to specific colors is by using the more specialised <a href="../color_mods/#level-colors">Level Adjustment by Color</a>. This will avoid the need to enable or even modify the existing images transparency channel.</p>
 <div class="im-example">
@@ -221,7 +221,7 @@ magick moon.png alpha:- | magick - moon_matte3.png</code></pre>
 <p>The above will map the colors using a linear colorspace, and may need to be converted to sRGB at some point to get a more visually correct gradient of colors.</p>
 </aside>
 <h4 id="alpha_remove">Alpha Remove</h4>
-<p>The <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a> <strong>Remove</strong></code> method (added to IMv6.7.5) is designed to remove the transparency from an image, using the current <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code>.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a> <strong>Remove</strong></code> method is designed to remove the transparency from an image, using the current <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code>.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick moon.png  -background tan  -alpha remove  alpha_remove.png</code></pre>
@@ -230,9 +230,9 @@ magick moon.png alpha:- | magick - moon_matte3.png</code></pre>
 </div>
 <p>Note that while transparency is 'removed' the alpha channel will remain turned on, but will now be fully-opaque. If you no longer need the alpha channel you can then use <a href="#alpha_off">Alpha Off</a> to disable it.</p>
 <p>This operation is simple and fast, and does the job without needing any extra memory use, or other side effects that may be associated with alternative transparency removal techniques. It is thus the preferred way of removing image transparency.</p>
-<p>For other techniques, or if your ImageMagick is older that v6.7.5, then look at the larger discussion <a href="#remove">Removing Transparency from Images</a>) below.</p>
+<p>For other techniques see the larger discussion <a href="#remove">Removing Transparency from Images</a> below.</p>
 <h4 id="alpha_background">Alpha Background</h4>
-<p>As of IM v6.5.2-10, a <code>Background</code> method was made available that will set the hidden color of fully-transparent pixels to the current background color.</p>
+<p>The <code>Background</code> method will set the hidden color of fully-transparent pixels to the current background color.</p>
 <p>Normally this color is of no consequence, as it can only be seen if the alpha channel is <a href="#alpha_off">turned off</a>. However the color of fully-transparent pixels is saved in PNG Image file format, and for large images, having random unknown fully-transparent colors can significantly effect its compression handling.</p>
 <p>See <a href="../formats/#png_compress">PNG with Better Compression</a> and the IM Forum Discussion <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?t=13746">Eliminating alpha channel garbage</a> for more details.</p>
 <p>Note that no color mixing is applied, only a direct color assignment to any fully-transparent color. The pixels however will still remain fully-transparent, and as such you will see not change to the image.</p>
@@ -259,7 +259,7 @@ magick moon.png alpha:- | magick - moon_matte3.png</code></pre>
 <pre class="im-code"><code>magick moon.png \( +clone -alpha off \) \
                       -compose SrcIn   -composite   moon_black.png
 magick moon.png -channel RGBA  -blur 1x.000000001  moon_black.png
-magick moon.png -channel RGBA   -gaussian 1x0      moon_black.png
+magick moon.png -channel RGBA   -gaussian-blur 1x0      moon_black.png
 magick moon.png -fuzz 0% -transparent none         moon_black.png</code></pre>
 <p>That last method (see <a href="../color_basics/#fuzz_alpha">Fuzz Factor and Transparent colors</a> is particularly useful as you cannot only set all transparent colors to full-transparent-black (<code>None</code>), but also all near-fully-transparent colors (which otherwise does have a valid but practically invisible color), simply by specifying a fuzz factor. It will produce some data loss, but may improve compression in images with lots of near-fully-transparent colors. Often these nearly total transparent pixels can have very odd or wrong colors, and this method will allow you to remove such odd pixels before they cause other problems.</p>
 
@@ -396,12 +396,12 @@ magick drawn.png mask_shape.png -compose DstOut -composite drawn_bite3.png</code
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -font WebDings -pointsize 24 label:Y \
-        +trim +repage  -negate   heart_mask.gif</code></pre>
+        -trim +repage  -negate   heart_mask.gif</code></pre>
 </div>
 <figure class="im-output"><a href="heart_mask.gif"><img src="heart_mask.gif" alt="Example output: heart_mask.gif" loading="lazy"></a></figure>
 </div>
 <p>Note that I negated the label image to make it proper mask image, consisting of a white foreground (opaque) on black background (transparent).</p>
-<p>As of IM v6.4.3-7 the simplest way to convert a grayscale mask, into a colored shape is to use the <a href="#alpha_shape">Alpha Shape</a> operator, This is exactly like <a href="#alpha_copy">Alpha Copy</a>, but with an extra step to color the final shape.</p>
+<p>The simplest way to convert a grayscale mask, into a colored shape is to use the <a href="#alpha_shape">Alpha Shape</a> operator, This is exactly like <a href="#alpha_copy">Alpha Copy</a>, but with an extra step to color the final shape.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick heart_mask.gif  -background Red -alpha Shape  heart_red.png</code></pre>
@@ -477,7 +477,7 @@ magick mask_bite.png -size 100x100   tile:tile_water.jpg  \
 <p>The first image will replace the black background parts of the mask, while the second image replaces the white foreground parts of the mask. The mask itself is given as the third image.</p>
 <p>The mask is used to select and mix two different images together to generate the final result. It is actually rather like a mapped <a href="../compose/#blend">Blend</a> of the two images.</p>
 <p>Remember the final size and meta-data of the resulting image will come from the first 'background' image of the above operation (black parts), so swap images and <a href="../color_mods/#negate">Negate</a> the mask if you want it the other way around.</p>
-<p>And finally remember that if you use the <code><a href="../basics/#composite">composite</a></code> command instead of <code><a href="../basics/#convert">convert</a></code>, the 'overlay' image (white parts) is given first with the 'background' image (black parts) second. In other words the first two images need to be swapped for that command.</p>
+<p>And finally remember that if you use the <code><a href="../basics/#composite">composite</a></code> command instead of <code><a href="../basics/#magick">convert</a></code>, the 'overlay' image (white parts) is given first with the 'background' image (black parts) second. In other words the first two images need to be swapped for that command.</p>
 
 <h3 id="aligning">Aligning Two Masked Images</h3>
 <aside class="im-note im-note-warning" aria-label="Work in progress">
@@ -573,14 +573,14 @@ I have not checked SVG to see if it has the same problem.</code></pre>
 <h2 id="special_masks">Special Image Masks</h2>
 
 <h3 id="write_mask">Write Masks - Protecting Pixels from Change</h3>
-<p>A 'write' or 'clip-mask' is a special greyscale image that is added to an existing image of the size size. It defines areas of the image which are to be classed a 'immutable' or 'not-writable' by most image processing operators.</p>
-<p>The operator <code><a href="https://imagemagick.org/command-line-options/#mask">-mask</a></code> takes an external image to be linked to the images in memory. The 'plus' form of the operator <code><a href="https://imagemagick.org/command-line-options/#mask">+mask</a></code> removes the mask from the image.</p>
-<p>For example, here I use a 'write mask' to protect the background pixels from being written to, while rotating the hues, to re-color a the foreground red rose to a blue rose.</p>
-<pre class="im-code"><code>magick rose: -mask rose_bg_mask.png \
-        -modulate 110,100,33.3  +mask rose_blue.png</code></pre>
+<p>A 'write' or 'clip-mask' is a special greyscale image that is added to an existing image of the same size. It defines areas of the image which are to be classed as 'immutable' or 'not-writable' by most image processing operators.</p>
+<p>The operator <code><a href="https://imagemagick.org/command-line-options/#write-mask">-write-mask</a></code> takes an external image to be linked to the images in memory. The 'plus' form of the operator <code><a href="https://imagemagick.org/command-line-options/#write-mask">+write-mask</a></code> removes the mask from the image.</p>
+<p>For example, here I use a 'write mask' to protect the background pixels from being written to, while rotating the hues, to re-color the foreground red rose to a blue rose.</p>
+<pre class="im-code"><code>magick rose: -write-mask rose_bg_mask.png \
+        -modulate 110,100,33.3  +write-mask rose_blue.png</code></pre>
 <figure class="im-figure"><a href="../images/rose.png"><img src="../images/rose.png" width="70" height="46" alt="Example output: rose.png" loading="lazy"></a> <a href="../images/rose_bg_mask.png"><img src="../images/rose_bg_mask.png" width="70" height="46" alt="Example output: rose_bg_mask.png" loading="lazy"></a> <span class="im-op">→</span> <a href="rose_blue.png"><img src="rose_blue.png" width="70" height="46" alt="Example output: rose_blue.png" loading="lazy"></a></figure>
-<p>The mask is bit rough, but it worked well. Just remember that a 'write mask' is used to specify the part to be protected or preserve. Remember, in IMv7...</p>
-<p class="text-center"><strong>The "<code><a href="https://imagemagick.org/command-line-options/#mask">-mask</a></code>" operator defines a 'write-protect' mask</strong></p>
+<p>The mask is bit rough, but it worked well. Just remember that a 'write mask' specifies the part to be protected or preserved. That is...</p>
+<p class="text-center"><strong>The "<code><a href="https://imagemagick.org/command-line-options/#write-mask">-write-mask</a></code>" operator defines a 'write-protect' mask</strong></p>
 <p>For more advanced example see <a href="../photos/#chroma_key">Chroma Key Masking</a>, which is more about generating the mask, rather than applying it as a write mask.</p>
 <p>Write or clip masks are designed to work when the pixels in an image are being directly modified. For example, negate, level, color tinting, modulate, drawing, composite, morphology, convolutions.</p>
 <p>For operators that generate NEW images (resize, distorts, extent, etc.) it will fail to preserve original pixels, as the mask will not be able to correspond to the new image size. Such operations will also have the side-effect of removing or unsetting the images 'write-mask'.</p>
@@ -588,8 +588,8 @@ I have not checked SVG to see if it has the same problem.</code></pre>
 <pre class="im-code"><code>magick -size 70x70 xc:red  red_image.png
 magick -size 70x70 xc: -draw 'circle 35,35 30,5'  write_mask.png
 
-magick red_image.png  -mask write_mask.png \
-        -fill blue -opaque red   +mask    masked_color_replace.png</code></pre>
+magick red_image.png  -write-mask write_mask.png \
+        -fill blue -opaque red   +write-mask    masked_color_replace.png</code></pre>
 <figure class="im-figure"><a href="red_image.png"><img src="red_image.png" width="70" height="70" alt="Example output: red_image.png" loading="lazy"></a> <a href="write_mask.png"><img src="write_mask.png" width="70" height="70" alt="Example output: write_mask.png" loading="lazy"></a> <span class="im-op">→</span> <a href="masked_color_replace.png"><img src="masked_color_replace.png" width="70" height="70" alt="Example output: masked_color_replace.png" loading="lazy"></a></figure>
 <p>Note that the edges of both the mask and the resulting image is smooth (anti-aliased) that is because the mask is not simply a boolean mask but a blending mask.</p>
 <p>The 'write-mask' is a blending mask in that 'grey' pixels in the mask will produce a blending of the new pixels with the old image values, by the amount of gray that is present. This produces very smooth edges, and also allows you to generate a gradient across the image between modified and un-modified areas.</p>
@@ -605,8 +605,8 @@ magick red_image.png  green_image.png  write_mask.png \
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick write_mask.png  -negate -write MPR:mask +delete \
-        red_image.png -mask MPR:mask \
-        green_image.png  -composite  +mask  masked_composite_equiv.png</code></pre>
+        red_image.png -write-mask MPR:mask \
+        green_image.png  -composite  +write-mask  masked_composite_equiv.png</code></pre>
 </div>
 <figure class="im-output"><a href="masked_composite_equiv.png"><img src="masked_composite_equiv.png" width="70" height="70" alt="Example output: masked_composite_equiv.png" loading="lazy"></a></figure>
 </div>
@@ -625,11 +625,10 @@ magick red_image.png  green_image.png  write_mask.png \
 </div>
 <figure class="im-output"><a href="clipped_modulate.png"><img src="clipped_modulate.png" width="70" height="70" alt="Example output: clipped_modulate.png" loading="lazy"></a></figure>
 </div>
-<p>As you can see the result is highly aliased (with stair-cased edges), as a <code><a href="https://imagemagick.org/command-line-options/#clip-mask">-clip-mask</a></code> does not produce a blended result as <code><a href="https://imagemagick.org/command-line-options/#mask">-mask</a></code> does.</p>
-<p>The only good thing about this is that it is slightly faster (though not very much). It was provided originally to allow the handling of <a href="#clip-path">Clip Paths in TIFF image files</a>, and is a very old operator (IMv5). The newer <code><a href="https://imagemagick.org/command-line-options/#mask">-mask</a></code> operator should be used instead.</p>
+<p>As you can see the result is highly aliased (with stair-cased edges), as a <code><a href="https://imagemagick.org/command-line-options/#clip-mask">-clip-mask</a></code> does not produce a blended result as <code><a href="https://imagemagick.org/command-line-options/#write-mask">-write-mask</a></code> does.</p>
+<p>The only good thing about this is that it is slightly faster (though not very much). It was provided originally to allow the handling of <a href="#clip-path">Clip Paths in TIFF image files</a>, and is a very old operator. The newer <code><a href="https://imagemagick.org/command-line-options/#write-mask">-write-mask</a></code> operator should be used instead.</p>
 <aside class="im-note im-note-expert" aria-label="Expert">
-<p>In IMv7, a 'write-mask' and 'clip-mask' are implemented side-by-side, even though they technically do exactly the same function. As such you could apply both masks simultaneously.</p>
-<p>However using both at the same time is not recommended, and results are not defined. Also this 'boolean mask' form has been removed from IMv7.</p>
+<p>A 'write-mask' and a 'clip-mask' are implemented side-by-side, even though they technically do much the same job. You could apply both at the same time, but this is not recommended, as the results are not defined. The <code>-mask</code> option of ImageMagick 6 no longer exists. Use <code><a href="https://imagemagick.org/command-line-options/#write-mask">-write-mask</a></code> instead, which takes the same mask image.</p>
 </aside>
 
 <h3 id="clip"><span id="clip-path"></span>Clip Paths for TIFF images</h3>
@@ -640,19 +639,19 @@ magick red_image.png  green_image.png  write_mask.png \
 <p>The biggest problem people often have is making everything that is not clipped transparent. Which requires you to write the areas the mask write protects!</p>
 <p>This is one solution, which converts the whole image to transparency, then turn on the 'clip path' then make the now writable parts opaque (visible) again.</p>
 <pre class="im-code"><code>magick input.tiff -alpha transparent -clip -alpha opaque -strip out.tiff</code></pre>
-<p>The <code><a href="https://imagemagick.org/command-line-options/#clip">+clip</a></code> operator also turns off and remove the clip mask (just as <code><a href="https://imagemagick.org/command-line-options/#clip-mask">+clip_mask</a></code> does). However no file format saves the current clip mask with the image for any image file format. (At least in IMv7)</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#clip">+clip</a></code> operator also turns off and remove the clip mask (just as <code><a href="https://imagemagick.org/command-line-options/#clip-mask">+clip-mask</a></code> does). However no file format saves the current clip mask with the image for any image file format.</p>
 
 <h3 id="read_mask">Read Masks - Ignore Pixel Input</h3>
 <p>It is important to note that a write mask will limit what pixels will be written to an image. It does not however limit what pixels are being 'read' as part of the operation being performed, to create the new pixel data being written.</p>
 <p>This basically means that if you use a 'area effect' or 'neighbourhood' type of operator, such as <a href="../blur/">Blurs</a>, <a href="../morphology/">Morphology</a>, or <a href="../convolve/">Convolution</a>, then 'writable pixels' close to the edge may include color values from the masked, or un-writable area.</p>
 <p>For instance, here we write protect the foreground rose, before blurring the image. That is, we want to only blur the background part of the image, rather heavily in this case.</p>
-<pre class="im-code"><code>magick rose: -mask rose_fg_mask.png \
-          -blur 0x8   +mask  rose_bg_blur_fail.png</code></pre>
+<pre class="im-code"><code>magick rose: -write-mask rose_fg_mask.png \
+          -blur 0x8   +write-mask  rose_bg_blur_fail.png</code></pre>
 <figure class="im-figure"><a href="../images/rose.png"><img src="../images/rose.png" width="70" height="46" alt="Example output: rose.png" loading="lazy"></a> <a href="../images/rose_fg_mask.png"><img src="../images/rose_fg_mask.png" width="70" height="46" alt="Example output: rose_fg_mask.png" loading="lazy"></a> <span class="im-op">→</span> <a href="rose_bg_blur_fail.png"><img src="rose_bg_blur_fail.png" width="70" height="46" alt="Example output: rose_bg_blur_fail.png" loading="lazy"></a><br> The result is using a <strong>Write-Protect Mask</strong> and is not what was wanted.</figure>
 <p>As you can see even though the foreground colors were protected by the mask, the colors were still used as part of blurring the background around the rose. Because of this, the blurred background close to the foreground has a distinct reddish tint or halo. Put in another way the foreground colors 'leaked' into the surrounding background. This is generally not what people intend doing when they want to blur the background of an image, such as part of a lens focus effect.</p>
 <p>What people really want is to get blur to completely 'ignore' the foreground pixels, and only allow the colors of the background to part of the blurring process. That is, they wanted to prevent blur from 'reading' the foreground pixels.</p>
-<h4 id="read-mask-solution-for-imv7">Read Mask Solution for IMv7</h4>
-<p>In IMv7 the only way to make a pixel color pixel unreadable, is to make the pixel transparent. Transparent pixels have no color by definition, and as such the 'hidden color' is not part of the calculations made by the blur operation.</p>
+<h4 id="read-mask-solution-for-imv7">Read Mask Solution using Transparency</h4>
+<p>The way to make a pixel unreadable to such operators, is to make the pixel transparent. Transparent pixels have no color by definition, and as such the 'hidden color' is not part of the calculations made by the blur operation.</p>
 <p>This gives us a 'cheat'. Make foreground pixels transparent, apply the blur (or other) operation, and turn off transparency (it isn't really wanted in this case). Then we can restore the foreground part of the image.</p>
 <p>If that sounds complex, it is. Here are the steps involved, while showing intermediate images to try and make the technique clear:</p>
 <pre class="im-code"><code>magick rose: rose_bg_mask.png -alpha off \
@@ -676,7 +675,12 @@ magick rose_bg_blur_opaque.png \
 </div>
 <p>The above example assumes that original image has no alpha. If an image also contains an alpha channel, then you need to separate and process alpha separately, creating double the effort. One example of this is shown in a 'distort resize' discussion, which wanted to ignore the virtual pixels that surround the image being resized using distort. See <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?p=68362">Correct Resize (using distorts)</a> for detail.</p>
 <p>Note that the above is also very closely related to a blurred <a href="#hole_filling">Hole Filling</a> technique. The only difference is that it is the background that is being preserved from modification, not the foreground. Which makes it a little simpler.</p>
-<p>True 'read masks' should be available IMv7 to make the above simply adding both a 'read mask' and optionally a 'write mask'.</p>
+<h4 id="read_mask_option">The Read Mask Option</h4>
+<p>ImageMagick also has a <code><a href="https://imagemagick.org/command-line-options/#read-mask">-read-mask</a></code> option. However it does not replace the above technique, as operators such as <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code> ignore it. The read mask limits which pixels are used when IM gathers image statistics, or compares images. Only pixels that are white in the mask are used.</p>
+<p>For example, this returns the average color of just the rose, and not its background:</p>
+<pre class="im-code"><code>magick rose: -read-mask rose_fg_mask.png \
+        -format '%[fx:mean.r],%[fx:mean.g],%[fx:mean.b]\n' info:</code></pre>
+<p>Use <code><a href="https://imagemagick.org/command-line-options/#read-mask">+read-mask</a></code> to remove the mask again.</p>
 
 <h2 id="regions">Regions and Region Sub-Images</h2>
 <p>Regions are another way of limiting the effects of operations to a smaller area of an image.</p>
@@ -697,9 +701,6 @@ magick rose_bg_blur_opaque.png \
 <figure class="im-output"><a href="koala_region_trans.gif"><img src="koala_region_trans.gif" width="75" height="75" alt="Example output: koala_region_trans.gif" loading="lazy"></a></figure>
 </div>
 <p>Note that I needed to ensure the original image has an alpha channel enabled before making the 'region image' transparent. If that was not done, IM would make any transparency in the 'region image', see-thru, and you would see no change. See <a href="#region_internals">How Regions Work</a> below for details.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.6.9-5 transparency preservation was broken, and the results of transparency in a region was always "see-thru to original". As such the result of the above would not include any transparent pixels, even though the image allowed the use of transparency.</p>
-</aside>
 <p>The biggest reasons for using <a href="#regions">Regions</a> is that it doesn't just simply limit its effect to a small area, it actually extracts that rectangular area of the image, and applies all the <a href="../basics/#option_simple">Simple Operations</a> that follow to that smaller area.</p>
 <p>This means that if you are only modifying one very small area of a very large image, say for example doing red-eye removal, then you not only limit the scope of the operations to that area, but perform it <em>much faster</em> too, and the extracted region image is itself smaller.</p>
 <p>In summary... A <a href="#write_mask">Write Mask</a> will perform operations over the whole image, but limit what pixels are actually changed, But <a href="#regions">Regions</a> use a smaller extracted sub-image.</p>
@@ -735,7 +736,7 @@ magick rose_bg_blur_opaque.png \
 <li>Apply any <a href="../basics/#option_simple">Simple Image Processing Operators</a>, that follow, to the smaller image.</li>
 <li>When a non-Simple Image Operator is seen, OR another "<a href="https://imagemagick.org/command-line-options/#region"><code>-region</code></a>" operator is found, OR the region is turned off using "<a href="https://imagemagick.org/command-line-options/#region"><code>+region</code></a>", then the extracted region is overlaid on the original image at its extracted location.</li>
 </ul>
-<p>Region works in a way that is similar to using <a href="../basics/#option_sequence">Image Stack Operators</a>, though it existed in ImageMagick a long time before those operators. It was for example an integral part of IM version 5.</p>
+<p>Region works in a way that is similar to using <a href="../basics/#option_stack">Image Stack Operators</a>, though it existed in ImageMagick a long time before those operators. It was for example an integral part of IM version 5.</p>
 <p>For example, if you have this <a href="#regions">Region Operation</a>:</p>
 <pre class="im-code"><code>... -region WxH+X+Y  ...simple-operators... +region ...</code></pre>
 <p>the result is equivalent to this (for a single image):</p>
@@ -788,7 +789,7 @@ magick rose_bg_blur_opaque.png \
 <p>Like <code><a href="../basics/#mogrify">mogrify</a></code> you cannot merge multiple sub-images as that requires the use of a non-simple image operation. However you can use <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> as an alternative composition method. See <a href="../basics/#mogrify_compose">Alpha Composition in Mogrify</a> for an example.</p>
 </aside>
 <aside class="im-note im-note-expert" aria-label="Expert">
-<p>At the time of writing, the 'region image' still contains the <a href="../crop/#crop">Crop Virtual Canvas Offset</a> from its extraction from the original image. This may, or may not be regarded as a bug, depending on if you find this information useful or not. The offset is currently not used when a region image is restored.</p>
+<p>The 'region image' still contains the <a href="../crop/#crop">Crop Virtual Canvas Offset</a> from its extraction from the original image. This may, or may not be regarded as a bug, depending on if you find this information useful or not. The offset is not used when a region image is restored.</p>
 <p>If the offset is not wanted (as it interferes with an operator such as <a href="../distorts/#distort">Distort</a>), follow the <code><a href="https://imagemagick.org/command-line-options/#region">-region</a></code> option by a <code><a href="https://imagemagick.org/command-line-options/#repage">+repage</a></code> operator to remove the offset, from the region images. Its removal or modification will not affect its restoration back onto the original image.</p>
 </aside>
 
@@ -878,7 +879,7 @@ of color and the texture image.  It is well worth a look at his results. <pbreak
 
 <h3 id="known_bgnd">Removing a Known Background</h3>
 <p>While removal of a simple background to a 'Boolean' mask, is relatively straight forward, things get more complicated when the background is not so simple. However if the background itself is known. You can use that to help in its removal from other images.</p>
-<p>As of IM v6.3.4 a special <a href="../compose/#compose">Alpha Composition</a> method was added called <code><a href="../compose/#changemask">ChangeMask</a></code> which allows for the direct removal of a known background from an image.</p>
+<p>There is a special <a href="../compose/#compose">Alpha Composition</a> method called <code><a href="../compose/#changemask">ChangeMask</a></code> which allows for the direct removal of a known background from an image.</p>
 <p>For example, here we have an unaltered background image, and one that has been overlaid by a GIF image with a simple Boolean (straight on/off) transparency. By using <code><a href="../compose/#changemask">ChangeMask</a></code> we can recover that original overlaid image (if it is very different to the background).</p>
 <pre class="im-code"><code>magick overlay_figure.gif   overlay_bgnd.gif  \
           -compose ChangeMask  -composite  overlay_removed.png</code></pre>
@@ -1116,7 +1117,7 @@ done</code></pre>
 </div>
 <figure class="im-output"><a href="match_bad_colors.png"><img src="match_bad_colors.png" width="64" height="67" alt="Example output: match_bad_colors.png" loading="lazy"></a></figure>
 </div>
-<p>Basically what we got was a horrible halo of the background color in the semi-transparent 'flame' of the image. Not a nice result at all. This is known as 'color spill' (a term from <a href="http://en.wikipedia.org/wiki/Chroma_key">Chroma Key Masking</a>, also known as the Blue or Green Screen technique) and this can be a major problem.</p>
+<p>Basically what we got was a horrible halo of the background color in the semi-transparent 'flame' of the image. Not a nice result at all. This is known as 'color spill' (a term from <a href="https://en.wikipedia.org/wiki/Chroma_key">Chroma Key Masking</a>, also known as the Blue or Green Screen technique) and this can be a major problem.</p>
 <p>What we need to do is remove the background color from the semi-transparent pixels. However as we have already recovered the original images alpha channel, we know exactly how much color needs to be removed from each pixel, so as to restore the original color overlaid.</p>
 <p>To do this we not only need one of the source images, and the alpha channel we just extracted, but we also need to know the exact color of the background, in that source image. A relative easy problem when using a solid color background, as in these examples.</p>
 <p>For example, here I restore the original colors:</p>
@@ -1144,10 +1145,6 @@ done</code></pre>
 </div>
 <figure class="im-output"><a href="match_recovered_2.png"><img src="match_recovered_2.png" width="64" height="67" alt="Example output: match_recovered_2.png" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>In IM v6.6.8-3, if FX references a transparent pixel using 'p{}' it gets zero values rather than the actual fully-transparent color values! This is a bug and was reported and fixed in IM v6.6.8-5. It is not known when the bug was introduced.</p>
-<p>This was only a problem, if you decide to merge the alpha image into the source image first, then try to fix semi-transparent or 'spill' colors, using the known background color.</p>
-</aside>
 <p>This time the 'gold' background image was used for the color extraction, and was selected by the <code>0</code> in the second <code><a href="https://imagemagick.org/command-line-options/#clone">-clone</a></code> operation, but either source image could have been used.</p>
 <p>Just one warning. The above assumes the top-left pixel is the unadulterated background color. If it isn't you may have to modify the command to specify a specific pixel color, or use a third image that does contain the correct background color information. The latter method is vital if the background color is not constant across the image, though even that complication can be fixed.</p>
 <p>Here is the simpler sequence for images overlaid on a pure black and a pure white background color. In this case the colors are always recovered from the black background image, as it is just a simple division, and thus a faster <a href="../compose/#divide">Divide Composition</a> can be used instead of the painfully slow <a href="../transform/#fx">FX DIY Operator</a>.</p>

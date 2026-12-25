@@ -17,7 +17,7 @@ sample: |
 <h3 id="geometry_size">Geometry - Tile Size and Image Resizing</h3>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#geometry">-geometry</a></code> setting, is the most important control of <code>magick montage</code>. It defines the size of the individual thumbnail images, and the spacing between them.</p>
 <p>The size part of the geometry is used as an argument to the <a href="../resize/#resize">Resize Operator</a>, including all its special purpose flags. The position part of the option is interpreted as the amount of border space to leave around the image, so making this smaller will make the gaps between the images smaller.</p>
-<p>The default <code><a href="https://imagemagick.org/command-line-options/#geometry">-geometry</a></code> setting is <code>120x120&gt;+4+3</code> which means to fit any image given into a box 120x120 pixels in size. If the image is larger, shrink it, but don't resize smaller images (as per the <a href="../resize/#larger">Only Shrink Larger ('&gt;') Flag</a>. The 'tile' size is then set to the largest dimensions of all the resized images, and the size actually specified. That means you will never get a tile size that is smaller than the specified <code><a href="https://imagemagick.org/command-line-options/#geometry">-geometry</a></code> size.</p>
+<p>The default <code><a href="https://imagemagick.org/command-line-options/#geometry">-geometry</a></code> setting is <code>120x120&gt;+4+3</code> which means to fit any image given into a box 120x120 pixels in size. If the image is larger, shrink it, but don't resize smaller images (as per the <a href="../resize/#shrink">Only Shrink Larger ('&gt;') Flag</a>. The 'tile' size is then set to the largest dimensions of all the resized images, and the size actually specified. That means you will never get a tile size that is smaller than the specified <code><a href="https://imagemagick.org/command-line-options/#geometry">-geometry</a></code> size.</p>
 <p>You can remove the huge size of the tiles in the previous example by modifying the <code><a href="https://imagemagick.org/command-line-options/#geometry">-geometry</a></code> default. For example by removing the 'size' component, none of the images will be resized, and the 'tile' size will be set to the largest dimensions of all the images given. For example, here I ask montage to tile using the largest image given with a small gap between tiles. This is a very typical setting to use when all the input images are small and roughly the same size.</p>
 <pre class="im-code"><code>magick montage balloon.gif medical.gif present.gif shading.gif \
         -geometry +2+2   montage_geom.jpg</code></pre>
@@ -41,7 +41,7 @@ sample: |
 
 <h3 id="tile">Tile Layout Controls</h3>
 <p>The next most important option in <code>magick montage</code> is the <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> setting. This tells montage what limits you want on how the tiled images are to be laid out on the final result.</p>
-<p>In ImageMagick version 6 <code>magick montage</code> will make an educated guess as to how best to tile a given number of images, when you provide no <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> hints. It does however assume that the images being tiled are roughly squarish in nature, as it does not look at the images aspect ratios, when deciding on the tiling to use.</p>
+<p>By default <code>magick montage</code> will make an educated guess as to how best to tile a given number of images, when you provide no <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> hints. It does however assume that the images being tiled are roughly squarish in nature, as it does not look at the images aspect ratios, when deciding on the tiling to use.</p>
 <pre class="im-code"><code>magick montage font_1.gif      -geometry 16x16+1+1  tile_1.gif
 magick montage font_[12].gif   -geometry 16x16+1+1  tile_2.gif
 magick montage font_[123].gif  -geometry 16x16+1+1  tile_3.gif
@@ -171,7 +171,7 @@ magick montage font_1.gif      -tile 2x3  -geometry 16x16+1+1  tile_2x3.gif</cod
 <p>As you can see montage created an image that is large enough to hold the number of tiles specified, regardless of how many images are available to fill the tile space requested, be it 7 images, or just 1 image.</p>
 <p>It will only fill the space row by row, no option is currently provided to do a column-by-column fill of the tile space.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>Before IM v6.1 montage would automatically truncate the extra space if the number of images did not use that space. As such a setting such as the first <code>9x1</code> image would have been truncated to produce a <code>7x1</code> tile image.</p>
+<p>Note that montage does not truncate the extra space if the number of images does not use that space. As such a setting such as the first <code>9x1</code> image would have been truncated to produce a <code>7x1</code> tile image.</p>
 <p>Because of this, past users of montage often used large numbers such as <code>999x1</code> to generate a single row of images. Now such an argument will produce a very long image, and could take a long time for IM to complete. As such...</p>
 <p class="text-center"><strong>Avoid the use of very large tile numbers in IM montage!</strong></p>
 </aside>
@@ -199,7 +199,7 @@ magick montage font_[1-7].gif  -tile 9x  -geometry 16x16+1+1  tile_9x.gif</code>
 <p>This is not like the same option in <code>magick</code> (See <a href="../crop/#frame">Adding a 3D frame</a> example). The montage frame option will automatically figure out default values for the internal and external bevel of the frame. As such only a single argument number is needed.</p>
 
 <h3 id="border">Border Decoration</h3>
-<p>Sometime around IM v6.1.0, "<a href="https://imagemagick.org/command-line-options/#border"><code>-border</code></a>" became a new decorative option of montage. It now adds extra 'padding' around each image, after it has been resized according to the "<a href="https://imagemagick.org/command-line-options/#geometry"><code>-geometry</code></a>" setting.</p>
+<p>In montage the "<a href="https://imagemagick.org/command-line-options/#border"><code>-border</code></a>" option is a decoration. It now adds extra 'padding' around each image, after it has been resized according to the "<a href="https://imagemagick.org/command-line-options/#geometry"><code>-geometry</code></a>" setting.</p>
 <pre class="im-code"><code>magick montage balloon.gif medical.gif present.gif shading.gif \
         -tile x1  -border 5 -geometry +5+5   border.jpg</code></pre>
 <figure class="im-figure"><a href="border.jpg"><img src="border.jpg" alt="Example output: border.jpg" loading="lazy"></a></figure>
@@ -207,7 +207,7 @@ magick montage font_[1-7].gif  -tile 9x  -geometry 16x16+1+1  tile_9x.gif</code>
 <p>The "<a href="https://imagemagick.org/command-line-options/#border"><code>-border</code></a>" decoration does not currently work when the <a href="#frame">Frame Decoration</a> is also applied.</p>
 </aside>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>Before IM v6.1.0 (approx) <a href="https://imagemagick.org/command-line-options/#border"><strong>-border</strong></a> would been applied to images at the point in which it appeared in the <code>magick montage</code> command line, just like it would have with <code>magick</code>.</p>
+
 <p>That is, border would have been thus added to the image long before the images get resized (according to "<a href="https://imagemagick.org/command-line-options/#geometry"><code>-geometry</code></a>"), which resulted in different border widths around each image depending on the size of the image at that point. It was to remove this inconsistency that <a href="https://imagemagick.org/command-line-options/#border"><strong>-border</strong></a> became a special montage setting.</p>
 </aside>
 
@@ -221,7 +221,7 @@ magick montage font_[1-7].gif  -tile 9x  -geometry 16x16+1+1  tile_9x.gif</code>
         -tile x1  -shadow  -geometry +5+5  -background lightblue \
         shadow_noframe.jpg</code></pre>
 <figure class="im-figure"><a href="shadow_noframe.jpg"><img src="shadow_noframe.jpg" alt="Example output: shadow_noframe.jpg" loading="lazy"></a></figure>
-<p>As of IM v6.3.1 when 'soft shadows' were implemented, the shadows will now be shaped according to the transparency of the images being displayed!</p>
+<p>The shadows are shaped according to the transparency of the images being displayed!</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick montage font_1.gif  font_7.gif  font_2.gif  font_0.gif \
@@ -239,7 +239,7 @@ magick montage font_[1-7].gif  -tile 9x  -geometry 16x16+1+1  tile_9x.gif</code>
 <figure class="im-figure"><a href="shadow_spacing.png"><img src="shadow_spacing.png" alt="Example output: shadow_spacing.png" loading="lazy"></a></figure>
 <p>It is thus recommended at a reasonable amount of "<a href="https://imagemagick.org/command-line-options/#geometry"><code>-geometry</code></a>" spacing be provided when using shadow.</p>
 <p>To avoid 'edge clipping' shadows too much, the "<a href="https://imagemagick.org/command-line-options/#shadow"><code>-shadow</code></a>" option will add 4 extra edge spacing pixels the right and bottom edges of the final image. This is on top of the normal "<a href="https://imagemagick.org/command-line-options/#geometry"><code>-geometry</code></a>" spacing provided. However as you can see above, this is not always enough space.</p>
-<p>Montage currently also provides no controls for the offset, color or the 'softness' of the generated shadow (at least not yet), but then, you didn't have such control with hard rectangular shadow that was provided by older versions of montage.</p>
+<p>Montage currently also provides no controls for the offset, color or the 'softness' of the generated shadow.</p>
 
 <h3 id="label">Labeling Montage Images</h3>
 <p>You can also tell montage to label the image with their source filenames, though you probably need to resize the image frames, or the labels may not fit, truncating the text label.</p>
@@ -253,7 +253,7 @@ magick montage font_[1-7].gif  -tile 9x  -geometry 16x16+1+1  tile_9x.gif</code>
 <pre class="im-code"><code>montage -label '%f'  balloon.gif medical.gif logo: present.gif shading.gif \
         -tile x1 -shadow -geometry '60x60+2+2&gt;'  label_shadow.jpg</code></pre>
 <figure class="im-figure"><a href="label_shadow.jpg"><img src="label_shadow.jpg" alt="Example output: label_shadow.jpg" loading="lazy"></a></figure>
-<p>And as of IM v 6.2.1 you can now re-label images after they have been read in using the <code><a href="https://imagemagick.org/command-line-options/#set">-set</a></code> image attribute operator.</p>
+<p>You can re-label images after they have been read in using the <code><a href="https://imagemagick.org/command-line-options/#set">-set</a></code> image attribute operator.</p>
 <p>Let's use the <code><a href="https://imagemagick.org/command-line-options/#set">-set</a></code> operator to add more information about the images. And also few more montage settings:</p>
 <pre class="im-code"><code>magick montage balloon.gif medical.gif logo: present.gif shading.gif \
         -tile x1  -geometry '90x32+2+2&gt;'  -pointsize 10 \
@@ -354,7 +354,7 @@ rm my_data.*</code></pre>
 <p>Note that to other IM commands the <code>null:</code> image is represented a single pixel transparent image. It is also used as a 'error image' for options like <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> or <code><a href="https://imagemagick.org/command-line-options/#trim">-trim</a></code> which could produce a 'zero' or empty image as a result of the operation.</p>
 <p>This special image cannot be saved and then later used to leave gaps, currently it is only 'special' if given on the command line of <code>magick montage</code>.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>There is no method, at this time to allow montaged images to span multiple rows or columns, as you can in HTML tables. Nor can you generate variable sized rows and columns to best fit the array of images being generated.</p>
+<p>There is no method to allow montaged images to span multiple rows or columns, as you can in HTML tables. Nor can you generate variable sized rows and columns to best fit the array of images being generated.</p>
 <p>If you really need this sort of ability you will need to develop your own montage type of application. If you do develop something, then please contribute, and we'll see about merging it into the existing montage application.</p>
 <p>Some solutions for this includes labeling and framing the image thumbnails yourself and then using either <a href="../layers/#append">Append Images</a> or use a more free form <a href="../layers/#layer_examples">Layering Image</a> technique.</p>
 </aside>
@@ -425,9 +425,9 @@ Resize images after they have all been read in before montage overlays them onto
 <p>As long as any or all of the above setting are defined or reset, before the final 'output filename' argument, montage will use them as you have requested.</p>
 
 <h3 id="reuse">Re-Using Settings for Image Read/Creation</h3>
-<p>Note however that many of these options are also used for other purposes, in either the generation of images or during image processing. But thanks to the 'do things as you see them' command line handling on IM v6, this presents no problem to the <code>magick montage</code> command.</p>
+<p>Note however that many of these options are also used for other purposes, in either the generation of images or during image processing. As options are processed in the order given, this presents no problem to the <code>magick montage</code> command.</p>
 <p>That means you are free to use any of these option settings to read, create, or modify the images being read in, then reset those settings after all the images have been read in or created. The final setting value will be what montage will use for its final processing.</p>
-<p>This was not the case in versions of IM before version 6, in which it was generally impossible to separate image creation settings, from montage settings, without generating intermediate images (such as in the <a href="#image_labels">Image Labels</a> example above).</p>
+
 <p>Here is a practical example of setting reuse. I wanted to make a table of some of the fonts I have been using in these example pages, then reset the settings to other values for the final processing of the images by montage.</p>
 <span id="fonts" class="im-anchor"></span>
 <pre class="im-code"><code>magick montage -pointsize 24 -background Lavender \
@@ -468,7 +468,7 @@ Resize images after they have all been read in before montage overlays them onto
 <dt><code><a href="https://imagemagick.org/command-line-options/#frame"><strong>-frame</strong></a></code></dt>
 <dd>In <code>magick</code> this is an operator used to add a 3D frame border around images, and requires 4 arguments to work correctly (See <a href="../crop/#frame">Convert Frame</a> examples). See <a href="#frame">Frame Decoration</a> for more detail.</dd>
 <dt><code><a href="https://imagemagick.org/command-line-options/#border"><strong>-border</strong></a></code></dt>
-<dd>Sometime around IM v6.1.0 this operator became a special montage option. As such, like the previous frame option it only takes one number as an argument, rather than two arguments as per the <a href="../crop/#border">Convert Border</a>. See <a href="#border">Border Decoration</a> for more detail.</dd>
+<dd>This is a special montage option. As such, like the previous frame option it only takes one number as an argument, rather than two arguments as per the <a href="../crop/#border">Convert Border</a>. See <a href="#border">Border Decoration</a> for more detail.</dd>
 <dt><code><a href="https://imagemagick.org/command-line-options/#shadow"><strong>-shadow</strong></a></code></dt>
 <dd>The <code><a href="https://imagemagick.org/command-line-options/#shadow">-shadow</a></code> option in <code>magick</code> takes an argument which is used to create a soft blurry shadow to which can be place under a second copy of the original image. However in <code>magick montage</code> this is only a Boolean setting that just turns the rectangular shadowing abilities, on and off. See <a href="#shadow">Shadow Decoration</a> for more detail.</dd>
 <dt><code><a href="https://imagemagick.org/command-line-options/#geometry"><strong>-geometry</strong></a></code></dt>
@@ -655,7 +655,7 @@ rm -f  photo_jpeg.png  photo_jpeg_map.shtml</code></pre>
 <figure class="im-figure"><a href="polaroid_overlap.jpg"><img src="polaroid_overlap.jpg" alt="Example output: polaroid_overlap.jpg" loading="lazy"></a></figure>
 <p>The use of <a href="../crop/#extent">extent</a> in the above is used to remove the randomness of image size that <code><a href="https://imagemagick.org/command-line-options/#polaroid">+polaroid</a></code> can produce on different 'runs', giving more control of the final spacing and overlap between images.</p>
 <p>This is a very interesting result, though it should actually be classed as a BUG, as this is not the intended purpose of <code>magick montage</code>. I also would not expect any HTML image mapping to work correctly, without some fixing by the user.</p>
-<p>However a more complex, and user controllable solution for overlapping images is demonstrated using a scripted form of <a href="../layers/#merge">Layer Merging</a>, which is the recommended and more logical solution. See examples in <a href="../layers/#example">Programmed Positioning of Layered Images</a>.</p>
+<p>However a more complex, and user controllable solution for overlapping images is demonstrated using a scripted form of <a href="../layers/#merge">Layer Merging</a>, which is the recommended and more logical solution. See examples in <a href="../layers/#layer_examples">Programmed Positioning of Layered Images</a>.</p>
 
 <h3 id="concatenate">Montage Concatenation Mode</h3>
 <p>As you saw, montage has a special concatenation mode, which can be used to join images together without any extra spaces just like the <code><a href="https://imagemagick.org/command-line-options/#append">-append</a></code> option. I do however recommend you set the <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> option appropriately, so as to direct the appending either horizontally, vertically or in an array.</p>
@@ -694,7 +694,7 @@ rm -f  photo_jpeg.png  photo_jpeg_map.shtml</code></pre>
         -tile x1  -frame 5  -geometry +0+0  montage_geom_0.jpg</code></pre>
 <figure class="im-figure"><a href="montage_geom_0.jpg"><img src="montage_geom_0.jpg" alt="Example output: montage_geom_0.jpg" loading="lazy"></a></figure>
 <p>The 'zero geometry' you specified (that is <code>-geometry 0x0+0+0</code>), has the extra effect of putting montage in a 'concatenation' mode (see above), which is <em>not</em> what we were after in the above.</p>
-<p>For single images it also does not matter if we use a zero <code><a href="https://imagemagick.org/command-line-options/#append">-append</a></code> (and thus concatenation mode). The desired result is what we want, no extra borders. As such a <code>-geometry +0+0</code> is fine if you are only using <code>magick montage</code> to <a href="../annotating/#labeling">add a label to an image</a>.</p>
+<p>For single images it also does not matter if we use a zero <code><a href="https://imagemagick.org/command-line-options/#append">-append</a></code> (and thus concatenation mode). The desired result is what we want, no extra borders. As such a <code>-geometry +0+0</code> is fine if you are only using <code>magick montage</code> to <a href="../annotating/#anno_below">add a label to an image</a>.</p>
 <p>The concatenation mode will however not be invoked if you specify a non-zero geometry 'size' for your images, even though you used a zero offset. This in turn gives us a tricky solution to our original problem.</p>
 <p>What we do a set a geometry image size of <code>1x1</code> but also tell IM, never to shrink images (using a <code>&lt;</code> character) to this size! In other words, never resize an image ever, just use a zero offset, in a non-zero geometry argument.</p>
 <pre class="im-code"><code>magick montage present.gif rose: shading.gif \
@@ -732,9 +732,9 @@ rm -f  photo_jpeg.png  photo_jpeg_map.shtml</code></pre>
 </div>
 <p>Note that when framed, the <code><a href="https://imagemagick.org/command-line-options/#bordercolor">-bordercolor</a></code> setting will be used to fill in the inside the frame, effectively becoming the background color of the image. Also notice that any transparent areas of the image are also set to this color.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>Before version 6.1.4 of IM, what was seen in the transparent areas of images was undefined. In some versions you would see through the framed image to the background color or texture. On others you might get black, or white. In still other versions you would be able to see though all the layers and the final image would be transparent where the original image was transparent. Upgrade NOW if this is a problem for you.</p>
+<p>In very old versions of IM, what was seen in the transparent areas of images was undefined. In some versions you would see through the framed image to the background color or texture. On others you might get black, or white. In still other versions you would be able to see though all the layers and the final image would be transparent where the original image was transparent. Upgrade NOW if this is a problem for you.</p>
 </aside>
-<p>Also new to IM version 6.1.4 is the ability to use a special 1 pixel wide frame. This will basically remove the frame around the image cells completely, but retaining the internal <code><a href="https://imagemagick.org/command-line-options/#bordercolor">-bordercolor</a></code> padding around (and underneath) the image. For example compare a frame of <code>1</code> with the minimal frame width of <code>2</code>.</p>
+<p>You can also use a special 1 pixel wide frame. This will basically remove the frame around the image cells completely, but retaining the internal <code><a href="https://imagemagick.org/command-line-options/#bordercolor">-bordercolor</a></code> padding around (and underneath) the image. For example compare a frame of <code>1</code> with the minimal frame width of <code>2</code>.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick montage font_1.gif  \( recycle.gif -set label recycle \)  medical.gif \

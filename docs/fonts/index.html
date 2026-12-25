@@ -20,7 +20,7 @@ sample: |
 <figure class="im-figure"><a href="font_tile.jpg"><img src="font_tile.jpg" width="320" height="100" alt="Example output: font_tile.jpg" loading="lazy"></a></figure>
 <p>Note that the <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> setting overrides any <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code> color for the <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> operator.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>As of IM v6.3.2 you can specify a tile image using the <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code> setting instead, This usage is however is not recommended as many operators that using the <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code> color will not understand a tiling image, and default to using 'black' instead.</p>
+<p>You can specify a tile image using the <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code> setting instead, This usage is however is not recommended as many operators that using the <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code> color will not understand a tiling image, and default to using 'black' instead.</p>
 </aside>
 <p>The tiling image can be offset relative to the background image origin by specifying a <code><a href="https://imagemagick.org/command-line-options/#origin">-origin</a></code> setting, <em>before</em> you set the <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> image. The image is rolled by the amount specified during its assignment as the fill tile.</p>
 <p id="gradient"><strong>Gradient Font</strong>: The tile used does not have to be small either, but can be the size of the whole canvas.</p>
@@ -173,7 +173,7 @@ sample: |
     -fill white  -stroke white  -strokewidth 1  -annotate +25+65 'Anthony' \
     font_balloon.jpg</code></pre>
 <figure class="im-figure"><a href="font_balloon.jpg"><img src="font_balloon.jpg" width="320" height="100" alt="Example output: font_balloon.jpg" loading="lazy"></a></figure>
-<p id="joined"><strong>Joined Characters</strong>: By using a small negative <a href="../text/#kerning">Character Space Kerning</a> setting (adding IM v6.4.7-10) and drawing the font twice (such as in the previous example), you can cause all the characters in a 'thick' font join together, so as to produce an interesting variation.</p>
+<p id="joined"><strong>Joined Characters</strong>: By using a small negative <a href="../text/#kerning">Character Space Kerning</a> setting and drawing the font twice (such as in the previous example), you can cause all the characters in a 'thick' font join together, so as to produce an interesting variation.</p>
 <pre class="im-code"><code>magick -size 320x100 xc:lightblue -font Candice -pointsize 72 \
         -kerning -6  -strokewidth 4 -fill white \
         -stroke black   -annotate +28+68 Anthony \
@@ -230,7 +230,7 @@ sample: |
         -background lightblue -flatten  -trim +repage  font_shadow_soft.jpg</code></pre>
 <figure class="im-figure"><a href="font_shadow_soft.jpg"><img src="font_shadow_soft.jpg" alt="Example output: font_shadow_soft.jpg" loading="lazy"></a></figure>
 <p>For more information about the <code><a href="https://imagemagick.org/command-line-options/#shadow">-shadow</a></code> operator, see <a href="../blur/#shadow">Generating Shadows</a>.</p>
-<p>As of IM v6.3.1, the <code><a href="../montage/">montage</a></code> command can also generate soft 'shaped' shadows of images containing transparency. This means you can shadow a <code><a href="../text/#label">label:</a></code> image very easily.</p>
+<p>The <code><a href="../montage/">montage</a></code> command can also generate soft 'shaped' shadows of images containing transparency. This means you can shadow a <code><a href="../text/#label">label:</a></code> image very easily.</p>
 <pre class="im-code"><code>montage -background none -fill white -font Candice \
         -pointsize 72 label:'Anthony' +set label \
         -shadow  -background lightblue -geometry +5+5 \
@@ -277,7 +277,7 @@ sample: |
 <figure class="im-figure"><a href="font_beveled.jpg"><img src="font_beveled.jpg" width="320" height="100" alt="Example output: font_beveled.jpg" loading="lazy"></a></figure>
 <p>This is much nicer than the stamped font, but shade will only generate grey-scale images. On the other hand, there are a lot of methods which can replace the grey scale of the above result with whatever colors you need.</p>
 <p>The biggest problem with using shade to 'bevel' a font is that the thickness of the bevel is not readily adjustable. It is basically fixed to an approximately 5 pixel thickness, regardless of the font size used.</p>
-<p id="conical"><strong>Conical Font</strong>: By using the new <a href="../morphology/#distance">Morphology Distance Method</a> (as of IM v6.6.2) combined with the <a href="../transform/#shade">Shade Operator</a> you can make the whole font look like it is a 3 dimensional mountain ridge.</p>
+<p id="conical"><strong>Conical Font</strong>: By using the new <a href="../morphology/#distance">Morphology Distance Method</a> combined with the <a href="../transform/#shade">Shade Operator</a> you can make the whole font look like it is a 3 dimensional mountain ridge.</p>
 <p>This does requires some special handling of the anti-aliasing pixels as per <a href="../morphology/#distance_anti-alias">Distance with an Anti-aliased Shape</a>, but the result is a cone shaped mountain-like font.</p>
 <pre class="im-code"><code>magick -size 320x100 xc:black -font Candice -pointsize 72 \
         -fill white   -annotate +25+65 'Anthony' \
@@ -435,7 +435,7 @@ magick composite trans_stamp3.png   plasma_background.jpg  mask_result3.jpg</cod
 <figure class="im-figure"><a href="colorful_arc.jpg"><img src="colorful_arc.jpg" alt="Example output: colorful_arc.jpg" loading="lazy"></a></figure>
 <p>The complex command above is laid out so as to perform each major image processing step on separate lines.</p>
 <p>First the text image is created. Then a <a href="../canvas/#two_point_gradients">Two Point Gradient</a> is generated as a color overlay. Other coloring methods such as <a href="../canvas/#random_blur">Blurred Random Images</a>, <a href="../canvas/#plasma_fractal">Fractal Plasma</a>, or <a href="../canvas/#tile">Tiled Canvases</a> could also have been used.</p>
-<p>The color overlay then used to color the text using the <a href="../compose/#in">In</a> Alpha Composition operator. The colored text is then distorted using an <a href="../distorts/#arc">Arc Distortion</a>, and finally a <a href="../blur/#shadow">Shadow</a> is generated and <a href="../layers/#merge">Layer Merged</a> under the text. That last method also <a href="../masking/#remove">Removes the Transparency</a>, replacing it with white, before saving to JPEG.</p>
+<p>The color overlay then used to color the text using the <a href="../compose/#duff-porter">In</a> Alpha Composition operator. The colored text is then distorted using an <a href="../distorts/#arc">Arc Distortion</a>, and finally a <a href="../blur/#shadow">Shadow</a> is generated and <a href="../layers/#merge">Layer Merged</a> under the text. That last method also <a href="../masking/#remove">Removes the Transparency</a>, replacing it with white, before saving to JPEG.</p>
 <p>For more information on such complex image processing see, <a href="../basics/#complex">Complex Image Processing and Debugging</a>.</p>
 
 <h3 id="neon">Neon Sign</h3>

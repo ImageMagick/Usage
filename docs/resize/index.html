@@ -46,7 +46,7 @@ magick terminal.gif  -resize 64x64\&gt;  shrink_terminal.gif</code></pre>
 <aside class="im-note im-note-warning" aria-label="Version note">
 <p>The Only Enlarge Flag (<code>&lt;</code> flag) is a special character in both UNIX Shell and in Windows batch scripts, and you will need to escape that character (using backslash <code>\&lt;</code> in shell, and <code>^&lt;</code> in Windows batch). It is also special in HTML web pages, so PHP scripts also may need some special handling.</p>
 </aside>
-<p id="fill"><strong>Fill Area Flag (<code>^</code> flag)</strong><br> As of IM v6.3.8-3 IM now has a new geometry option flag <code>^</code> which is used to resize the image based on the smallest fitting dimension. That is, the image is resized to completely fill (and even overflow) the pixel area given.</p>
+<p id="fill"><strong>Fill Area Flag (<code>^</code> flag)</strong><br> The <code>^</code> flag is used to resize the image based on the smallest fitting dimension. That is, the image is resized to completely fill (and even overflow) the pixel area given.</p>
 <pre class="im-code"><code>magick dragon_sm.gif    -resize 64x64^  fill_dragon.gif
 magick terminal.gif  -resize 64x64^  fill_terminal.gif</code></pre>
 <figure class="im-figure"><a href="dragon_sm.gif"><img src="dragon_sm.gif" alt="Example output: dragon_sm.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="fill_dragon.gif"><img src="fill_dragon.gif" alt="Example output: fill_dragon.gif" loading="lazy"></a> <a href="../images/terminal.gif"><img src="../images/terminal.gif" alt="Example output: terminal.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="fill_terminal.gif"><img src="fill_terminal.gif" alt="Example output: fill_terminal.gif" loading="lazy"></a></figure>
@@ -58,9 +58,6 @@ magick terminal.gif    -resize 64x64^ \
         -gravity center -extent 64x64  fill_crop_terminal.gif</code></pre>
 <figure class="im-figure"><a href="dragon_sm.gif"><img src="dragon_sm.gif" alt="Example output: dragon_sm.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="fill_crop_dragon.gif"><img src="fill_crop_dragon.gif" alt="Example output: fill_crop_dragon.gif" loading="lazy"></a> <a href="../images/terminal.gif"><img src="../images/terminal.gif" alt="Example output: terminal.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="fill_crop_terminal.gif"><img src="fill_crop_terminal.gif" alt="Example output: fill_crop_terminal.gif" loading="lazy"></a></figure>
 <p>Also <code><a href="https://imagemagick.org/command-line-options/#extent">-extent</a></code> can be used to pad out images that use the normal resize (with a <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color setting). See <a href="../thumbnails/#fit_summery">Thumbnails, Fit to a Given Space Summary</a>, for more on this type of operation.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Remember this requires IM v6.3.8-3 or greater to make use of it. Otherwise use the older <a href="#space_fill">Resizing to Fill a Given Space</a> technique below.</p>
-</aside>
 <aside class="im-note im-note-warning" aria-label="Version note">
 <p>The Fill Area Flag (<code>^</code> flag) is a special character in Windows batch scripts and you will need to escape that character by doubling it. For example <code>^^</code>, or it will not work. See <a href="../windows/">Windows Batch Scripting</a> for this and other windowing particularities.</p>
 </aside>
@@ -96,9 +93,6 @@ magick terminal.gif  -resize 4096@  pixel_terminal.gif</code></pre>
 magick terminal.gif'[64x64]'  read_terminal.gif</code></pre>
 <figure class="im-figure"><a href="dragon_sm.gif"><img src="dragon_sm.gif" alt="Example output: dragon_sm.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="pixel_dragon.gif"><img src="pixel_dragon.gif" alt="Example output: pixel_dragon.gif" loading="lazy"></a> <a href="../images/terminal.gif"><img src="../images/terminal.gif" alt="Example output: terminal.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="pixel_terminal.gif"><img src="pixel_terminal.gif" alt="Example output: pixel_terminal.gif" loading="lazy"></a></figure>
 <p>The only problem with this technique is that no special resize options can be used, during the image read process.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Resize and transparency posed a problem for ImageMagick before v6.2.4, producing a black halo effect around light colored objects on transparency. This was researched and finally fixed from that version onward. For more detail of this old bug see <a href="../bugs/resize_halo/">Resize Halo Bug</a></p>
-</aside>
 
 <h2 id="other">Other Resize Operators</h2>
 
@@ -121,7 +115,7 @@ magick terminal.gif'[64x64]'  read_terminal.gif</code></pre>
 <p>However for thumbnails of JPEG images, you can limit the size of the image read in from disk using the special option "<code>-define jpeg:size=</code>{size}" setting. See <a href="../formats/#jpg_read">Reading JPEG Images</a> for more details. As such this speed improvement is rarely needed for JPEG in thumbnail generation, though profile stripping is still very important.</p>
 <p>For other image formats, such as TIFF, both profile stripping and speed improvement is still vitally important. As such it is still the recommended way to resize images for thumbnail creation.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.5.4-7 the <code><a href="https://imagemagick.org/command-line-options/#thumbnail">-thumbnail</a></code> would strip <em>all</em> profiles from the image, including the ICC color profiles. From this version onward the color profiles will be preserved. If the color profile is not wanted then <code><a href="https://imagemagick.org/command-line-options/#strip">-strip</a></code> all profiles.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#thumbnail">-thumbnail</a></code> operator keeps the color profile of the image. If you do not want it, <code><a href="https://imagemagick.org/command-line-options/#strip">-strip</a></code> all profiles.</p>
 </aside>
 
 <h3 id="resample">Resample - Changing an image's resolution</h3>
@@ -160,9 +154,6 @@ magick pattern:gray50 -scale 36 scale_gray_mag.gif</code></pre>
 <figure class="im-figure"><a href="../images/rose.gif"><img src="../images/rose.gif" alt="Example output: rose.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="rose_pixelated.gif"><img src="rose_pixelated.gif" alt="Example output: rose_pixelated.gif" loading="lazy"></a></figure>
 <p>You can use a mask to combine the above pixelated image with the original image, so as to 'hide' a much smaller 'naughty' bit present in the original image. See the <a href="../photos/#anonymity">Protect Someones Anonymity</a> example for a demonstration of using this technique.</p>
 <p>The algorithm is also designed to loop over rows of pixels then columns, which is inverted to that of <code><a href="https://imagemagick.org/command-line-options/#resize">-resize</a></code>. This may allow <code><a href="https://imagemagick.org/command-line-options/#scale">-scale</a></code> to handle a "<a href="../files/#mpc"><code>mpc:</code></a>" disk cached image better.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Up until IM v6.4.7 the <code><a href="https://imagemagick.org/command-line-options/#scale">-scale</a></code> still contained the old <a href="../bugs/resize_halo/">Resize Halo Bug</a>.</p>
-</aside>
 <h4 id="pixel_mixing">Scale Internals (pixel mixing)...</h4>
 <p>In many ways the <a href="#scale">Scale Operator</a> is similar to the normal <a href="#resize">Resize Operator</a>, but using a <code><a href="../filter/#box">Box</a></code> <a href="../filter">Resampling Filter</a>. However it actually uses a completely different algorithm that is slightly more accurate in its results than that produced by a <a href="../filter/#box">Box Filter</a>.</p>
 <p>The way the Box Filter works is to simply average any pixel (sample) that falls within the filters 'support window' (See <a href="../filter/#support">Filter Support Expert Control</a>. This means that when shrinking an image by a very small amount, a Box filtered Resize will only produce either exact pixel values, or a perfectly averaged pixel value.</p>
@@ -223,12 +214,12 @@ magick line_orig.gif  -sample 50x20  line_sample.gif</code></pre>
 <figure class="im-figure"><a href="line_orig.gif"><img src="line_orig.gif" alt="Example output: line_orig.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="line_sample.gif"><img src="line_sample.gif" alt="Example output: line_sample.gif" loading="lazy"></a></figure>
 <p>This is a typical effect your get with image sampling, and is known as a sever <a href="../filter/#aliasing">Aliasing</a> effect.</p>
 <h4 id="sample_offset">Offset of the Sampled Pixel</h4>
-<p>As of IM v6.8.4-7, the exact pixel being sampled in each sampling sub-region, is now defined as being the pixel at the mid-point of each region (or top-left center pixel if the sub-region is an even number of pixels). That means if you make a single pixel sample of an image, you will get the middle pixel of the image.</p>
+<p>The exact pixel being sampled in each sampling sub-region, is the pixel at the mid-point of each region (or top-left center pixel if the sub-region is an even number of pixels). That means if you make a single pixel sample of an image, you will get the middle pixel of the image.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.8.4-7 the pixel selected was the top-left pixel of each region. However there are reports of some version where this may have been the bottom-right, or it may have even been slightly variable due to bugs.</p>
+<p>Releases before 6.8.4-7 selected the top-left pixel of each region instead.</p>
 </aside>
 <p>This type of information is especially useful for images that being reduced by an integer division of the original image size. Such as when you are creating or sampling a pixelated image, or <a href="../video/#deinterlace">De-interlacing a Video Frames</a>.</p>
-<p>Also as of that version you can control exactly which pixel in each sub-region is selected using the <a href="../basics/#define">define</a> "<code>sample:offset</code>, which takes one or two percentage value(s) (<code>50</code> by default for mid-point).</p>
+<p>You can also control exactly which pixel in each sub-region is selected using the <a href="../basics/#define">define</a> "<code>sample:offset</code>, which takes one or two percentage value(s) (<code>50</code> by default for mid-point).</p>
 <p>Note a percentage is used as the in the general case the 'sampling sub-regions' may not align with pixel bounds. That is, why it is a percentage is needed and not a 'pixel offset'. However if the image size is nicely divisible by the number of samples then you can easily calculate exactly which pixel you want from each sub-region.</p>
 <p>For example if an image sampled so that you have 5 pixel sub regions, then (For example, sampling an image that has 100 pixel across, down to 20 pixel samples), then you can use a sampling offset percentage in the range 0 to 19.9 to select the first pixel in each region, 20.1 to 39.9 for second, and so on. In other words you can use a percentage value of either 10,30,50,70 and 90 to exactly specify exactly which pixel you want from each constant sized sampling region.</p>
 <p>For more on sampling offsets see the IM Forum discussion <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?f=3&amp;t=23101">Sample Points</a>.</p>
@@ -240,10 +231,12 @@ magick line_orig.gif  -sample 50x20  line_sample.gif</code></pre>
 <figure class="im-figure"><a href="scale_crosshatch.gif"><img src="scale_crosshatch.gif" width="64" height="64" alt="Example output: scale_crosshatch.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="magnify_crosshatch.gif"><img src="magnify_crosshatch.gif" width="64" height="64" alt="Example output: magnify_crosshatch.gif" loading="lazy"></a></figure>
 <p>Note the <a href="../misc/#virtual-pixel">Virtual Pixel</a> setting was used to ensure that magnify understood that this specific image 'wraps around' the image edges.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.8.4-10 magnify was just a wrapper around resize to double the size of the image. Not very useful and rarely used. Using "Pixel Scaling" makes this option a lot more useful. See IM Users forum on <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?f=1&amp;t=23046">Pixel Scaling</a> for more information.</p>
+<p>You can select other pixel scaling algorithms using the define <code>magnify:method</code>. The choices are <code>eagle2x</code>, <code>eagle3x</code>, <code>eagle3xb</code>, <code>epbx2x</code>, <code>fish2x</code>, <code>hq2x</code>, <code>scale2x</code> (the default), <code>scale3x</code>, and <code>xbr2x</code>. The methods with a '3' triple the size of the image. For example:</p>
+<pre class="im-code"><code>magick icon.png -define magnify:method=xbr2x -magnify  icon_2x.png</code></pre>
+<p>See IM Users forum on <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?f=1&amp;t=23046">Pixel Scaling</a> for more information.</p>
 </aside>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>A "Minify()" function is also often available in APIs that halve the size of images but is just a wrapper around resize. However <code>-minify</code> is not available from the command line API, at least not at the time of writing.</p>
+<p>A "Minify()" function is also often available in APIs that halve the size of images but is just a wrapper around resize. However <code>-minify</code> is not available from the command line.</p>
 </aside>
 
 <h3 id="adaptive-resize">Adaptive Resize - Small resizes without blurring</h3>
@@ -282,7 +275,7 @@ magick line_orig2.gif  -adaptive-resize 80x80  line_adaptive.gif</code></pre>
 <p>Just as <a href="#sample">Sampling</a> an image resizes by directly removing or duplicating whole columns and rows from an image, the special IM operator <code><a href="https://imagemagick.org/command-line-options/#liquid-rescale">-liquid-rescale</a></code> also removes or duplicates columns and rows of pixels from an image to reduce/enlarge an image. The difference is that it tries to do so in a more intelligent manner.</p>
 <p>Firstly, instead of removing a simple line of pixels, it removes a '<em>seam</em>' of pixels. That is, the column (or row) that could zig-zag through the image, at angles up to 45 degrees.</p>
 <p>Secondly it tries to remove seams that have the '<em>least importance</em>' in terms of the image's contents. How it selects this is in terms of the image's energy, or more simply, the amount of color changes a particular 'seam' involves. The 'seam' with the least amount of changes will be removed first, followed by higher 'energy' seams, until the image is the size desired.</p>
-<p>For more detailed information of liquid resizing and seam carving see, <a href="http://en.wikipedia.org/wiki/Seam_carving">Wikipedia: Seam Carving</a>, the <a href="http://www.youtube.com/watch?v=vIFCV2spKtg">YouTube Video Demo</a>, and the <a href="http://www.faculty.idc.ac.il/arik/imret.pdf">PDF paper: Seam Carving for Content-Aware Image Resizing</a>.</p>
+<p>For more detailed information of liquid resizing and seam carving see, <a href="https://en.wikipedia.org/wiki/Seam_carving">Wikipedia: Seam Carving</a>, the <a href="http://www.youtube.com/watch?v=vIFCV2spKtg">YouTube Video Demo</a>, and the <a href="http://www.faculty.idc.ac.il/arik/imret.pdf">PDF paper: Seam Carving for Content-Aware Image Resizing</a>.</p>
 <p>Here for example is the IM logo as it is resized smaller using the IM <code><a href="https://imagemagick.org/command-line-options/#liquid-rescale">-liquid-rescale</a></code> operator.</p>
 <pre class="im-code"><code>magick logo: -resize 50% -trim +repage  logo_trimmed.jpg
 magick logo_trimmed.jpg  -liquid-rescale 75x100%\!  logo_lqr.jpg
@@ -315,9 +308,9 @@ magick logo_trimmed.jpg  -sample 75x100%\!  logo_sample.jpg</code></pre>
 <p>As a 'seam' can zig-zag through the image, the seams, can and often appear to go around complex objects, removing the space between the objects before attempting to compressing the objects themselves. Note for example how the word 'Image' in the above demonstration appears to get shoved under the other letters in the title without too much distortion. However this side to side movement limited to 45 degree angles.</p>
 <p>For images with 'busy' backgrounds, and less 'busy' foreground objects such as photos containing peoples faces, the energy function can assume that the foreground object is less important that the background. This results in some serious detrimental side effects, that may require human intervention to resolve.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Liquid Rescaling, is currently a highly experimental operation added for IM v6.3.8-4. It requires the "<a href="http://liblqr.wikidot.com/">liblqr</a>" delegate library to be installed before it will work for you.</p>
-<p>At this time no expert user controls have been provided. Controls such as to modify the content energy function used, or use a user provided preservation/removal filter (adjusting that energy function), or access to the intermediate seam carved images, and functions that the library also provides. It is assumed that such controls will be provided in sometime in the future, as users demand them, and we get more internal control of the library functions.</p>
-<p><strong>WARNING</strong> Do not expect this to remain, exactly as it is currently implemented. It is highly experimental, and is expected to change and expand in functionality.</p>
+<p>Liquid Rescaling requires the "<a href="http://liblqr.wikidot.com/">liblqr</a>" delegate library. Use <code>magick -version</code>, and look for <code>lqr</code> in the list of delegates, to check that your ImageMagick was built with it.</p>
+<p>The full form of the argument is <code><var>width</var>x<var>height</var>+<var>delta_x</var>+<var>rigidity</var></code>. The <code>delta_x</code> value is the maximum sideways step of a seam (0 gives straight seams), while <code>rigidity</code> is a bias toward straighter seams. The operator does not provide access to the other controls of the library, such as the energy function, or masks that preserve or remove parts of the image.</p>
+
 </aside>
 
 <h3 id="distort"><span id="affine"></span>Distort Resize - free-form resizing</h3>
@@ -325,7 +318,7 @@ magick logo_trimmed.jpg  -sample 75x100%\!  logo_sample.jpg</code></pre>
 <p>This has two effects. First when resizing to a very small size the X scale may not exactly match the Y scale of the resulting image (a slightly different aspect ratio). This difference is minor, and unless you get very small it is usually not noticeable.</p>
 <p>The other effect is that you cannot resize an image to fit an area that contains a partial pixel edge, which can be important in further processing, such image overlays.</p>
 <p>It also means you cannot use resize to just shift (translate) an image half a pixel to the right (without actual resize) even though the algorithm could quite easily do this.</p>
-<p>With IM v6.3.6 the <a href="../distorts/#distort">General Distortion Operator</a> <code><a href="https://imagemagick.org/command-line-options/#distort">-distort</a></code> will let you do this and more, using its <a href="../distorts/#srt">Scale-Rotate-Translate</a> distortion method. You can also do this using an <a href="../distorts/#affine">Affine</a> distortion based on movements of control points.</p>
+<p>The <a href="../distorts/#distort">General Distortion Operator</a> <code><a href="https://imagemagick.org/command-line-options/#distort">-distort</a></code> will let you do this and more, using its <a href="../distorts/#srt">Scale-Rotate-Translate</a> distortion method. You can also do this using an <a href="../distorts/#affine">Affine</a> distortion based on movements of control points.</p>
 <p>Note however that because the edge of the image can contain partial pixels, the final image will probably be 2 to 3 pixels larger than you probably would expect. The extra surrounding pixels will be mixed according to the current <a href="../misc/#virtual-pixel">Virtual Pixel</a> setting, which you typically set to be transparent.</p>
 <p>For example, here I resize the rose image to 90% (<code>.9</code>) of its original size, without rotation (<code>0</code>), shrinking it around the center of the image (the default control point if not specified):</p>
 <div class="im-example">
@@ -360,12 +353,12 @@ magick logo_trimmed.jpg  -sample 75x100%\!  logo_sample.jpg</code></pre>
 <p>Technically, image resizing is a simplified form of <a href="../distorts">Image Distortion</a>, both of which are techniques of image resampling. It's very fast 2-pass filtering technique, is limited to orthogonally aligned pixel scaling, and an integer number of pixels in the final result.</p>
 </aside>
 <p><strong>Affine, Transform</strong></p>
-<p>As of IM v6.4.2-8 the older <code><a href="https://imagemagick.org/command-line-options/#affine">-affine</a></code> setting used with either <code><a href="https://imagemagick.org/command-line-options/#transform">-transform</a></code> or <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> operators, provide a similar free-form resize capability. However in reality it is equivalent to a calling <code><a href="https://imagemagick.org/command-line-options/#distort">+distort</a></code> with an <code><a href="../distorts/#affine_projection">AffineProjection</a></code> distortion method. As such all the previous Distort notes apply.</p>
+<p>The older <code><a href="https://imagemagick.org/command-line-options/#affine">-affine</a></code> setting used with either <code><a href="https://imagemagick.org/command-line-options/#transform">-transform</a></code> or <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> operators, provide a similar free-form resize capability. However in reality it is equivalent to a calling <code><a href="https://imagemagick.org/command-line-options/#distort">+distort</a></code> with an <code><a href="../distorts/#affine_projection">AffineProjection</a></code> distortion method. As such all the previous Distort notes apply.</p>
 <p>It does require more mathematics making it hard for the typical user to use. Generally you are better off using the above distortion method, which provides a number of alternative methods of specifying the affine distortion to be applied.</p>
 
 <h3 id="distort_resize">Distort vs Resize</h3>
 <p>If you actually want to do a direct comparison between using <a href="../distorts/#distort">Distort</a> vs <a href="#resize">Resize</a> you will need to specifically limit the distortion of the image, so as to exactly match the resized image you care comparing it to. This is not a simple task.</p>
-<p>To make this easier a special <a href="../distorts/#resize">Resize Distortion Method</a> was added to IM v6.6.9-2.</p>
+<p>To make this easier a special <a href="../distorts/#resize">Resize Distortion Method</a> is available.</p>
 <p>Here for example I greatly enlarge the built-in <code>rose:</code> using a fast <a href="#resize">Resize</a>, and then using <a href="../distorts/#distort">Distort</a>:</p>
 <pre class="im-code"><code>magick rose: -filter Lanczos -resize 300x rose_resize.png
 
@@ -387,8 +380,8 @@ magick rose: -filter Lanczos -distort Resize 300x rose_distort.png</code></pre>
 <h3 id="resize_colorspace">Resizing with Colorspace Correction</h3>
 <p>While resize works very well, most people do not use it correctly. Even I normally just use resize directly on images, as is, and thus technically I resize images incorrectly.</p>
 <p>Images are typically stored using a non-linear "sRGB" colorspace, or with gamma correction. See <a href="../color_basics/#perception">Human Color Perception</a> for details. But resize (like most other image processing operators) is a mathematically linear processor, that assumes that image values directly represent a linear color brightness.</p>
-<p>The colorspace "sRGB" is basically contains a gamma correction of roughly 2.2. Actually it is more complex than that involving two separate curves. See <a href="http://en.wikipedia.org/wiki/SRGB">wikipedia, sRGB</a> and <a href="http://www.w3.org/Graphics/Color/sRGB.html">W3org, sRGB the Default Colorspace of the Internet</a>.</p>
-<p>As of version 6.7.5 ImageMagick follows this convention and defines the default colorspace of images (at least for most image file formats) to be sRGB. This means we simply need to use the <code><a href="https://imagemagick.org/command-line-options/#colorspace">-colorspace</a></code> to transform the image to a linear space before doing the resize.</p>
+<p>The colorspace "sRGB" is basically contains a gamma correction of roughly 2.2. Actually it is more complex than that involving two separate curves. See <a href="https://en.wikipedia.org/wiki/SRGB">wikipedia, sRGB</a> and <a href="http://www.w3.org/Graphics/Color/sRGB.html">W3org, sRGB the Default Colorspace of the Internet</a>.</p>
+<p>ImageMagick follows this convention and defines the default colorspace of images (at least for most image file formats) to be sRGB. This means we simply need to use the <code><a href="https://imagemagick.org/command-line-options/#colorspace">-colorspace</a></code> to transform the image to a linear space before doing the resize.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>Using color correction on a low-quality Q8 version of IM (see <a href="../basics/#quality">Quality</a>) is not recommended due to the loss of precision such a low memory quality provides.</p>
 </aside>
@@ -405,11 +398,9 @@ magick rose: -filter Lanczos -distort Resize 300x rose_distort.png</code></pre>
 <p>Also see <a href="../color_basics/#processing">Color Processing Real Images</a> and <a href="../draw/#colorspace">Drawing with Gamma and Colorspace Correction</a>.</p>
 <p>The same correct colorspace handling also applies to the use of distort (elliptical filter), image blurring, and can have great effects on image quantization, dithering and ordered dithering. This is looked at in detail in resampling filters.</p>
 <p>Warning: RGB colorspace may produce clipping problems along edges involving strong primary color changes (not just between black and white). See the next section.</p>
-<p>In versions of IM older than v6.7.5, in which the default input colorspace was <code>RGB</code>. The <code>sRGB</code> colorspace actually meant "converted from sRGB to linear-RGB". The result was the two labels were swapped! <em>Weird but true</em>.</p>
-<p>Because of this older versions of ImageMagick would need to do the above colorspace correction with those colorspace names swapped. Like this:</p>
-<pre class="im-code"><code>magick earth_lights_4800.tif -colorspace sRGB \
-        -resize 500  -colorspace RGB  earth_lights_colorspace.png</code></pre>
-<p class="text-center"><strong>*** This example is depreciated ***</strong></p>
+
+
+<p class="text-center"><strong>*** This example is deprecated ***</strong></p>
 <p>Note that the <code>-colorspace RGB</code> operation was not actually needed, as it was automatically performed when saving to PNG image file format.</p>
 <p>The above was developed from an IM Forum Discussion <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?f=1&amp;t=17926">Correct Resize</a>.</p>
 <h4 id="resize_gamma">Resize with Gamma Correction</h4>
@@ -419,7 +410,7 @@ magick rose: -filter Lanczos -distort Resize 300x rose_distort.png</code></pre>
 <figure class="im-figure"><a href="earth_lights_gamma.png"><img src="earth_lights_gamma.png" alt="Text output: earth_lights_gamma.png" loading="lazy"></a></figure>
 <p>An alternative to the gamma inverse operation <code>-gamma 0.454545</code> is to use <code>-evaluate POW 2.2</code>.</p>
 <p>Note that gamma correction is only a rough match to properly converting images from/to sRGB colorspace, but it is so close that you would be hard pressed to see any difference between colorspace vs gamma correction.</p>
-<p>Gamma correction also does not play around with the IMv7 RGB/sRGB colorspace settings, so may be a better choice when the exact version may be unknown.</p>
+<p>Gamma correction also does not change the colorspace settings of the image, so it works the same way in all versions of ImageMagick.</p>
 <p>You may also like to look at the <code><a href="https://imagemagick.org/command-line-options/#auto-gamma">-auto-gamma</a></code> operator, which tries to adjust the image, do as to produce equal amounts of light and dark areas (assuming the image is in a linear colorspace).</p>
 
 <h3 id="resize_lab">Resizing in LAB colorspace</h3>
@@ -427,11 +418,6 @@ magick rose: -filter Lanczos -distort Resize 300x rose_distort.png</code></pre>
 <p>The LAB colorspace is not only a linear colorspace, but was designed so that intensity (L channel) is separated from two color channels (A<sup>*</sup> and B<sup>*</sup> channels). That means that if any one of the channels becomes clipped, it does not generate color skew.</p>
 <p>It also means that generally none of the channels are actually close to clip limits unless you specifically deal with pure black and white images, which is uncommon in real life images.</p>
 <p>As such by processing images using LAB colorspace, actually works better, and avoids clipping and color skew, that you may get when using an RGB or XYZ colorspace.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.7.8-2 LAB values for A* and B* channels was stored using signed integers, stored in an unsigned integer memory space. This created a discontinuity between negative and positive values, that did not allow normal processing to work, only image format conversions.</p>
-<p>This meant that in older versions of IM, image processing in LAB colorspace did not work, especially when a color involving both positive to negative values were involved. That when working with colors that change between blue-yellow and red-green.</p>
-<p>After this release the values were stored internally using a 50% bias, which removed that discontinuity, and thus allowing linear operations to work as expected.</p>
-</aside>
 <p>For resize involving 'sharpening' resampling filters (very commonly used), using Lab colorspace will also moderate extreme intensity changes, that can generate overly strong (and range clipped) <a href="../filter/#ringing">Ringing Artifacts</a>, in the primary RGB colors.</p>
 <p>For example:</p>
 <pre class="im-code"><code>magick rose: -colorspace RGB  -filter Lanczos  -distort resize 300x \
@@ -450,7 +436,7 @@ magick rose: -colorspace LAB  -filter Lanczos  -distort resize 300x \
 <p>The result is a far better resized image, with a more appropriate sharpening effect from the filter. Simply by separating intensity from color.</p>
 
 <h3 id="resize_luv">Resize using LUV colorspace</h3>
-<p>As of IM v6.7.8-8 IM also implements a closely related colorspace LUV. They both designed to be perceptually uniform (linear), and even share the same critical intensity 'L' or 'Lightness' channel results, though calculate the color channels differently.</p>
+<p>IM also implements a closely related colorspace LUV. They both designed to be perceptually uniform (linear), and even share the same critical intensity 'L' or 'Lightness' channel results, though calculate the color channels differently.</p>
 <p>The main difference is that LUV color axis were adjusted so as to have perceptually equal color deltas (color differences), which results in a slightly different color scale to LAB colorspace, though intensity remains the same between the two. See <a href="http://wikipedia.org/wiki/Adams_chromatic_valence_color_space">Adams chromatic valence color space</a>.</p>
 <p>The results for resizes between LAB and LUV is practically identical.</p>
 <pre class="im-code"><code>magick rose: -colorspace LUV  -filter Lanczos  -distort resize 300x \
@@ -479,18 +465,18 @@ magick rose: -colorspace LAB  -filter Lanczos  -distort resize 300x \
 <pre class="im-code"><code>magick rose: -colorspace RGB  -filter Lanczos  -resize 200x \
         -colorspace sRGB rose_resize_RGB.png
 magick rose: -colorspace RGB  -filter Lanczos  -distort resize 200x \
-        -colorspace sRGB rose_distort_RGB.png
+        -colorspace sRGB rose_distort_cyl.png
 magick rose: -colorspace RGB   +sigmoidal-contrast 6.5,50% \
         -filter Lanczos  -distort resize 200x \
         -sigmoidal-contrast 6.5,50% -colorspace sRGB  rose_sigmoidal_RGB.png</code></pre>
 <div class="im-figrow">
   <div><a href="rose_resize_RGB.png"><img src="rose_resize_RGB.png" alt="Example output: rose_resize_RGB.png" loading="lazy"></a><br> Resize (normal linear)</div>
-  <div><a href="rose_distort_RGB.png"><img src="rose_distort_RGB.png" alt="Example output: rose_distort_RGB.png" loading="lazy"></a><br> Distort (cylindrical)</div>
+  <div><a href="rose_distort_cyl.png"><img src="rose_distort_cyl.png" alt="Example output: rose_distort_cyl.png" loading="lazy"></a><br> Distort (cylindrical)</div>
   <div><a href="rose_sigmoidal_RGB.png"><img src="rose_sigmoidal_RGB.png" alt="Example output: rose_sigmoidal_RGB.png" loading="lazy"></a><br> Sigmoidal Variation</div>
 </div>
 <p>Essentially what the final example in the above does is to decrease the contrast of the image, compressing mid-tone greys into a tighter linear range, while bringing the extreme values further from the clipping edges, before resizing. It then removes that modification afterward. This in turn de-emphases the extreme effects of color values, while still allowing the filter to process the mid-tones, in a linear fashion, so as to reduce color distortions.</p>
 <p>In many ways this is similar to resizing images in the default non-linear sRGB colorspace (which is a far too common practice), but works equally well for both bright and dark ringing artifacts. That is, it is symmetrical over the whole range of color values, where as resizing in sRGB colorspace works only from the lower dark end of the color range (blue and green values in the above). That is, it is a much more controlled technique.</p>
-<p>It has also been commented that this sigmoidal variation may only work well for enlargements. Also try different values for the sigmoidal contrast intensity (6.5 in the above) for different images.</p>
+<p>It has also been commented that this sigmoidal variation may only work well for enlargements. Also try different values for the sigmoidal contrast intensity for different images.</p>
 <p>Remember, just as with every resize technique, the results are highly subjective, and may not be good for all image types.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>Sigmoidal transform essentially generates a special DIY non-linear colorspace, that builds on the previous results that was obtained when using a non-linear perceptual colorspace (sRGB).</p>
@@ -499,7 +485,7 @@ magick rose: -colorspace RGB   +sigmoidal-contrast 6.5,50% \
 </aside>
 
 <h3 id="resize_unsharp">Unsharpened Resizing (USM) — Photoshop Resize Technique</h3>
-<p>Often resizing images (either smaller or larger) adds some fuzziness (<a href="../filter/#blurring">Blurring Artifacts</a> to the image. Because of this many people like to play around with the various filters (see <a href="../filter/">Resampling Filters</a>), to try and make the results sharper. But this can add other <a href="#artifacts">Resize Artifacts</a> to the image results.</p>
+<p>Often resizing images (either smaller or larger) adds some fuzziness (<a href="../filter/#blurring">Blurring Artifacts</a> to the image. Because of this many people like to play around with the various filters (see <a href="../filter/">Resampling Filters</a>), to try and make the results sharper. But this can add other <a href="../filter/#artifacts">Resize Artifacts</a> to the image results.</p>
 <p>One method that is commonly used is to sharpen the image after resizing. Typically this is done using the special and weirdly named, <a href="../blur/#unsharp">Unsharp Operation</a>, which contains even more controls to control the quality of the results.</p>
 <p>For example, let's 'unsharp' the results of the very blurry '<a href="../filter/#spline">Spline</a>' filtered image:</p>
 <pre class="im-code"><code>magick logo: -filter spline -resize 150x logo_spline.png
@@ -521,7 +507,7 @@ magick logo: -filter spline -resize 150x \
 <h3 id="space_fill">Resizing to Fill a Given Space</h3>
 <p>Basically: Resizing a large image to completely fill a specific image size but cropping any parts of the image that do not fit.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>As of IM v6.3.8-3 a new resize flag <code>^</code> will let you do this directly as a single resize step. These examples represents an alternative method that can be used for users with older versions of IM. See <a href="#fill">Resize Fill Flag</a> above.</p>
+<p>The resize flag <code>^</code> lets you do this directly as a single resize step. See <a href="#fill">Resize Fill Flag</a> above. The alternative methods below are still useful to understand, and in APIs that do not support that flag.</p>
 </aside>
 <p>The solution is rather tricky, as the normal user requirement when resizing images is to fit the whole of an image into a given size. As the aspect ratio of the image is preserved, that leaves extra, unused space in the area you are trying to fill.</p>
 <p>Here we try to resize an image to fill a 80x80 box.</p>

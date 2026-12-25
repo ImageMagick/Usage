@@ -45,7 +45,7 @@ sample: |
 <li>Look-up the color from the source image</li>
 </ol>
 <p>As an image is used for the 'lookup table' of the distortion, you can create, or modify a the distortion map using an image editor, such as <code>Gimp</code> or <code>PhotoShop</code>, giving you the freedom to do some really fancy and complex distortions.</p>
-<p>You must remember however that just like all other distortion methods we have seen, the lookup is applied as a <a href="#mapping">Reverse Pixel Mapping</a>. That is, for each pixel in the destination image, we look-up the color of the pixel from the source image, using the distortion method being applied. In this case the method is to look-up the source coordinate from the provided Look-up Table Image.</p>
+<p>You must remember however that just like all other distortion methods we have seen, the lookup is applied as a <a href="../distorts/#mapping">Reverse Pixel Mapping</a>. That is, for each pixel in the destination image, we look-up the color of the pixel from the source image, using the distortion method being applied. In this case the method is to look-up the source coordinate from the provided Look-up Table Image.</p>
 <p>Now there are two ways of using an image map to determine where in the source image a color should dbe looked up... <strong>absolute</strong> or <strong>relative</strong>.</p>
 <p>With <strong>absolute</strong> coordinate lookup a <a href="#distortion_maps">Distortion Map</a> converts the LUT color value directly into a coordinate in the source image from which to look up the color to use. It does not matter where the color in the LUT is, each color refers to the exact lookup point to use. The distortion LUT images will have a gradient of colors, but any warping or distortion of that gradient will achieve the same effect when the map is applied.</p>
 <p>With <strong>relative</strong> coordinate lookup a <a href="#displacement_maps">Displacement Map</a> uses the color value to offset the current coordinate to figure out the location in the source image to lookup the color. This means a pure-grey LUT image is used with lighter and darker areas defining how pixels are to be shifted or displaced by the map, regardless of their location in the map.</p>
@@ -341,7 +341,7 @@ magick distort_rot45_better.png map_rot45b_m.png \
 <p>The complexity of this is purely due to the need extract the shading mask, and restoring the alpha mask the shading removed.</p>
 
 <h3 id="circlar_arc">Circular Arc Distortion Map</h3>
-<p>Just to show just what is really possible by using positional distortion maps, here is an absolute distortion LUT, similar to what is provided by the <a href="#arc">'Arc' Distortion Method</a> above.</p>
+<p>Just to show just what is really possible by using positional distortion maps, here is an absolute distortion LUT, similar to what is provided by the <a href="../distorts/#arc">'Arc' Distortion Method</a> above.</p>
 <p>Basically instead of calculating the coordinate mappings for each and every pixel in each and every image being distorted, we save those calculated coordinates into the two X and Y coordinate gray-scale LUT maps.</p>
 <p>That is, we pre-calculate the whole distortion into a simpler look-up table image, allowing it to be applied over, and over, and over, without needing further square roots or trigonometric functions.</p>
 <pre class="im-code"><code>magick -pointsize 30 -font Candice label:Anthony -trim +repage \
@@ -432,7 +432,7 @@ magick map_p_angular.png map_p_radial.png text.jpg \
 
 <h2 id="displace"><span id="displacement_maps"></span>Relative Lookup Displacement Maps</h2>
 <p>As you can see creating a <a href="#distortion_maps">Absolute Distortion Map</a> is reasonably easy to create and use. However it has a serious problem when a distortion has 'undefined' regions, or areas where the distortion goes 'outside' the normal bounds of the source image.</p>
-<p>A more serious problem is that you are always dealing with gradients, which define the absolute coordinates for the color lookup. No part of the mapping image is simple, or clean, or easy to modify or edit by hand. Special techniques and mathematics is needed in there creation and use. That that generally means there is very little in the way of 'artistic' development involved.</p>
+<p>A more serious problem is that you are always dealing with gradients, which define the absolute coordinates for the color lookup. No part of the mapping image is simple, or clean, or easy to modify or edit by hand. Special techniques and mathematics is needed in there creation and use. That generally means there is very little in the way of 'artistic' development involved.</p>
 <p>There is however another method of using a Lookup Table, to specify the coordinates in which to get the final color. By using a <strong>Relative Displacement Map</strong>.</p>
 <p>Instead of the 'map' defining the exact coordinate in which to lookup each pixels color from the source image, it instead defines an offset or <em>displacement</em> relative to the current position.</p>
 <p>Now an offset could be a positive or negative value, and a negative value requires a little trickiness to encode into a color value. So what they do is define 'pure gray' and being a 0 displacement of the coordinate (no change). They then make 'black' mean a maximum negative displacement, and 'white' to mean a maximum positive displacement.</p>
@@ -808,9 +808,6 @@ composite {<em>X displacement</em>} {<em>image</em>} {<em>Y displacement</em>} \
           -displace {<em>X</em>}x{<em>Y</em>}    {<em>result</em>+}</code></pre>
 <p>Note the input image order in the <code>magick composite</code> command. The weird ordering is caused by the need to abuse the <code>magick composite</code> option handling, as well as historical reasons. It is vital you get this correct.</p>
 <p>Because of this I recommend you use the <code>magick</code> command, rather than <code>magick composite</code>.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.4.4 using 2 separate displacement maps for separate X and Y displacements was a hit or miss affair. It sometimes worked, and sometimes did not. It is not recommended to attempt to even try to use it on IM's older than this version.</p>
-</aside>
 <p>Also, like with <a href="#distortion_unified">Unified Distortion Maps</a> you can use a single "Unified Displacement Map". If only one displacement image is provided, then the X displacement will be looked up from the 'red' channel, the Y displacement will be looked up from the 'green' channel, and any alpha mask will also be transferred from the displacement map to the final image. The 'blue' channel is ignored.</p>
 <aside class="im-note im-note-expert" aria-label="Expert">
 <p>Internally both <code>magick</code> and "<code>magick composite</code>' actually merge the two images (if provided) so as to generate a 'unified displacement map', before passing that to the internal API.</p>
@@ -912,7 +909,7 @@ Raytrace a gradient onto 3D objects so that later <em>any</em> image can be mapp
 </ul>
 
 <h2 id="blur">Variable Blur Mapping</h2>
-<p>Added to ImageMagick version 6.5.4-0, the <code><a href="https://imagemagick.org/command-line-options/#compose">-compose</a></code> method <code>Blur</code> provides you with a method of replacing each individual pixel by an Elliptical Gaussian Average (a blur) of the neighbouring pixels, according to a mapping image.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#compose">-compose</a></code> method <code>Blur</code> provides you with a method of replacing each individual pixel by an Elliptical Gaussian Average (a blur) of the neighbouring pixels, according to a mapping image.</p>
 <pre class="im-code"><code>magick composite -blur {<em>Xscale</em>}[x{<em>Yscale</em>}[+{<em>angle</em>}]]          blur_map  image   result
 
 magick image  blur_map \
@@ -946,7 +943,7 @@ TESTING equivelence with blur and gaussian blur
 <p>As you can see any pixel that was 'white' on the 'blur_map' image was blurred using the maximum value of '<em>sigma</em>' given, while anything that was 'black' was not blurred at all.</p>
 <p>In other words you have a very simple masked blur. Of course this could have been achieved in many other ways, but that does not explain where the power of blur mapping is.</p>
 <p>What makes this blur mapping versatile is that it is variable across the image. That is, if the blur mapping color is gray in color, than you will get a corresponding smaller blurred result, using a smaller 'neighbourhood', for that pixel. Black however is not blurred, while white is maximally blurred, by the values given.</p>
-<p>One thing to note is that only the areas blurred will take extra time needed. Pixels which are not blurred, do not need this extra processing. This makes the above much faster than either using a <a href="#mask">Masked Composite</a> which is the same as blurring the whole image and merging the results. This time saving can be even more important when dealing with large blurs of very small areas of an image.</p>
+<p>One thing to note is that only the areas blurred will take extra time needed. Pixels which are not blurred, do not need this extra processing. This makes the above much faster than either using a <a href="../compose/#mask">Masked Composite</a> which is the same as blurring the whole image and merging the results. This time saving can be even more important when dealing with large blurs of very small areas of an image.</p>
 <p>For example, let's make the koala progressively more blurry toward his feet:</p>
 <pre class="im-code"><code>magick -size 75x75 gradient:black-white blur_map_gradient.gif
 magick koala.gif blur_map_gradient.gif \
@@ -979,8 +976,9 @@ magick koala.gif blur_map_gradient.gif \
                  path 'M 131,50 L 56,40 M 131,50 L 35,60' " \
           elliptical_average.gif
 </CODE>-->
-<pre class="im-code"><code>magick koala.gif -compose blur -define compose:args=5x1-30 -composite \) \
-           elliptical_blur.gif
+<pre class="im-code"><code>magick koala.gif -size 75x75 xc:white \
+        -compose blur -define compose:args=5x1-30 -composite \
+        elliptical_blur.gif
 # ... other commands to create diagram of blur effect ...</code></pre>
 <figure class="im-figure"><a href="elliptical_average.gif"><img src="elliptical_average.gif" alt="Example output: elliptical_average.gif" loading="lazy"></a></figure>
 <p>As mentioned, this is exactly the same color lookup method that is used by the <a href="../distorts/#distort">Generalized Distortion Operator</a> to generate the colors for its distorted images, as it allows for a scaled (and filtered) merge of an area of the source image into one pixel, especially in extreme distortions such as exampled in <a href="../distorts/#horizon">Viewing Distant Horizons</a>. For more details of this process see <a href="../distorts/#area_resample">Area Resampling</a> and <a href="../filter/#filter">Resampling Filters</a>.</p>
@@ -1038,13 +1036,10 @@ magick black_circle.gif blur_map_aspect.gif \
 </div>
 <figure class="im-output"><a href="blur_aspect_angle.gif"><img src="blur_aspect_angle.gif" width="75" height="75" alt="Example output: blur_aspect_angle.gif" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM version 6.5.8-8 a bug was found in the handling of an angled vertical elliptical blur.</p>
-</aside>
 
 <h3 id="blur_angle">Blur with Variable Angle</h3>
 <p>So far the angle of the ellipse used for blurring the image has been a constant angle over the whole image. That is, the ellipse used for the blur has always been at the same angle, even though the aspect ratio of the ellipse can be varied by modifying the red and green channels of the blur map.</p>
-<p>As of IM v6.5.8-8 you can provide variable an angle to the blur, using the blue change of the blur mapping image. This is gone by giving two angles to the blur arguments. The first angle argument is used to define the angle for a zero ('0' or 'black') value in the blue channel, while the second angle given is used to define the maximum ('QuantumRange' or 'white') value of the blue channel.</p>
+<p>You can provide variable an angle to the blur, using the blue change of the blur mapping image. This is gone by giving two angles to the blur arguments. The first angle argument is used to define the angle for a zero ('0' or 'black') value in the blue channel, while the second angle given is used to define the maximum ('QuantumRange' or 'white') value of the blue channel.</p>
 <p>If only one angle value is given, then that angle is used to set the angles for both zero and maximum 'blue' channel value which basically means the angle becomes fixed, regardless of what value is present in the blue channel of the 'blur map' image. This is why in previous examples, the angle has been constant.</p>
 <p>For example, here I use a horizontally blurring ellipse, but then vary the angle of the ellipse using the blue channel over the angle range from '+0' to '+360' around the center of the image. The map generation uses a polar gradient, the details of which can be found in <a href="../canvas/#gradient_distort">Distorted Gradients</a>.</p>
 <p>Note how when placing that gradient into the blue channel, I use the <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color setting with the <a href="../color_basics/#combine">Combine Operator</a> to ensure both the red and green channels are set to a maximum ('white') value, so it does not scale the angled ellipse. Of course that means in the final mapping image white means use the maximum angle, while yellow (or zero blue channel value) means the minimum angle.</p>

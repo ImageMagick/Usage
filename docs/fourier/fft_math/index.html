@@ -105,7 +105,7 @@ mean = the DC value (center pixel) of the real image</code></pre>
 <p>Using FX... <br>5 images involved, the 5'th being scaled mean - FX does the division</p>
 <pre class="im-code"><code># HDRI
 magick convolve_kernel.png -roll -64-64 \( +clone +fft \) \
-        \( cameraman_sm.png +fft \) +matte \
+        \( cameraman_sm.png +fft \) -alpha off \
         \( -clone 0 -scale 1x1 \) -delete 0 \
         \
         \( -clone 0-4 -fx '( u[0]*u[2] - u[1]*u[3] ) / u[4].p{0,0}' \) \
@@ -137,7 +137,7 @@ magick convolve_kernel.png -roll -64-64 \
         \( -clone 0,3 -compose multiply -composite \) \
         \( -clone 1,2 -compose multiply -composite \) \
         \
-        \( -clone 4,5 +swap +matte -compose minus -composite \) \
+        \( -clone 4,5 +swap -alpha off -compose minus -composite \) \
         \( -clone 6,7 -compose plus -composite \) \
         \
         -delete 0--3 +ift  cameraman_convolve_4.png</code></pre>
@@ -153,7 +153,7 @@ magick convolve_kernel.png -roll -64-64 \
         \
         \( -clone 0,1,0,1 null: -clone 2,3,3,2 \
               -compose multiply -layers composite \) \
-        \( -clone 4,5 +swap +matte -compose minus -composite \) \
+        \( -clone 4,5 +swap -alpha off -compose minus -composite \) \
         \( -clone 6,7 -compose plus -composite \) \
         \
         -delete 0--3 +ift  cameraman_convolve_4b.png</code></pre>
@@ -168,7 +168,7 @@ magick convolve_kernel.png -roll -64-64 +fft \
         \
         \( -clone 0,1,0,1 null: -clone 2,3,3,2 \
               -compose multiply -layers composite \) \
-        \( -clone 4,5 +swap +matte -compose minus -composite \) \
+        \( -clone 4,5 +swap -alpha off -compose minus -composite \) \
         \( -clone 6,7 -compose plus -composite \) \
         \
         -delete 0--3 +ift  cameraman_convolve_4c.png</code></pre>
@@ -187,7 +187,7 @@ magick convolve_kernel.png -roll -64-64 +fft \
            null: -clone -2,-1  -compose divide -layers composite \) \
         \
         -delete 0--3 +ift  cameraman_convolve_4d.png</code></pre>
-<figure class="im-figure"><a href="../../img_photos/cameraman_sm.png"><img src="../../img_photos/cameraman_sm.png" width="128" height="128" alt="Example output: cameraman_sm.png" loading="lazy"></a> <span class="im-op">×</span> <a href="convolve_kernel.png"><img src="convolve_kernel.png" width="128" height="128" alt="Example output: convolve_kernel.png" loading="lazy"></a> <span class="im-op">→</span> <a href="cameraman_deconvolve_4d.png"><img src="cameraman_convolve_4d.png" width="128" height="128" alt="Example output: cameraman_convolve_4d.png" loading="lazy"></a></figure>
+<figure class="im-figure"><a href="../../img_photos/cameraman_sm.png"><img src="../../img_photos/cameraman_sm.png" width="128" height="128" alt="Example output: cameraman_sm.png" loading="lazy"></a> <span class="im-op">×</span> <a href="convolve_kernel.png"><img src="convolve_kernel.png" width="128" height="128" alt="Example output: convolve_kernel.png" loading="lazy"></a> <span class="im-op">→</span> <a href="cameraman_convolve_4d.png"><img src="cameraman_convolve_4d.png" width="128" height="128" alt="Example output: cameraman_convolve_4d.png" loading="lazy"></a></figure>
 
 <h2 id="divide">FFT Division &nbsp; ( <span class="im-op">÷</span> )</h2>
 <p>Here use division to remove or de-convolve (for want of a better word) the blur that was added to the above image. It is basically exactly the same except that the 'normalized' convolution kernel is divided from the main image.</p>
@@ -275,7 +275,7 @@ Avg = 2972.41 (0.0453561)</samp></pre></div>
   magick convolve_kernel.png -roll -64-64 -fft \
           \( -clone 0 -crop 1x1+64+64 +repage -scale 128x128 \
              -clone 0 -compose divide -composite \) -swap 0 +delete \
-          \( cameraman_sm.png -fft \) +matte \
+          \( cameraman_sm.png -fft \) -alpha off \
           \
           \( -clone 0,2 -compose multiply -composite \) \
           \( -clone 1,3 -compose add -background gray50 -flatten \) \

@@ -65,7 +65,7 @@ sample: |
 </div>
 
 <h3 id="specific">Overlay a Specific Color</h3>
-<p>As of IM v6.4.2-1 you can use the <code><a href="https://imagemagick.org/command-line-options/#level-colors">+level-colors</a></code> with a single color and no comma's, to set all the colors.</p>
+<p>You can use the <code><a href="https://imagemagick.org/command-line-options/#level-colors">+level-colors</a></code> with a single color and no comma's, to set all the colors.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick test.png  -alpha Opaque +level-colors Sienna  color_levelc.gif</code></pre>
@@ -73,18 +73,18 @@ sample: |
 <figure class="im-output"><a href="color_levelc.gif"><img src="color_levelc.gif" width="150" height="100" alt="Example output: color_levelc.gif" loading="lazy"></a></figure>
 </div>
 <p>Note the use of the <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a></code> operator to set the transparency to something useful before (or after) the color has been added. Alternatively you could use <code>-channel All</code> to ensure the transparency channel is also set by the color resetting operation.</p>
-<p>Another older technique is to use <code><a href="https://imagemagick.org/command-line-options/#colorize">-colorize</a></code> to overlay the fill color but with a fully opaque value. However before IM v6.7.9 it did not change the original images alpha channel, so it is a good idea if to disable the alpha channel first, using <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a> <a href="../masking/#alpha_off">Off</a></code>, or make it opaque with <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a> <a href="../masking/#alpha_off">Opaque</a></code> even though you would get the same result without it.</p>
+<p>Another older technique is to use <code><a href="https://imagemagick.org/command-line-options/#colorize">-colorize</a></code> to overlay the fill color but with a fully opaque value. As this operator leaves the alpha channel of the image alone, it is a good idea to disable that channel first using <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a></code> <a href="../masking/#alpha_off">Off</a>, or to make it opaque with <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a></code> Opaque.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>  magick test.png -alpha off -fill Chocolate -colorize 100%
-color_colorize.gif</code></pre>
+<pre class="im-code"><code>  magick test.png -alpha off -fill Chocolate -colorize 100% \
+          color_colorize.gif</code></pre>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>Note that <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a> <a href="../masking/#alpha_off">Off</a></code> (or the older equivalent <code><a href="https://imagemagick.org/command-line-options/#matte">-alpha off</a></code>) only disables the alpha channel. If you turn it <a href="../masking/#alpha_on">On</a> again afterwards, the original alpha channel (which was preserved) will be restored. Before IM v6.7.9 alpha was preserved when using <code><a href="https://imagemagick.org/command-line-options/#colorize">-colorize</a></code>.</p>
+<p>Note that <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a> <a href="../masking/#alpha_off">Off</a></code> (or the older equivalent <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha off</a></code>) only disables the alpha channel. If you turn it <a href="../masking/#alpha_on">On</a> again afterwards, the original alpha channel (which was preserved) will be restored.</p>
 </aside>
 </div>
 <figure class="im-output"><a href="color_colorize.gif"><img src="color_colorize.gif" width="150" height="100" alt="Example output: color_colorize.gif" loading="lazy"></a></figure>
 </div>
-<p>As of IM v6.4.3-0 you can use the <code><a href="https://imagemagick.org/command-line-options/#sparse-color">-sparse-color</a></code> operator to set some point to the color wanted, and have it spread to cover the whole image, using just about any coloring method it provides (see <a href="#sparse-color">Sparse Points of Color</a> below).</p>
+<p>You can use the <code><a href="https://imagemagick.org/command-line-options/#sparse-color">-sparse-color</a></code> operator to set some point to the color wanted, and have it spread to cover the whole image, using just about any coloring method it provides (see <a href="#sparse-color">Sparse Points of Color</a> below).</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick test.png  -alpha Off \
@@ -99,7 +99,6 @@ color_colorize.gif</code></pre>
 </div>
 <figure class="im-output"><a href="color_reset.gif"><img src="color_reset.gif" width="150" height="100" alt="Example output: color_reset.gif" loading="lazy"></a></figure>
 </div>
-<p>This was the recommended method in ImageMagick version 5.</p>
 <p>The major complaint about all the above 'simple' methods is that none simply resets the image to the current <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color. The next set methods make use of <a href="../compose/">Alpha Composition</a> to force various operators to replace the image with the desired color. These multi-image techniques work with operators that use <code><a href="https://imagemagick.org/command-line-options/#compose">-compose</a></code>.</p>
 <p>For example you can use the <code><a href="https://imagemagick.org/command-line-options/#flatten">-flatten</a></code> (See <a href="../layers/#flatten">Flatten onto Background</a> example), which creates a canvas using the <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color.</p>
 <div class="im-example">
@@ -109,9 +108,9 @@ color_colorize.gif</code></pre>
 </div>
 <figure class="im-output"><a href="color_flatten.gif"><img src="color_flatten.gif" width="150" height="100" alt="Example output: color_flatten.gif" loading="lazy"></a></figure>
 </div>
-<p>The above as uses the <code><a href="../compose/#Dst">Dst</a></code> compose method to only read the background canvas, and ignore the pixel colors of the original image.</p>
+<p>The above as uses the <code><a href="../compose/#dst">Dst</a></code> compose method to only read the background canvas, and ignore the pixel colors of the original image.</p>
 <p>If you are just wanting to grab the original images meta-data (such as the comment or label data), but replace the image itself with a specific color and size of canvas image, then <code><a href="https://imagemagick.org/command-line-options/#extent">-extent</a></code> operator (See <a href="../crop/#extent">Extent, Direct Image Size Adjustment</a>) may be the best solution.</p>
-<p>Again the <code><a href="../compose/#Dst">Dst</a></code>' compose method is used to have it ignore the original image pixel data, so as to only use the <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color.</p>
+<p>Again the <code><a href="../compose/#dst">Dst</a></code>' compose method is used to have it ignore the original image pixel data, so as to only use the <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick test.png   -background LemonChiffon \
@@ -128,9 +127,6 @@ color_colorize.gif</code></pre>
 <figure class="im-output"><a href="color_border.gif"><img src="color_border.gif" width="150" height="100" alt="Example output: color_border.gif" loading="lazy"></a></figure>
 </div>
 <p>This last method has the added advantage of also letting you slightly enlarge the image canvas, relative to the original images size.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The <code><a href="https://imagemagick.org/command-line-options/#border">-border</a></code> method of generating canvases will not work with versions of IM before version 6.1.4. Before this, the background generated by the <code><a href="https://imagemagick.org/command-line-options/#border">-border</a></code> operator was not a simple solid color, but a black canvas surrounded by the border color. Not very useful.</p>
-</aside>
 <p>A more flexible (but very slow) method of canvas generation was provided by the <code><a href="../transform/#fx">FX, DIY Operator</a></code> operator. You will also need to turn off the input image's transparency channel as by default <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code> will not touch the transparency channel.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -169,8 +165,8 @@ color_colorize.gif</code></pre>
 <p>However this can be speed up by only selecting the pixel once. This can be done by using the fx formula as an argument for <a href="#sparse-color">Sparse Color</a>. It may seem less simple, but it is much faster.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>  magick rose: -sparse-color voronoi '0,0 %[pixel:p{40,30}]'
-color_pick_sparse.png</code></pre>
+<pre class="im-code"><code>  magick rose: -sparse-color voronoi '0,0 %[pixel:p{40,30}]' \
+          color_pick_sparse.png</code></pre>
 </div>
 <figure class="im-output"><a href="color_pick_sparse.png"><img src="color_pick_sparse.png" width="70" height="46" alt="Example output: color_pick_sparse.png" loading="lazy"></a></figure>
 </div>
@@ -326,10 +322,9 @@ color_pick_sparse.png</code></pre>
 </div>
 <h4 id="transparent">Transparent Canvas</h4>
 <p>Probably the most important canvas you want to generate from an existing image is a transparent canvas. You can then draw and add things to this canvas, get it the way you want it, the overlay it onto the original image.</p>
-<p>-alphatransparent" operator (added IM v6.4.3-7).</p>
+<p>-alphatransparent" operator.</p>
 <p>The fastest and easiest way is to just get IM to directly clear the image to transparency, using the "</p>
 <pre class="im-code"><code>magick test.png  -alpha transparent trans_alpha.png</code></pre>
-<p>However as this is a very recent addition it is probably not widely available yet.</p>
 <figure class="im-figure"><img src="trans_alpha.png" width="150" height="100" alt="Example output: trans_alpha.png" loading="lazy"></figure>
 <div class="table-responsive">
 <table class="im-table">
@@ -352,8 +347,8 @@ color_pick_sparse.png</code></pre>
 </div>
 <p>-fill" color setting. In this case make it fully-transparent.</p>
 <p>Here we use the <code>-draw matte</code> operator to replace the matte (transparency) channel value with the transparency value of the current "</p>
-<pre class="im-code"><code>  magick test.png -alpha set -fill none  -draw 'matte 0,0 reset'
-color_matte.png</code></pre>
+<pre class="im-code"><code>  magick test.png -alpha set -fill none  -draw 'alpha 0,0 reset' \
+          color_matte.png</code></pre>
 <figure class="im-figure"><img src="color_matte.png" width="150" height="100" alt="Example output: color_matte.png" loading="lazy"></figure>
 <div class="table-responsive">
 <table class="im-table">
@@ -408,15 +403,16 @@ color_matte.png</code></pre>
 </div>
 <p>As mentioned before, and worth repeating, many of the above methods rely on an image already having an alpha channel. If it doesn't, add one using the <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a> <a href="../masking/#alpha_on">On</a></code>, but in that case you may as well just use the <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a> Transparent</code> operator. See the examples on <a href="../masking/#alpha">Controlling Image Transparency</a>.</p>
 <h4 id="color_misc">Miscellaneous Canvas Coloring</h4>
-<p>Other than using a specific color, only the "<a href="https://imagemagick.org/command-line-options/#gamma">-gamma</a>" operator is truly flexible enough to generate a canvas of any primary/secondary color. You basically use <code>0</code> to zero out a channel, and <code>-1</code> to maximize a channel values.</p>
+<p>Other than using a specific color, you can also set the value of each color channel directly, using the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting, and <code><a href="https://imagemagick.org/command-line-options/#evaluate">-evaluate</a> set</code>. This lets you generate a canvas of any color.</p>
 <p>For example, here I generate a yellow canvas:</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick test.png  -gamma -1,-1,0  -alpha off  yellow_gamma.png</code></pre>
+<pre class="im-code"><code>magick test.png  -alpha off  -channel RG -evaluate set 100% \
+        -channel B -evaluate set 0  +channel  yellow_gamma.png</code></pre>
 </div>
 <figure class="im-output"><a href="yellow_gamma.png"><img src="yellow_gamma.png" width="150" height="100" alt="Example output: yellow_gamma.png" loading="lazy"></a></figure>
 </div>
-<p>As of IM v6.4.2 you can also use the <code><a href="https://imagemagick.org/command-line-options/#level">+level</a></code> operator to set a specific grey level for all the color channels.</p>
+<p>You can also use the <code><a href="https://imagemagick.org/command-line-options/#level">+level</a></code> operator to set a specific grey level for all the color channels.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick test.png  +level 40%,40%  -alpha off  grey_level.png</code></pre>
@@ -449,7 +445,7 @@ magick -size 100x100  gradient:tomato-steelblue  gradient_range5.jpg</code></pre
 <p>However you can 'fudge' such gradients relatively simply. See <a href="#gradient_colorspace">Gradients in other Colorspaces</a> below.</p>
 </aside>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>Gradients cannot currently be specified at other angles or involving more than two colors. However as this ability is in integral part of SVG gradients, this situation will likely change, with a major improvement in gradient options.</p>
+<p>You can also change the angle, direction, center and extent of a gradient. See <a href="#gradient_controls">Gradient Controls</a> below. For gradients of more than two colors use <a href="#gradient_resize">Resized Gradients</a>, a <a href="#gradient_interpolate">Color Lookup Table</a>, or <a href="#sparse-color">Sparse Color</a>.</p>
 </aside>
 <p>Some particularly nice gradients include:</p>
 <div class="im-example">
@@ -463,12 +459,7 @@ magick -size 10x120  gradient:darkcyan-snow      gradient_snow_scape.jpg</code><
 <figure class="im-output"><a href="gradient_ice-sea.jpg"><img src="gradient_ice-sea.jpg" width="10" height="120" alt="Example output: gradient_ice-sea.jpg" loading="lazy"></a> <a href="gradient_burnished.jpg"><img src="gradient_burnished.jpg" width="10" height="120" alt="Example output: gradient_burnished.jpg" loading="lazy"></a> <a href="gradient_grassland.jpg"><img src="gradient_grassland.jpg" width="10" height="120" alt="Example output: gradient_grassland.jpg" loading="lazy"></a> <a href="gradient_sunset.jpg"><img src="gradient_sunset.jpg" width="10" height="120" alt="Example output: gradient_sunset.jpg" loading="lazy"></a> <a href="gradient_snow_scape.jpg"><img src="gradient_snow_scape.jpg" width="10" height="120" alt="Example output: gradient_snow_scape.jpg" loading="lazy"></a></figure>
 </div>
 <span id="gradient_perfect" class="im-anchor"></span>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>As of IM v6.3.1 the algorithm used to generate gradients now produce a horizontally uniform colors, such that all the pixels of each row in an image being assigned the same color. That is, one color per row.</p>
-<p>Before this version the <code>gradient:</code> operator worked by ignoring the width of the image, and just assigning the next increment of color, going row-by-row from top-left corner to the bottom-right of the image.</p>
-<p>As a result the gradient was a predominately vertical gradient, just as it is now, but not a perfect one. Usually this fact was only important in special case such as test images, and for use in <a href="../mapping/#intro">Image Mapping</a>.</p>
-</aside>
-<p>Note, the behavior of gradients can be affected by these defines:</p>
+<p id="gradient_controls">The behavior of gradients can be affected by these defines:</p>
 <div class="table-responsive">
 <table class="im-table">
 <tr>
@@ -503,7 +494,7 @@ magick -size 10x120  gradient:darkcyan-snow      gradient_snow_scape.jpg</code><
 </div>
 
 <h2 id="radial-gradient">Radial Gradients</h2>
-<p>As of IM v6.4.4 you can also generate radial gradient images in a similar way.</p>
+<p>You can also generate radial gradient images in a similar way.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -size 100x100 radial-gradient:  rgradient.jpg</code></pre>
@@ -534,18 +525,13 @@ magick -size 100x100  radial-gradient:tomato-steelblue  rgradient_range5.jpg</co
 <figure class="im-figure"><a href="rgradient_range1.jpg"><img src="rgradient_range1.jpg" width="100" height="100" alt="Example output: rgradient_range1.jpg" loading="lazy"></a> <a href="rgradient_range2.jpg"><img src="rgradient_range2.jpg" width="100" height="100" alt="Example output: rgradient_range2.jpg" loading="lazy"></a> <a href="rgradient_range3.jpg"><img src="rgradient_range3.jpg" width="100" height="100" alt="Example output: rgradient_range3.jpg" loading="lazy"></a> <a href="rgradient_range4.jpg"><img src="rgradient_range4.jpg" width="100" height="100" alt="Example output: rgradient_range4.jpg" loading="lazy"></a> <a href="rgradient_range5.jpg"><img src="rgradient_range5.jpg" width="100" height="100" alt="Example output: rgradient_range5.jpg" loading="lazy"></a></figure>
 
 <h3 id="gradient_transparent">Gradients with Transparency</h3>
-<p>As of IM v6.2.9-8 the <code>gradient:</code> (and later <code>radial-gradient:</code>) image creation operator understands the use of transparent and semi-transparent colors.</p>
+<p>The <code>gradient:</code> (and later <code>radial-gradient:</code>) image creation operator understands the use of transparent and semi-transparent colors.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -size 100x100 gradient:none-firebrick gradient_transparent.png</code></pre>
 </div>
 <figure class="im-output"><a href="gradient_transparent.png"><img src="gradient_transparent.png" width="100" height="100" alt="Example output: gradient_transparent.png" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before ImageMagick 6.5.4-7 gradients involving a full transparency (such as the last example) would generally produce a black halo.</p>
-<p>What was happening is that the gradient generated was from the given color to the special color <code>none</code> or transparent-black. As a result colors would shade toward a semi-transparent black, before becoming fully-transparent.</p>
-<p>The solution to this problem was to generate a transparency gradient and then <a href="../color_mods/#colorize">Colorize</a> it with the desired color.</p>
-</aside>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -size 100x100 gradient:none-black \
@@ -595,7 +581,7 @@ magick -size 100x100  radial-gradient:tomato-steelblue  rgradient_range5.jpg</co
 
 <h3 id="gradient_distort">Distorted Gradients</h3>
 <h4 id="gradient_rotate">Rotated Gradient</h4>
-<p>While the <a href="#sparse-color">Sparse Color</a> method <code><a href="#barycentric">Barycentric</a></code> (see below), provides a convenient way to generate gradients at any angle, if your IM is older than version 6.4.3-0 then you may need to use other methods to generate a diagonal or rotated gradient.</p>
+<p>While the <a href="#sparse-color">Sparse Color</a> method <code><a href="#barycentric">Barycentric</a></code> (see below), and the <a href="#gradient_controls">Gradient Controls</a>, are convenient ways to generate gradients at any angle, there are other methods, which can also be applied to an existing gradient.</p>
 <p>For example, by increasing the size of the gradient image (multiply by the square root of 2 or 1.42), then rotate it 45 degrees, and crop the image to its final size, you can make a diagonal gradient.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -605,7 +591,7 @@ magick -size 100x100  radial-gradient:tomato-steelblue  rgradient_range5.jpg</co
 </div>
 <figure class="im-output"><a href="gradient_diagonal.jpg"><img src="gradient_diagonal.jpg" width="100" height="100" alt="Example output: gradient_diagonal.jpg" loading="lazy"></a></figure>
 </div>
-<p>As of IM v6.3.5 you have a much faster and simpler way of generating a rotated gradient by using a <a href="../distorts/#srt">SRT Distortion</a>. For example, here is a 100 pixel gradient rotated 60 degrees, in a 100x100 pixel image.</p>
+<p>You have a much faster and simpler way of generating a rotated gradient by using a <a href="../distorts/#srt">SRT Distortion</a>. For example, here is a 100 pixel gradient rotated 60 degrees, in a 100x100 pixel image.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -size 100x100 gradient: -distort SRT 60 gradient_srt.jpg</code></pre>
@@ -826,7 +812,7 @@ magick - -resize 100x100\!   gradient_resize3.jpg</code></pre>
         gradient_clut_recolored.jpg</code></pre>
 <figure class="im-figure"><a href="gradient_clut_recolored.jpg"><img src="gradient_clut_recolored.jpg" width="600" height="30" alt="Example output: gradient_clut_recolored.jpg" loading="lazy"></a></figure>
 <p>Using this method also allows you to generate multi-colored gradients.</p>
-<pre class="im-code"><code>magick -size 30x600 gradient: -rotate 90  -interpolate Bicubic \
+<pre class="im-code"><code>magick -size 30x600 gradient: -rotate 90  -interpolate Catrom \
         \( +size xc:black xc:tomato xc:wheat +append \) -clut \
         gradient_clut.jpg</code></pre>
 <figure class="im-figure"><a href="gradient_clut.jpg"><img src="gradient_clut.jpg" width="600" height="30" alt="Example output: gradient_clut.jpg" loading="lazy"></a></figure>
@@ -907,9 +893,6 @@ magick - -resize 100x100\!   gradient_resize3.jpg</code></pre>
 </div>
 <figure class="im-output"><a href="gradient_fx_radial.gif"><img src="gradient_fx_radial.gif" width="100" height="100" alt="Example output: gradient_fx_radial.gif" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code> function <code>rr=hypot(xx,yy)</code> was added to IM v6.3.6 to speed up the very commonly used expression <code>rr=sqrt(xx*xx+yy*yy)</code>. It also meant that we no longer need to make extra assignments such as <code>xx=i/w-.5</code> when creating a radial gradient.</p>
-</aside>
 <p>The value <code>1.42</code> (or <code>sqrt(2)</code>) in the above controls the overall size of the gradient relative to the images dimensions. In this way the radius of the gradient (how far black is from center) is diagonal distance to the corner.</p>
 <p>You can even remove the <code>sqrt()</code> (built into the <code>hypot()</code> function) from the expression to make a more interesting spherical gradient, which can be useful for <a href="../transform/#shade">3D Shading Effects</a>.</p>
 <div class="im-example">
@@ -920,7 +903,7 @@ magick - -resize 100x100\!   gradient_resize3.jpg</code></pre>
 </div>
 <figure class="im-output"><a href="gradient_fx_spherical.gif"><img src="gradient_fx_spherical.gif" width="100" height="100" alt="Example output: gradient_fx_spherical.gif" loading="lazy"></a></figure>
 </div>
-<p>Note how I use some assignment expressions to simplify the calculation of the distance from center of the image, then convert it to a gradient. This feature was added in IM v6.3.0.</p>
+<p>Note how I use some assignment expressions to simplify the calculation of the distance from center of the image, then convert it to a gradient.</p>
 <p>Using a high power function, you can give photos a fade off effect around the rectangular edges of the image. Adjust the power value <code>4</code> to control the amount of fading.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -958,7 +941,7 @@ magick - -resize 100x100\!   gradient_resize3.jpg</code></pre>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>The image processing was performed in a linear color space (RGB) to avoid 'sRGB darken' during the blending of such strong primary colors. See <a href="../color_basics/#processing">Processing Real Images</a> for more details.</p>
 </aside>
-<p>When going from two points to three points the ratio of how much color each 'control point' provides, is a bit more complex, and uses a technique called Inverse Distance Weighted (IDW) Interpolation. You can see more details math for this in <a href="http://en.wikipedia.org/wiki/Inverse_distance_weighting">Wikipedia, IDW</a></p>
+<p>When going from two points to three points the ratio of how much color each 'control point' provides, is a bit more complex, and uses a technique called Inverse Distance Weighted (IDW) Interpolation. You can see more details math for this in <a href="https://en.wikipedia.org/wiki/Inverse_distance_weighting">Wikipedia, IDW</a></p>
 <p>Here is an inverse distance example for three points.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -997,7 +980,7 @@ magick -size 100x100 xc: -colorspace RGB \
 <h3 id="gradient_complex_hues">DIY Gradients and Hues — (Hues are hard to deal with)</h3>
 <p><em>Aside: This was a sort of failed attempt to generate an interesting rainbow effect. It was a failure, but I learned a lot from that failure, which I present to you here.</em></p>
 <p>The above works well but I wanted to try and to do better. I thought perhaps I could generate a bright rainbow gradient of colors between the points, rather than generating spots that merges into an average color.</p>
-<p>So to generate a hue gradient, I tried to do the <a href="http://en.wikipedia.org/wiki/Inverse_distance_weighting">Inverse Distance Weighted Interpolation</a> in HSB colorspace, though I switched the yellow to blue, to make the colors more equally spaced around the hue, and hopefully provide another way of generating a color wheel (see <a href="#gradient_colorspace">Gradients in Other Colorspaces</a> above).</p>
+<p>So to generate a hue gradient, I tried to do the <a href="https://en.wikipedia.org/wiki/Inverse_distance_weighting">Inverse Distance Weighted Interpolation</a> in HSB colorspace, though I switched the yellow to blue, to make the colors more equally spaced around the hue, and hopefully provide another way of generating a color wheel (see <a href="#gradient_colorspace">Gradients in Other Colorspaces</a> above).</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -size 100x100 xc: +size xc:red xc:blue xc:lime -colorspace HSB \
@@ -1010,7 +993,7 @@ magick -size 100x100 xc: -colorspace RGB \
 <figure class="im-output"><a href="gradient_shepards_HSB.gif"><img src="gradient_shepards_HSB.gif" width="100" height="100" alt="Example output: gradient_shepards_HSB.gif" loading="lazy"></a></figure>
 </div>
 <p>As you can see all the colors were nice and bright as we are only generating a hue gradient. However it also appears very strange, which is caused by the 'cyclic' nature of the 'Hue' color channel. As a consequence the area between the blue and the red goes the long way round though a green hue, rather than that the shorter 'modulus' path via a purple hue.</p>
-<p>After much research I finally discovered how to do the modulus mathematics needed to do the above correctly by using a <a href="http://en.wikipedia.org/wiki/Circular_mean">Circular Mean</a> for the weighted average of distances.</p>
+<p>After much research I finally discovered how to do the modulus mathematics needed to do the above correctly by using a <a href="https://en.wikipedia.org/wiki/Circular_mean">Circular Mean</a> for the weighted average of distances.</p>
 <p>This involves converting the Hue as a polar angle, into X and Y rectangular coordinates. That allows you to perform linear mathematics, letting us perform a linear weighting of the values, appropriately. The result is then converting back into an angular Hue.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -1035,7 +1018,7 @@ magick -size 100x100 xc: -colorspace RGB \
 <p>As the input colors are constant, pre-converting them into hue-x, and hue-y coordinates, doing the shepard's weighting on those channels, then converting back again would actually make the process even faster. That is, convert colors from an HSB colorspace to a Hx,Hy,S,B colorspace, to apply the technique.</p>
 <p>If this is done, then central point and even gradient between the points, would shade to white (the center point of an HSB colorspace). If this was performed in HSL colorspace that area would shade toward a mid-tone gray.</p>
 <p>This conversion from a polar Hue to X-Y coordinates would in some ways be similar to just doing the calculations in a non-polar RGB space, which shows that same shade toward gray effects (see previous examples).</p>
-<p>So if by using a <a href="http://en.wikipedia.org/wiki/Circular_mean">Circular Mean</a> we are in fact simply converting an HSB colorspace into a highly distorted variant RGB, why not just do the task in a linear RGB colorspace, and saturate the colors, to generate the hue!</p>
+<p>So if by using a <a href="https://en.wikipedia.org/wiki/Circular_mean">Circular Mean</a> we are in fact simply converting an HSB colorspace into a highly distorted variant RGB, why not just do the task in a linear RGB colorspace, and saturate the colors, to generate the hue!</p>
 <pre class="im-code"><code>magick -size 100x100 xc: -colorspace RGB \
         -sparse-color  Inverse '50,10 red  10,70 blue  90,90 lime' \
          -colorspace sRGB gradient_inverse_RGB.png
@@ -1086,11 +1069,11 @@ magick gradient_inverse_RGB.png -colorspace HSB \
 <p><strong>In Summary...</strong> A little thought about exactly what you want from your gradient can make a big difference in the accuracy of your final results. But if it does not matter, than don't worry about it, use whatever is simplest for the task at hand.</p>
 
 <h2 id="sparse-color">Sparse Points of Color</h2>
-<p>The "<strong><code><a href="https://imagemagick.org/command-line-options/#sparse-color">-sparse-color</a></code></strong>" operator was added to IM v6.4.3-0 will take an image and set the color given at each of the given floating point <code>x,y</code> coordinates. That is, of the form:</p>
+<p>The "<strong><code><a href="https://imagemagick.org/command-line-options/#sparse-color">-sparse-color</a></code></strong>" operator will take an image and set the color given at each of the given floating point <code>x,y</code> coordinates. That is, of the form:</p>
 <pre class="im-code"><code>-sparse-color {method}  'x,y color   x,y color   x,y color ...'</code></pre>
 <p>The rest of the pixels (limited according to the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting) will then be mapped according to there relation to these isolated points of color, so as to smooth out the colors between those points. The <em>method</em> defines what that relationship will be.</p>
 <p>Naturally there are lots of ways to define what the intervening color should be, and which method you choose really depends on what you are attempting to achieve.</p>
-<p>It can also actually be classed as a completely free-form version of 2-dimensional interpolation (See <a href="http://en.wikipedia.org/wiki/Interpolation">Interpolation, Wikipedia</a>).</p>
+<p>It can also actually be classed as a completely free-form version of 2-dimensional interpolation (See <a href="https://en.wikipedia.org/wiki/Interpolation">Interpolation, Wikipedia</a>).</p>
 <p>Image enlargement, or <a href="../resize/#resize">Resize</a> is actually a specialized sub-set of this, but one where you start with a complete fixed grid of pixels to be enlarged. Unfortunately few of the <a href="../filter/#filter">Resize Filters</a> or <a href="../misc/#interpolate">Interpolate Methods</a> that are specifically designed to dealing with a grid of points, will translate directly into a free form set of sparsely separated points of color.</p>
 <p>That is, to say resize involving incomplete grid just does not work.</p>
 <p>This is also related to "Geographical Information System (GIS)" methods where landscapes are measured using sparsely separated points of height (which are rarely in a strict grid), with the rest of the landscape being determined from those isolated points. In a similar situation meteorology often has isolated points of air pressure and temperature, which then needs to be interpolated. Typically after interpolation the maps are further processed to generate 'iso-lines' showing points of equal value (height, pressure, temperature), producing the various weather maps almost everyone are familiar with.</p>
@@ -1236,8 +1219,7 @@ magick gradient_inverse_RGB.png -colorspace HSB \
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>  magick -size 400x400 xc: -colorspace RGB \
-    -sparse-color Voronoi '120,40 red 40,320 blue 270,240 lime 320,80 yellow'
-\
+    -sparse-color Voronoi '120,40 red 40,320 blue 270,240 lime 320,80 yellow' \
     -scale 25%  -colorspace sRGB -fill white -stroke black \
     -draw 'circle 30,10 30,12  circle 10,80 10,82' \
     -draw 'circle 70,60 70,62  circle 80,20 80,22' \
@@ -1294,8 +1276,7 @@ magick gradient_inverse_RGB.png -colorspace HSB \
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>  magick -size 100x100 xc: -colorspace RGB \
-    -sparse-color  Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow'
-\
+    -sparse-color  Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow' \
     -colorspace sRGB  -fill white -stroke black \
     -draw 'circle 30,10 30,12  circle 10,80 10,82' \
     -draw 'circle 70,60 70,62  circle 80,20 80,22' \
@@ -1311,7 +1292,6 @@ magick gradient_inverse_RGB.png -colorspace HSB \
 
 <h3 id="inverse">Inverse (sharp points of color)</h3>
 <p>The <code>Inverse</code> method is practically identical to <code>Shepards</code>, except that it uses a more direct inverse distance weighting of the points given. See <a href="#gradient_complex">More Complex DIY Gradients</a> above for examples of how the mathematics is performed.</p>
-<p>This was a much later addition to ImageMagick version 6.6.9-7.</p>
 <p>For example:</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -1344,8 +1324,7 @@ magick -size 100x100 xc: -colorspace RGB \
 <pre class="im-code"><code>  magick -size 100x100 xc: -colorspace RGB \
           -sparse-color Inverse '30,30 red  75,65 lime  65,75 lime' \
           -colorspace sRGB -fill white -stroke black \
-          -draw 'circle 30,30 30,32  circle 75,65 75,67  circle 65,75 65,77 '
-\
+          -draw 'circle 30,30 30,32  circle 75,65 75,67  circle 65,75 65,77 ' \
           sparse_inverse_stronger.png</code></pre>
 </div>
 <figure class="im-output"><a href="sparse_inverse_stronger.png"><img src="sparse_inverse_stronger.png" width="100" height="100" alt="Example output: sparse_inverse_stronger.png" loading="lazy"></a></figure>
@@ -1353,39 +1332,34 @@ magick -size 100x100 xc: -colorspace RGB \
 <p>These effects also applies to <code><a href="#shepards">Shepards</a></code> method too!</p>
 
 <h3 id="shepards_power">Shepards Power Factor</h3>
-<p>Both the <a href="#shepards">Shepards</a> and <a href="#inverse">Inverse</a> sparse color methods are actually the same but with different 'power levels' applied to the inverse distance weights. (2.0 and 1.0 respectively). As of IM v6.8.0-10, you can set this power level using an operational <a href="../basics/#define">define</a>, <code>shepards:power</code>, which will be used by the <code><a href="#shepards">Shepards</a></code> method.</p>
+<p>Both the <a href="#shepards">Shepards</a> and <a href="#inverse">Inverse</a> sparse color methods are actually the same but with different 'power levels' applied to the inverse distance weights. (2.0 and 1.0 respectively). You can set this power level using an operational <a href="../basics/#define">define</a>, <code>shepards:power</code>, which will be used by the <code><a href="#shepards">Shepards</a></code> method.</p>
 <p>For example</p>
 <pre class="im-code"><code>  magick -size 100x100 xc: -colorspace RGB -define shepards:power=0.5 \
-     -sparse-color Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow'
-\
+     -sparse-color Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow' \
      -colorspace sRGB -fill white -stroke black \
      -draw 'circle 30,10 30,12  circle 10,80 10,82' \
      -draw 'circle 70,60 70,62  circle 80,20 80,22' \
      sparse_shepards_pow0.5.png
   magick -size 100x100 xc: -colorspace RGB -define shepards:power=1 \
-     -sparse-color Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow'
-\
+     -sparse-color Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow' \
      -colorspace sRGB -fill white -stroke black \
      -draw 'circle 30,10 30,12  circle 10,80 10,82' \
      -draw 'circle 70,60 70,62  circle 80,20 80,22' \
      sparse_shepards_pow1.png
   magick -size 100x100 xc: -colorspace RGB -define shepards:power=2 \
-     -sparse-color Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow'
-\
+     -sparse-color Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow' \
      -colorspace sRGB -fill white -stroke black \
      -draw 'circle 30,10 30,12  circle 10,80 10,82' \
      -draw 'circle 70,60 70,62  circle 80,20 80,22' \
      sparse_shepards_pow2.png
   magick -size 100x100 xc: -colorspace RGB -define shepards:power=3 \
-     -sparse-color Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow'
-\
+     -sparse-color Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow' \
      -colorspace sRGB -fill white -stroke black \
      -draw 'circle 30,10 30,12  circle 10,80 10,82' \
      -draw 'circle 70,60 70,62  circle 80,20 80,22' \
      sparse_shepards_pow3.png
 magick -size 100x100 xc: -colorspace RGB -define shepards:power=8 \
-     -sparse-color Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow'
-\
+     -sparse-color Shepards '30,10 red  10,80 blue  70,60 lime  80,20 yellow' \
      -colorspace sRGB -fill white -stroke black \
      -draw 'circle 30,10 30,12  circle 10,80 10,82' \
      -draw 'circle 70,60 70,62  circle 80,20 80,22' \
@@ -1456,7 +1430,7 @@ magick -size 100x100 xc: -colorspace RGB -define shepards:power=8 \
 </div>
 <figure class="im-output"><a href="sparse_shepards_gray.gif"><img src="sparse_shepards_gray.gif" width="100" height="100" alt="Example output: sparse_shepards_gray.gif" loading="lazy"></a></figure>
 </div>
-<p>As of IM v6.6.8-5 unmodified channels are preserved, as such you can now use <a href="#sparse-color">Sparse Color</a> with the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting to add a transparent gradient to any image, quickly and easily.</p>
+<p>Unmodified channels are preserved, so you can use <a href="#sparse-color">Sparse Color</a> with the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting to add a transparent gradient to any image, quickly and easily.</p>
 <p>For example, here I add a transparent <a href="#diagonal_gradients">Diagonal Gradient</a>, that is aligned so that 50% transparency is along the diagonal of the built-in "<code>rose:</code> image.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -1470,10 +1444,7 @@ magick -size 100x100 xc: -colorspace RGB -define shepards:power=8 \
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>The color <code>Opaque</code> is just another name for <code>Black</code>. Basically it is used when you are really only interested in specifying a fully-opaque color, but the actual color itself unimportant. Similarly with the color <code>Transparent</code>. I could have just as easily used <code>White</code> and <code>None</code> respectively.</p>
 </aside>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.6.8-5 any channels not selected by the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting was reset to zero (black) values. This severely limited its effective usefulness</p>
-</aside>
-<p><a href="#sparse-color">Sparse Color</a> also accepts normalized floating point values instead of a color name. Exactly how many values need to be provided to replace the color name depends on the current <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting, and whether that channel is 'active' in the image being processed. The easiest way is to limited the processing to a single channel. Also note that when using raw numbers, rather than color names, transparency values are 'matte' values (0=opaque) and not 'alpha' values (1=opaque) (for IMv7).</p>
+<p><a href="#sparse-color">Sparse Color</a> also accepts normalized floating point values instead of a color name. Exactly how many values need to be provided to replace the color name depends on the current <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting, and whether that channel is 'active' in the image being processed. The easiest way is to limited the processing to a single channel. Also note that when using raw numbers, rather than color names, transparency values are alpha values, from 0 for transparent to 1 for opaque.</p>
 <p>As such in the above I could have used numbers instead of color names:</p>
 <pre class="im-code"><code>-channel A  -sparse-color Bilinear '0,0 1.0   -%w,%h 1.0    %w,%h 0.0'</code></pre>
 <p>This may be easier to handle in programmed scripts, and in APIs, which may not have access to the 'colorname' translator.</p>
@@ -1504,8 +1475,8 @@ magick -size 100x100 xc: -colorspace RGB -define shepards:power=8 \
 <p>Yes the above is very tricky, but works. At least for a very small number of points. However the more points that are provided, the slower the operation becomes. This is because <a href="#sparse-color">Sparse Color</a> is 'point' orientated in its processing, rather than image or <a href="../morphology">Morphology</a> orientated.</p>
 <p>Eventually I hope to be able to provide a set of morphology orientated, 'hole-filling' methods, where you can just give the above image as-is and have it fill in the transparent areas automatically.</p>
 <p>This point-extraction technique can be combined with the <a href="../morphology/#edgein">EdgeIn Morphology Method</a> to extract the pixels around the edges of objects or holes, so that you can then 'fill-in' the missing background or holes (as shown in <a href="../morphology/#channel">Morphology and Channels</a>). For example:</p>
-<pre class="im-code"><code>  magick figure.gif -channel A -morphology EdgeIn Diamond
-shape_edge_pixels.gif
+<pre class="im-code"><code>  magick figure.gif -channel A -morphology EdgeIn Diamond \
+          shape_edge_pixels.gif
   magick shape_edge_pixels.gif txt:- |\
     sed '1d; / 0) /d; s/:.* /,/;' | \
      magick shape_edge_pixels.gif -alpha off \
@@ -1555,7 +1526,7 @@ done |
 <p>Of course it still has the 'leakage' problem of the <code><a href="#shepards">Shepards</a></code> method, so let's look at this problem in more detail.</p>
 
 <h3 id="shepards_leakage">Shepards Method 'Leaks'</h3>
-<p>The <code><a href="#shepards">Shepards</a></code> method does not have any understanding of 'boundaries', and as such colors on the far side of some 'line of color' will leak, or 'bleed thru' past that line. Eventually at a large distance you will get a pure average color of all the pixels.</p>
+<p>The <code><a href="#shepards">Shepards</a></code> method does not have any understanding of 'boundaries', and as such colors on the far side of some 'line of color' will leak, or 'bleed through' past that line. Eventually at a large distance you will get a pure average color of all the pixels.</p>
 <p>This is not always a desirable outcome (though is desirable in some cases).</p>
 <p>In this example, the closer the <code>Red</code> curve approaches the <code>White</code> line, the more the color will 'leak' though the two lines to the far side producing a pink color.</p>
 <div class="im-example">
@@ -1576,10 +1547,10 @@ done |
 </div>
 <figure class="im-output"><a href="sparse_lines_near.png"><img src="sparse_lines_near.png" width="100" height="100" alt="Example output: sparse_lines_near.png" loading="lazy"></a></figure>
 </div>
-<p>This leakage of colors is the main problem with using <a href="#shepards">Shepards Method</a> for 'hole filling' especially when multiple holes are involved, as the colors involved with one hole, can and will leak into and effect the colors in a completely different hole. And visa-versa.</p>
+<p>This leakage of colors is the main problem with using <a href="#shepards">Shepards Method</a> for 'hole filling' especially when multiple holes are involved, as the colors involved with one hole, can and will leak into and effect the colors in a completely different hole. And vice versa.</p>
 <p>It is an understanding of boundaries that forms the difference between <a href="#shepards">Shepards Method</a>, and another form of color 'hole-filling' known as '<em>Color Diffusion</em>'.</p>
 <p>Basically with '<em>Color Diffusion</em>', colors cannot pass though a line of some other defined color. It is achieved by limiting the effect to only colors in 'line of sight', or to those that leak, around the outside of an edge. This requires using distance to the nearest colors to limit what colors influence a pixel.</p>
-<p>One major use of '<em>Color Diffusion</em>' is presented on the <a href="http://artis.imag.fr/Publications/2008/OBWBTS08/">Diffusion Curves</a> web site. This not only makes heavy use of color diffusion, but also includes information on techniques for generating diffusions very quickly. I hope to implement this into ImageMagick at some point in the future.</p>
+<p>One major use of '<em>Color Diffusion</em>' is presented on the <a href="http://artis.imag.fr/Publications/2008/OBWBTS08/">Diffusion Curves</a> web site. This not only makes heavy use of color diffusion, but also includes information on techniques for generating diffusions very quickly.</p>
 
 <h2 id="plasma">Plasma Images</h2>
 
@@ -1755,7 +1726,7 @@ magick -size 100x100 -seed 4321 plasma:tomato-steelblue  plasma_rnd5.jpg</code><
 <figure class="im-figure"><a href="plasma_rnd1.jpg"><img src="plasma_rnd1.jpg" width="100" height="100" alt="Example output: plasma_rnd1.jpg" loading="lazy"></a> <a href="plasma_rnd2.jpg"><img src="plasma_rnd2.jpg" width="100" height="100" alt="Example output: plasma_rnd2.jpg" loading="lazy"></a> <a href="plasma_rnd3.jpg"><img src="plasma_rnd3.jpg" width="100" height="100" alt="Example output: plasma_rnd3.jpg" loading="lazy"></a> <a href="plasma_rnd4.jpg"><img src="plasma_rnd4.jpg" width="100" height="100" alt="Example output: plasma_rnd4.jpg" loading="lazy"></a> <a href="plasma_rnd5.jpg"><img src="plasma_rnd5.jpg" width="100" height="100" alt="Example output: plasma_rnd5.jpg" loading="lazy"></a></figure>
 <p>As you can see the same pattern of colors is present in all the above images, though the underlying color base can highlight or obscure parts of the shared pattern.</p>
 <p>Just one final word of warning. Other IM operators can also use the random number generator, such as the <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code> <code>rand()</code> function, the <code><a href="https://imagemagick.org/command-line-options/#virtual-pixel">-virtual-pixel</a></code> <code>random</code> setting the <code><a href="https://imagemagick.org/command-line-options/#random-threshold">-random-threshold</a></code> dither operator, and the <code><a href="https://imagemagick.org/command-line-options/#noise">-noise</a></code> operator. As such is a good idea to seed the generator immediately before your specific use of the random number generator.</p>
-<p>As of IM v6.3.4-3, you can also re-randomize the generator using <code><a href="https://imagemagick.org/command-line-options/#seed">+seed</a></code>. So placing this setting after your 'seeded plasma' will ensure that any later operators correctly generate a randomized result if desired.</p>
+<p>You can also re-randomize the generator using <code><a href="https://imagemagick.org/command-line-options/#seed">+seed</a></code>. So placing this setting after your 'seeded plasma' will ensure that any later operators correctly generate a randomized result if desired.</p>
 <p>By default the seed is randomized when IM starts, so you normally do not need to randomize it yourself using <code><a href="https://imagemagick.org/command-line-options/#seed">+seed</a></code> to get a random result.</p>
 
 <h3 id="plasma_problems">Problems using Plasma</h3>
@@ -1772,7 +1743,7 @@ magick -size 100x100 -seed 4321 plasma:tomato-steelblue  plasma_rnd5.jpg</code><
 <h2 id="random">Random Images</h2>
 
 <h3 id="random_noise">Raw Random Noise</h3>
-<p>As of IM v6.3.5 you can generate a purely random image from an existing image using Noise Generator, <code><a href="https://imagemagick.org/command-line-options/#noise">+noise</a></code> method <code>Random</code>.</p>
+<p>You can generate a purely random image from an existing image using Noise Generator, <code><a href="https://imagemagick.org/command-line-options/#noise">+noise</a></code> method <code>Random</code>.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -size 100x100 xc:   +noise Random   random.png</code></pre>
@@ -1835,10 +1806,8 @@ magick random.png   -channel G -threshold 5% -negate \
 <pre class="im-code"><code>  magick random.png -virtual-pixel tile  -blur 0x1  -auto-level  random_1.png
   magick random.png -virtual-pixel tile  -blur 0x3  -auto-level  random_3.png
   magick random.png -virtual-pixel tile  -blur 0x5  -auto-level  random_5.png
-  magick random.png -virtual-pixel tile  -blur 0x10 -auto-level
-random_10.png
-  magick random.png -virtual-pixel tile  -blur 0x20 -auto-level
-random_20.png</code></pre>
+  magick random.png -virtual-pixel tile  -blur 0x10 -auto-level  random_10.png
+  magick random.png -virtual-pixel tile  -blur 0x20 -auto-level  random_20.png</code></pre>
 <figure class="im-figure"><a href="random.png"><img src="random.png" width="100" height="100" alt="Example output: random.png" loading="lazy"></a> <span class="im-op">→</span> <a href="random_1.png"><img src="random_1.png" width="100" height="100" alt="Example output: random_1.png" loading="lazy"></a> <a href="random_3.png"><img src="random_3.png" width="100" height="100" alt="Example output: random_3.png" loading="lazy"></a> <a href="random_5.png"><img src="random_5.png" width="100" height="100" alt="Example output: random_5.png" loading="lazy"></a> <a href="random_10.png"><img src="random_10.png" width="100" height="100" alt="Example output: random_10.png" loading="lazy"></a> <a href="random_20.png"><img src="random_20.png" width="100" height="100" alt="Example output: random_20.png" loading="lazy"></a></figure>
 <p>Note however without the <a href="../misc/#virtual-pixel">Virtual Pixel Setting</a> the <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code> operator will have strong edge effects, which are best avoided.</p>
 <p>As a bonus by changing the <code><a href="https://imagemagick.org/command-line-options/#virtual-pixel">-virtual-pixel</a></code> setting to <code>tile</code>, the randomised image remains tileable, with the colors wrapping across the image boundaries. This tiling ability is something that currently not possible with a random <a href="#plasma">Plasma Images</a> and is an inherent result of pure random images being so random to start with.</p>
@@ -1969,7 +1938,7 @@ done</code></pre>
 </div>
 <p>And your one random image can now generates a whole sequence images forming a cycle.</p>
 <p>Note that the 'time' extraction has to happen before any other processing such as blurring, which is probably the slowest part of the whole generation process.</p>
-<p>The other thing to notice is that at phase <code>180</code> (bottom right), you actually get the exact negative of the first image (top-left). That is 'white' granules has become 'black' granules, and visa-versa. In fact the whole second half of the animation is actually the negative of the first half. This can be used to cut down the generation time of a simple 'Random Flux' animation.</p>
+<p>The other thing to notice is that at phase <code>180</code> (bottom right), you actually get the exact negative of the first image (top-left). That is 'white' granules has become 'black' granules, and vice versa. In fact the whole second half of the animation is actually the negative of the first half. This can be used to cut down the generation time of a simple 'Random Flux' animation.</p>
 <p>Because the image is a negative at a 180 degree phase, you will find that each 'white' granule slowly moves so as to swap places with a neighbouring 'black' granule. But as the whole second half is a negative of the first the it can't just simply shuffle back-and-forth, but must continue move forward to return to the original image, or circle around in a loop, or simply fade and appear appropriately.</p>
 <p>In other words the white and black granules move in far more complex cycle.</p>
 <!-- <CODE EXECUTE>
@@ -2102,7 +2071,7 @@ done |
 
 <h2 id="tile">Tiled Canvases</h2>
 <p>Tile images can be very large or very small, are designed to fit together side-by-side and vertically to cover large areas of space.</p>
-<p>Thanks to the World Wide Web, there as been an explosion of tile images available for use (finding what you want is another matter). Below are a set of tiled images which I copied from <a href="http://www.ict.griffith.edu.au/anthony/icons/">Anthony's Icon Library</a> for use through out these example pages.</p>
+<p>Thanks to the World Wide Web, there as been an explosion of tile images available for use (finding what you want is another matter). Below are a set of tiled images which I copied from <a href="http://www.ict.griffith.edu.au/anthony/icons/">Anthony's Icon Library</a> for use throughout these example pages.</p>
 <div class="im-figrow">
   <div><a href="../images/bg.gif"><img src="../images/bg.gif" alt="Example output: bg.gif" loading="lazy"></a><br> bg.gif</div>
   <div><a href="../images/tile_aqua.jpg"><img src="../images/tile_aqua.jpg" alt="Example output: tile_aqua.jpg" loading="lazy"></a><br> tile_aqua.jpg</div>
@@ -2176,9 +2145,6 @@ done |
 magick -size 80x80 -tile-offset +20+20 \
                                pattern:checkerboard offset_pattern.gif</code></pre>
 <figure class="im-figure"><a href="offset_tile.gif"><img src="offset_tile.gif" width="80" height="80" alt="Example output: offset_tile.gif" loading="lazy"></a> <a href="offset_pattern.gif"><img src="offset_pattern.gif" width="80" height="80" alt="Example output: offset_pattern.gif" loading="lazy"></a></figure>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p><a href="#tile-offset">Tile Offset</a> setting was broken before IM version 6.3.9-9 in that the 'X' offset was being used for both 'X' and 'Y' offset values (the given 'Y' value was ignored). This means that while the above examples would have worked (both X and Y offsets are the same) you may not get the expected results when the two values differ.</p>
-</aside>
 <p>This also works for the <code>magick montage</code> background <code><a href="https://imagemagick.org/command-line-options/#texture">-texture</a></code> setting.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -2325,7 +2291,7 @@ magick -size 80x80 -tile-offset +20+20 \
 </div>
 <figure class="im-output"><a href="pattern_colored.gif"><img src="pattern_colored.gif" width="60" height="60" alt="Example output: pattern_colored.gif" loading="lazy"></a></figure>
 </div>
-<p>If you want to color the <code>checkerboard</code> pattern, then that is best done by first using <code><a href="https://imagemagick.org/command-line-options/#auto-level">-auto-level</a></code> to map the two greys to black and white before substituting those two colors. Here instead of using <code><a href="https://imagemagick.org/command-line-options/#opaque">-opaque</a></code> to replace the colors, I use a <code><a href="https://imagemagick.org/command-line-options/#level-colors">+level-colors</a></code> operator (add IM v6.2.4-1), which is a bit simpler to use.</p>
+<p>If you want to color the <code>checkerboard</code> pattern, then that is best done by first using <code><a href="https://imagemagick.org/command-line-options/#auto-level">-auto-level</a></code> to map the two greys to black and white before substituting those two colors. Here instead of using <code><a href="https://imagemagick.org/command-line-options/#opaque">-opaque</a></code> to replace the colors, I use a <code><a href="https://imagemagick.org/command-line-options/#level-colors">+level-colors</a></code> operator, which is a bit simpler to use.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -size 60x60 pattern:checkerboard -auto-level \
@@ -2491,7 +2457,7 @@ magick -size 160x160  tile:tile_hex_layered.jpg  tiled_hex_layered.jpg</code></p
 <p>If you look at the pattern the tile produces you will see that any specific feature, will have 6 copies of that same feature surrounding it in a circle. This is the 'hexagonal' pattern the tile produces, even though it is still tiled in the same 'square' pattern as all other tiling images.</p>
 <p>One variant of the above 'hextile' pattern is to double up the tile image vertically, rather than horizontally as we have done above. The result is that the hexagonal pattern will be rotated ninety degrees. It is however still the same type of pattern.</p>
 <aside class="im-note im-note-expert" aria-label="Expert">
-<p>Mathematically the above is not generating a new <a href="http://en.wikipedia.org/wiki/Wallpaper_group">Wallpaper Group</a> form an existing tile. Both the original 'non-hexagonal' image and the final version belong to the same '<strong>p1</strong>' tiling group.</p>
+<p>Mathematically the above is not generating a new <a href="https://en.wikipedia.org/wiki/Wallpaper_group">Wallpaper Group</a> form an existing tile. Both the original 'non-hexagonal' image and the final version belong to the same '<strong>p1</strong>' tiling group.</p>
 <p>What we are actually doing in the above is converting a rhombus 'prototile' tiling pattern into a larger rectangular orthogonally aligned 'fundamental domain' of the same tiling pattern. In this way you can then tile the image using a standard tiling method.</p>
 </aside>
 <p><em>Future: Flip the extra image over to generate a larger tiling pattern (<strong>pmg</strong> tiling group).</em></p>
@@ -2563,7 +2529,7 @@ magick tile_diag_source.jpg     \( +clone -transpose \) \
 </div>
 <p>The first part is the generation of the 'tiling of the random data' the second half I convert the random data into a 'hues' mapping.</p>
 <p>I also added the extra pixel to the initial image which will be later chopped as appropriate to generate a tiling image.</p>
-<p>For a more complete introduction into tiling images and the mathematics behind them, see <a href="http://en.wikipedia.org/wiki/Wallpaper_group">Wikipedia: Wallpaper Group</a>. What we have explored above is only a few of the many tiling patterns you can create.</p>
+<p>For a more complete introduction into tiling images and the mathematics behind them, see <a href="https://en.wikipedia.org/wiki/Wallpaper_group">Wikipedia: Wallpaper Group</a>. What we have explored above is only a few of the many tiling patterns you can create.</p>
 <p>The '<strong>p4g</strong>' is almost exactly the same as the '<strong>p4m</strong>' tiling above, but uses a 180 degree rotations of the mirrored squares, rather than using flips, to generate the full tiling image.</p>
 <p>However, as the images are not joined by mirrors you cannot use an existing image as the tile source as the edges will become disjoint and discontinuous. However you can tile the raw random data then process the resulting tile image, to produce a smooth result.</p>
 <div class="im-example">

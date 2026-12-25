@@ -32,15 +32,7 @@ sample: |
 <p>At which point you can immediately save the GIF animation.</p>
 <p>These are reasonably safe optimization steps that can be applied to most animation sequences, however there is no guarantee, that it will result in a smaller GIF animation. This is particularly true of a raw video sequence where a <a href="#opt_trans">Transparency Optimization</a> will generally result in a worsening of the LZW compression ratio.</p>
 <p>However for most GIF animations, involving cartoon like images, the <code>Optimize</code> operator should produce a good well optimized animation.</p>
-<p>The operator however is still in development, and in future is likely to also include extra standard optimization steps, such as:</p>
-<ul>
-<li>A 50% Threshold of the alpha channel, just as IM normally does when saving to the GIF file format, to remove semi-transparent pixels. You can still do the semi-transparency handling yourself beforehand to override this, if you like. See <a href="../formats/#boolean_trans">GIF Boolean Transparency</a> for more detail.</li>
-<li>Some type of <a href="#color_opt">Color Optimization</a> technique. Exactly what, is still to be decided, and may be selected depending on the animation and the number of colors involved. <em>Suggestions Welcome</em>.</li>
-<li>A <a href="#colortables">Single Global Color Table</a>, <code><a href="https://imagemagick.org/command-line-options/#map">+map</a></code> operation.</li>
-</ul>
-<p>In other words, it is hoped that <code>Optimize</code> will eventually become the IM generic GIF animation optimizer, for quick and easy use by IM users. Until then be careful of its use, especially in scripts as it will change.</p>
-<p>Of course as many optimization steps may not be worth the effort for a specific animation. This option will also likely become quite slow.</p>
-<p>This is the plan, and the goal that this IM Examples section, was looking toward.</p>
+<p><code>Optimize</code> does not perform any <a href="#color_opt">Color Optimization</a>. If your animation needs it, reduce the colors yourself, and generate a <a href="#colortables">Single Global Color Table</a> using <code><a href="https://imagemagick.org/command-line-options/#remap">+remap</a></code>. You may also like to threshold the semi-transparent pixels beforehand, see <a href="../formats/#boolean_trans">GIF Boolean Transparency</a>. Otherwise ImageMagick applies a 50% threshold when it saves the GIF.</p>
 
 <h2 id="frame_opt">Frame Optimizations</h2>
 <p>Frame optimization is based on overlaying a smaller sub-image rather than a complete overlay of the whole image. This obviously produces a smaller number of pixels and thus a smaller file on disk, or to be sent across the network. Also overlaying a smaller frame means the client computer does not have to do as much work in changing pixels on screen.</p>
@@ -50,9 +42,9 @@ sample: |
 
 <h3 id="optframe">Basic Frame Optimization</h3>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#deconstruct">-deconstruct</a></code> method will produce a basic frame optimization for a GIF animation. However as was shown in the <a href="../anim_basics/#deconstruct">Deconstruct Examples</a> of the previous section, this operator does not work with all GIF animations when transparent pixels are involved. Specifically when an animation clears any colored pixel to transparency.</p>
-<p>That is, it will only work with <a href="#overlay">Overlay Animations</a>.</p>
+<p>That is, it will only work with <a href="../anim_basics/#overlay">Overlay Animations</a>.</p>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method <code><strong>OptimizeFrame</strong></code> is designed to be a GIF Frame Optimizer, which will try to find the smallest sub-frame overlay images, using any GIF disposal method.</p>
-<p>The result is generally a <a href="../anim_basics/#mixed">Mixed Disposal Animation</a> though often it will also generate a <a href="#clear">Cleared Frame Animations</a> or <a href="#overlay">Pure Overlay Animations</a>, if that was determined to be the best solution for the specific animation.</p>
+<p>The result is generally a <a href="../anim_basics/#mixed">Mixed Disposal Animation</a> though often it will also generate a <a href="../anim_basics/#cleared">Cleared Frame Animations</a> or <a href="../anim_basics/#overlay">Pure Overlay Animations</a>, if that was determined to be the best solution for the specific animation.</p>
 <p>Remember the input animation must be a '<em>coalesced animation</em>', so it consists of a sequence of complete image frames, all the same size, without any canvas offsets. Of course any existing dispose methods in a coalesced animation are completely irrelevant, and will be ignored by the <code>OptimizeFrame</code> method.</p>
 <p>For example, let's try this with a <a href="../anim_basics/#previous">Dispose Previous Animation</a>, created in the previous section.</p>
 <div class="im-example">
@@ -105,13 +97,13 @@ gif_anim_montage paddleball_opt.gif paddleball_opt_frames.gif</code></pre>
 <figure class="im-figure"><a href="paddleball_opt_frames.gif"><img src="paddleball_opt_frames.gif" alt="Example output: paddleball_opt_frames.gif" loading="lazy"></a></figure>
 <p>What is happening is that rather than overlaying the original frame IM chose to recover the first image using a '<a href="../anim_basics/#previous">Previous</a> GIF disposal. As that recovered frame is left as is, there are no changed pixels. So the sub-frame overlay gets reduced nothing.</p>
 <p>Unfortunately, neither IM or the GIF format allow you have a zero sized image, so a special one transparent pixel minimal image is used instead. This image is known as a <a href="../crop/#crop_missed">Missed Image</a> as it is also extensively used when <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> 'misses' the actual image data, producing the same result.</p>
-<p>This image, in effect, only preserves the frames meta-data, such as: <a href="../anim_basics/#dispose">Dispose Method</a>, <a href="../anim_basics/#delay">Time Delay</a>, and <a href="../anim_basics/#loop">Loop Iterations</a>. As such it is an essential part of the animation, even though it is 'empty'.</p>
+<p>This image, in effect, only preserves the frames meta-data, such as: <a href="../anim_basics/#dispose">Dispose Method</a>, <a href="../anim_basics/#gif_anim">Time Delay</a>, and <a href="../anim_basics/#loop">Loop Iterations</a>. As such it is an essential part of the animation, even though it is 'empty'.</p>
 <p>So by overlaying a bare minimal single transparent pixel, IM saved a huge amount of space (and time) in this animation.</p>
 
 <h3 id="hole">Moving Hole Animation - difficult to frame optimize</h3>
 <p>Here is one extreme case of GIF animation that does not frame optimize very well by any normal optimization method.</p>
 <p>This animation basically consists of a simple unchanging background image but with a transparent 'hole' through that background that changed position from frame to frame.</p>
-<p>To create it I need to make a coalesced image sequence, where I cut up a hole in a fixed background image, using <a href="../anim_mods/#compose">Layer Alpha Composition</a>. I also used a <code><a href="https://imagemagick.org/command-line-options/#antialias">+antialias</a></code> switch to ensure only four colors are used three blues and the transparency. So we don't need to deal with <a href="#colors">Color Optimization Problems</a>.</p>
+<p>To create it I need to make a coalesced image sequence, where I cut up a hole in a fixed background image, using <a href="../anim_mods/#compose">Layer Alpha Composition</a>. I also used a <code><a href="https://imagemagick.org/command-line-options/#antialias">+antialias</a></code> switch to ensure only four colors are used three blues and the transparency. So we don't need to deal with <a href="#color_opt">Color Optimization Problems</a>.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick +antialias -size 100x100 -delay 100 xc:SkyBlue -loop 0 \
@@ -185,7 +177,7 @@ gif_anim_montage x2 moving_hole_double.gif moving_hole_double_frames.gif</code><
 <p>The result is smaller but not nearly as much, as adding extra frames does have its own cost. At least each of the added frames also does not have its own color table, or this animation would have in fact become larger, due to the size of the extra color tables!</p>
 
 <h3 id="optimizeplus">Layer Optimize Plus - Automatic frame doubling Optimization</h3>
-<p>I am please to say that as of version 6.2.7, IM can now do frame doubling optimization automatically, as part of its normal frame optimization handling. However as adding frames to make an animation smaller is so radical a move, it was given its own separate <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method <code><strong>OptimizePlus</strong></code>.</p>
+<p>IM can do frame doubling optimization automatically. However, as adding frames to make an animation smaller is so radical a move, it was given its own separate <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method <code><strong>OptimizePlus</strong></code>.</p>
 <p>For example, let's get IM to do the frame doubling optimization:</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -207,7 +199,7 @@ gif_anim_montage x2 moving_hole_oplus.gif moving_hole_oplus_frames.gif</code></p
    gif_anim_montage x2 - moving_hole_oplus_cframes.gif</code></pre>
 <figure class="im-figure"><a href="moving_hole_oplus_cframes.gif"><img src="moving_hole_oplus_cframes.gif" alt="Example output: moving_hole_oplus_cframes.gif" loading="lazy"></a></figure>
 <p>To let you remove such useless duplicate frames from a coalesced animation, a <code><strong>RemoveDups</strong></code> method has been provided. This compares each frame with the next frame in the animation, and removes the first frame if they are identical (with color similarity set by the current <a href="../color_basics/#fuzz">Fuzz Factor</a>).</p>
-<p>Also to ensure that any timings in the animation are not lost, the <a href="../anim_basics/#delay">Timing Delays</a> of the two frames are also merged.</p>
+<p>Also to ensure that any timings in the animation are not lost, the <a href="../anim_basics/#gif_anim">Timing Delays</a> of the two frames are also merged.</p>
 <p>For example.</p>
 <pre class="im-code"><code>magick moving_hole_oplus.gif -coalesce -layers RemoveDups  gif:- |\
    gif_anim_montage - moving_hole_oplus_rmdups_frames.gif</code></pre>
@@ -250,7 +242,7 @@ gif_anim_montage x2 moving_hole_split_opt.gif \
 <!-- <CODE EXECUTE NOIMAGE OUT=moving_hole_split_opt_size.txt>
     ls -l moving_hole_split_opt.gif | awk '{printf "%d", $5}'
 </CODE> -->
-<p>The addition of these 'zero delay intermediate frames', allows this animation frame optimize better than the original unoptimized animation, producing a <a href="moving_hole_split_opt_size.txt"><samp>1806</samp></a> byte animation. However for this specific case it isn't as good as using an automated <a href="#double">Frame Doubling</a> technique (See the '<a href="#optimizeplus">OptimizePlus</a>' layers method above).</p>
+<p>The addition of these 'zero delay intermediate frames', allows this animation frame optimize better than the original unoptimized animation, producing a <a href="moving_hole_split_opt_size.txt"><samp>1806</samp></a> byte animation. However for this specific case it isn't as good as using an automated <a href="#doubling">Frame Doubling</a> technique (See the '<a href="#optimizeplus">OptimizePlus</a>' layers method above).</p>
 <p>However adding 'zero delay intermediate frames' does not stop you from also doing that 'frame doubling' technique as well:</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -277,7 +269,7 @@ gif_anim_montage x2 moving_hole_split_oplus.gif \
 <p>Of course sometimes you are not interested or want to remove these added intermediate frames from an animation, leaving just the frames that will actually be shown to a user for some period of time.</p>
 <p>You can't just <a href="../anim_basics/#coalesce">coalesce</a> the animation and use the <code><a href="#removedups">RemoveDups</a></code> method as not all 'Intermediate Frames' are similar to the surrounding frames, and are thus not duplicates.</p>
 <p>However as these types of frame have a <a href="../anim_basics/#zero">Zero Time Delay</a> you can use another special <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method, <code><strong>RemoveZero</strong></code> which will remove any frame that has a zero time delay.</p>
-<p>This same method will also remove the frames added using <a href="#double">Frame Doubling</a> and <code><a href="#optimizeplus">OptimizePlus</a></code> techniques as well.</p>
+<p>This same method will also remove the frames added using <a href="#doubling">Frame Doubling</a> and <code><a href="#optimizeplus">OptimizePlus</a></code> techniques as well.</p>
 <p>For example:</p>
 <pre class="im-code"><code>magick moving_hole_split_oplus.gif -coalesce -layers RemoveZero gif:- |\
    gif_anim_montage - moving_hole_split_rmzero_frames.gif</code></pre>
@@ -319,8 +311,9 @@ gif_anim_montage x2 moving_hole_split_oplus.gif \
 <p>The GIF file format does not allow the use of semi-transparent pixels (See <a href="../formats/#boolean_trans">GIF Boolean Transparency</a>). This is a fact, and before you can properly optimize an animation, or even save it to GIF format, you need to handle any semi-transparent pixels that may be present, in a way that is suitable for the animation.</p>
 <p>By default if you don't handle these pixels, IM will use a 50% threshold to convert these pixels into either fully-transparent or fully-opaque. However that may not be the best way to handle the problem, particularly in images that contain large areas of semi-transparent pixels, such as shadow effects.</p>
 <p>For example, I wanted to create a Stargate Asgard Teleport animation that could take just about any sub-image as the object being teleported.</p>
-<pre class="im-code"><code>magick -channel RGBA -fill white \
+<pre class="im-code"><code>magick -fill white \
         \( medical.gif -repage 100x100+34+65 -coalesce -set delay 200 \) \
+        -channel RGBA \
         \( +clone -motion-blur 0x20+90 -blur 0x3 -colorize 100% \
               +clone -colorize 30%  +swap  -composite  -set delay 10  \) \
         \( +clone -roll +0-20 -blur 0x3 -colorize 30% \
@@ -424,8 +417,9 @@ gif_anim_montage teleport_lines.gif teleport_lines_frames.gif</code></pre>
 <p>First we need to generate a GIF animation with a vast number of colors, so that we can really test out the problems involved in color optimization.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick -dispose none -channel RGBA \
+<pre class="im-code"><code>magick -dispose none \
         \( medical.gif -repage 100x60+5+14  -coalesce -set delay 100 \) \
+        -channel RGBA \
         \( medical.gif -repage 100x44+34+6  -coalesce -set delay 10 \
            -motion-blur 0x12+0  -motion-blur 0x12+180 -wave -8x200 \) \
         \( medical.gif -repage 100x60+63+14 -coalesce -set delay 100 \) \
@@ -529,10 +523,10 @@ gif_anim_montage  speed_opt2.gif  speed_opt2_frames.gif</code></pre>
 gif_anim_montage speed_opt3.gif speed_opt3_frames.gif</code></pre>
 <figure class="im-figure"><a href="speed_opt3_frames.gif"><img src="speed_opt3_frames.gif" alt="Example output: speed_opt3_frames.gif" loading="lazy"></a></figure>
 <p>As you can see with the addition of a small <a href="../color_basics/#fuzz">Fuzz Factor</a>, IM will now ignore the pixels that are only slightly different, producing a reasonable <a href="#frame_opt">Frame Optimization</a>. How much of a fuzz factor you need depend on just how much trouble IM had in color reducing the original images. In this case not a lot, so only a very small factor was needed.</p>
-<p>If a small fuzz factor produces an acceptable result, then just set it for your <a href="#optframe">Frame Optimization</a> and <a href="#trans_opt">Transparency Optimization</a>. Just remember you still have a separate color table for each frame to take care of, which is the next point of discussion.</p>
+<p>If a small fuzz factor produces an acceptable result, then just set it for your <a href="#optframe">Frame Optimization</a> and <a href="#opt_trans">Transparency Optimization</a>. Just remember you still have a separate color table for each frame to take care of, which is the next point of discussion.</p>
 <p>Note also that the <a href="#frame_opt">Frame Optimization</a> decided to use a '<a href="../anim_basics/#previous">Previous Disposal</a> for the second frame. That is, after displaying the second frame return the image to the previous frame disposal (the first image) before overlaying. This resulted in a smaller overlay image size, than if no disposal was used throughout.</p>
 <p>If you wanted just a simple <a href="../anim_basics/#overlay">Overlay Animation</a>, only using <a href="../anim_basics/#none">None Disposal</a> throughout, you could have used the old <a href="../anim_basics/#deconstruct">Deconstruct</a> operator (also known as <a href="../anim_basics/#compareany">Layers CompareAny</a>) to generate it instead.</p>
-<pre class="im-code"><code>magick speed.gif  -fuzz 5%  -deconstruct  speed_opt4.gif
+<pre class="im-code"><code>magick speed.gif  -fuzz 5%  -layers CompareAny  speed_opt4.gif
 gif_anim_montage speed_opt4.gif speed_opt4_frames.gif</code></pre>
 <figure class="im-figure"><a href="speed_opt4_frames.gif"><img src="speed_opt4_frames.gif" alt="Example output: speed_opt4_frames.gif" loading="lazy"></a></figure>
 
@@ -542,23 +536,23 @@ gif_anim_montage speed_opt4.gif speed_opt4_frames.gif</code></pre>
 <pre class="im-code"><code>giftrans -L speed.gif 2&gt;&amp;1 | grep -c "Local Color Table:"</code></pre>
 <div class="im-textout"><a class="im-textout-src" href="speed_ctables.txt">speed_ctables.txt</a><pre><samp>3</samp></pre></div>
 <p>For a fully-coalesced (or film strip like) animation, having separate color tables for each frame is perfectly fine and reasonable, and in such situations this is not a problem. That is, for slide shows of very different images, separate color tables will produce the best looking result. As such this is the normal working behaviour of IM.</p>
-<p>All these extra color tables is however very costly as each colortable can use a lot of space. Up to 768 bytes (256 colors × 3 bytes per color or 3/4 kilobytes) for each frame in the image. Not only that, but the GIF compression does not compress these color tables, only pixel data!</p>
+<p>All these extra color tables is however very costly as each color table can use a lot of space. Up to 768 bytes (256 colors × 3 bytes per color or 3/4 kilobytes) for each frame in the image. Not only that, but the GIF compression does not compress these color tables, only pixel data!</p>
 <p>If having this much file space for separate color tables is a problem, especially for an image that doesn't change color a lot, as is the case with most GIF animations, then you can get IM to only use the requires global color table, and not add any local color tables.</p>
 <p>---</p>
 <p>To remove local color maps all the image must become type palette and all use the same palette, For the command line you can do this by setting a "-map image" to define the command palette, You cannot use -colors as that works of individual images.</p>
-<p>The command line solution is a special <code><a href="https://imagemagick.org/command-line-options/#map">+map</a></code> option, that does a global color reduction to a common palette that is added to all images.</p>
-<p>NOTE any change to the image will likely invalidate the palette, so while color reduction should be done <em>before</em> you do GIF frame and/or compression optimizations, the common palette needs to be last, just before saving. If <code><a href="https://imagemagick.org/command-line-options/#map">+map</a></code> does not need to reduce the number of colors in an image it will not do it or dither colors, just add a common palette across all images.</p>
+<p>The command line solution is a special <code><a href="https://imagemagick.org/command-line-options/#remap">+remap</a></code> option, that does a global color reduction to a common palette that is added to all images.</p>
+<p>NOTE any change to the image will likely invalidate the palette, so while color reduction should be done <em>before</em> you do GIF frame and/or compression optimizations, the common palette needs to be last, just before saving. If <code><a href="https://imagemagick.org/command-line-options/#remap">+remap</a></code> does not need to reduce the number of colors in an image it will not do it or dither colors, just add a common palette across all images.</p>
 <p>---</p>
-<p>IM can generate a single global color table, if all the frames use the same color palette. In IM color palettes are only assigned to an image either by reading them in from an image format that is using such a palette, or by assigning it one using the <code><a href="https://imagemagick.org/command-line-options/#map">-map</a></code> color reduction operator. See <a href="../quantize/#remap">Dither with Pre-defined Colormap</a> for more details.</p>
-<p>One way to generate this single color table is to simply <code><a href="https://imagemagick.org/command-line-options/#append">-append</a></code> all the frames together, then using the <code><a href="https://imagemagick.org/command-line-options/#colors">-colors</a></code> command to reduce the number of colors to a minimal set (less than 256, or smaller if you want an even smaller color table). The resulting color table can then be applied to the original image using <code><a href="https://imagemagick.org/command-line-options/#map">-map</a></code>.</p>
-<p>For example, here reduce the image to a single set of 64 colors. This uses the special <a href="../files/#mpr">MPR in-memory register</a> to assign the generated color map to the <code><a href="https://imagemagick.org/command-line-options/#map">-map</a></code> command.</p>
+<p>IM can generate a single global color table, if all the frames use the same color palette. In IM color palettes are only assigned to an image either by reading them in from an image format that is using such a palette, or by assigning it one using the <code><a href="https://imagemagick.org/command-line-options/#remap">-remap</a></code> color reduction operator. See <a href="../quantize/#remap">Dither with Pre-defined Colormap</a> for more details.</p>
+<p>One way to generate this single color table is to simply <code><a href="https://imagemagick.org/command-line-options/#append">-append</a></code> all the frames together, then using the <code><a href="https://imagemagick.org/command-line-options/#colors">-colors</a></code> command to reduce the number of colors to a minimal set (less than 256, or smaller if you want an even smaller color table). The resulting color table can then be applied to the original image using <code><a href="https://imagemagick.org/command-line-options/#remap">-remap</a></code>.</p>
+<p>For example, here reduce the image to a single set of 64 colors. This uses the special <a href="../files/#mpr">MPR in-memory register</a> to assign the generated color map to the <code><a href="https://imagemagick.org/command-line-options/#remap">-remap</a></code> command.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick speed.gif \
         \( -clone 0--1 -background none +append \
             -quantize transparent  -colors 63  -unique-colors \
            -write mpr:cmap    +delete \) \
-        -map mpr:cmap      speed_cmap.gif</code></pre>
+        -remap mpr:cmap      speed_cmap.gif</code></pre>
 </div>
 <figure class="im-output"><a href="speed_cmap.gif"><img src="speed_cmap.gif" width="100" height="60" alt="Example output: speed_cmap.gif" loading="lazy"></a></figure>
 </div>
@@ -568,10 +562,10 @@ gif_anim_montage speed_opt4.gif speed_opt4_frames.gif</code></pre>
 <p>The special <code><a href="https://imagemagick.org/command-line-options/#quantize">-quantize</a></code> setting of <code>transparent</code> colorspace was used to ensure that IM does not attempt to generate semi-transparent colors in its colormap. A useless thing as we are saving the result to GIF which cannot handle semi-transparency.</p>
 <p>Finally I color reduce to 63 colors, to leave space for a transparent color. Some animations need transparency, while others (like this one) may still need it later for <a href="#compress_opt">Compression Optimization</a>.</p>
 </aside>
-<p>To make this easier, IM also provides a special option <code><a href="https://imagemagick.org/command-line-options/#map">+map</a></code> which will generate a common color map (of 256 colors) over all the frames, applying it globally. This is a lot simpler than the DIY method above.</p>
+<p>To make this easier, IM also provides a special option <code><a href="https://imagemagick.org/command-line-options/#remap">+remap</a></code> which will generate a common color map (of 256 colors) over all the frames, applying it globally. This is a lot simpler than the DIY method above.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick speed.miff  -alpha off +map   speed_map.gif</code></pre>
+<pre class="im-code"><code>magick speed.miff  -alpha off +remap   speed_map.gif</code></pre>
 </div>
 <figure class="im-output"><a href="speed_map.gif"><img src="speed_map.gif" width="100" height="60" alt="Example output: speed_map.gif" loading="lazy"></a></figure>
 </div>
@@ -588,8 +582,8 @@ gif_anim_montage speed_opt4.gif speed_opt4_frames.gif</code></pre>
   ls -l speed.gif | awk '{printf "%d", $5}' > speed_size.txt
   ls -l speed_map.gif | awk '{printf "%d", $5}' > speed_map_size.txt
 </CODE> -->
-<p>As a result of color table optimization, the animation which was <a href="speed_size.txt"><samp>16570</samp></a> bytes for our directly converted GIF, is now <a href="speed_map_size.txt"><samp>12126</samp></a> bytes, after using the <code><a href="https://imagemagick.org/command-line-options/#map">+map</a></code> operator. The more frames (and 'local color tables') an animation has, the larger the saving.</p>
-<p>Now as any modification to an animation will generally remove the saved palette for each of the images, it is important that the <code><a href="https://imagemagick.org/command-line-options/#map">+map</a></code> operator be the last operation before saving the animation to GIF.</p>
+<p>As a result of color table optimization, the animation which was <a href="speed_size.txt"><samp>16570</samp></a> bytes for our directly converted GIF, is now <a href="speed_map_size.txt"><samp>12126</samp></a> bytes, after using the <code><a href="https://imagemagick.org/command-line-options/#remap">+remap</a></code> operator. The more frames (and 'local color tables') an animation has, the larger the saving.</p>
+<p>Now as any modification to an animation will generally remove the saved palette for each of the images, it is important that the <code><a href="https://imagemagick.org/command-line-options/#remap">+remap</a></code> operator be the last operation before saving the animation to GIF.</p>
 <p>Remember</p>
 <p class="text-center"><strong>Removal of local color maps should be the last optimization, before saving to GIF format.</strong></p>
 
@@ -615,11 +609,11 @@ gif_anim_montage speed_opt4.gif speed_opt4_frames.gif</code></pre>
   <div><a href="../anim_basics/bunny_bgnd_frames.gif"><img src="../anim_basics/bunny_bgnd_frames.gif" alt="Example output: bunny_bgnd_frames.gif" loading="lazy"></a></div>
   <div><a href="../anim_basics/bunny_bgnd.gif"><img src="../anim_basics/bunny_bgnd.gif" width="120" height="80" alt="Example output: bunny_bgnd.gif" loading="lazy"></a></div>
 </div>
-<p>Let's now use the <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code>, method <code><strong>OptimizeTransparency</strong></code> (Added IM v6.3.4-4) to replace any pixel that does change the displayed result with transparency.</p>
+<p>Let's now use the <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code>, method <code><strong>OptimizeTransparency</strong></code> to replace any pixel that does change the displayed result with transparency.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick bunny_bgnd.gif -layers OptimizeTransparency \
-                                  +map   bunny_bgnd_opttrans.gif
+                                  +remap   bunny_bgnd_opttrans.gif
 gif_anim_montage bunny_bgnd_opttrans.gif bunny_bgnd_opttrans_frames.gif</code></pre>
 </div>
 <figure class="im-output"><a href="bunny_bgnd_opttrans.gif"><img src="bunny_bgnd_opttrans.gif" width="120" height="80" alt="Example output: bunny_bgnd_opttrans.gif" loading="lazy"></a></figure>
@@ -686,7 +680,7 @@ gif_anim_montage bunny_bgnd_giflossy.gif bunny_bgnd_lossy_frames.gif</code></pre
 </aside>
 
 <h3 id="opt_lzw_dithered">Ordered Dithered LZW Optimization</h3>
-<p>As the dithering process is usually a more lossy process than LZW optimizations, a better solution may be to try to introduce the repeatable patterns as part of the dithering process. That can be achieved by using <a href="../quantize/#ordered-dither">Ordered Dithering</a> to produce such patterns, and thus much stronger LZW compression savings than all the previous LZW Optimization method. As a bonus it can also improve the <a href="#frame_opt">Frame Optimization</a> of real life animations with static backgrounds. That would be especially true if you artificially clean up the background so it does become a static unchanging background. Of course Ordered Dither Compression Optimization only works for images that have not previously been dithered or otherwise color optimized. As such it only works for animations that have yet to be optimized for the GIF image format. Also currently IM Ordered dither only works for a uniform color palette. IM has yet to have a 'best color' or 'user supplied' palette implementation of ordered dither, though I have seen programs that use such an algorithm for very limited (and fixed) color pallets. <em>Do you know of such an algorithm?</em> For a practical example of using ordered dither for improved LZW compression optimization, see <a href="../video/#gif_ordered_dither">Ordered Dithered Video</a>.</p>
+<p>As the dithering process is usually a more lossy process than LZW optimizations, a better solution may be to try to introduce the repeatable patterns as part of the dithering process. That can be achieved by using <a href="../quantize/#ordered-dither">Ordered Dithering</a> to produce such patterns, and thus much stronger LZW compression savings than all the previous LZW Optimization method. As a bonus it can also improve the <a href="#frame_opt">Frame Optimization</a> of real life animations with static backgrounds. That would be especially true if you artificially clean up the background so it does become a static unchanging background. Of course Ordered Dither Compression Optimization only works for images that have not previously been dithered or otherwise color optimized. As such it only works for animations that have yet to be optimized for the GIF image format. Also currently IM Ordered dither only works for a uniform color palette. IM has yet to have a 'best color' or 'user supplied' palette implementation of ordered dither, though I have seen programs that use such an algorithm for very limited (and fixed) color palettes. <em>Do you know of such an algorithm?</em> For a practical example of using ordered dither for improved LZW compression optimization, see <a href="../video/#gif_ordered_dither">Ordered Dithered Video</a>.</p>
 
 <h3 id="opt_lzw_other">Other LZW Optimization</h3>
 <p>Other improvements in LZW optimization can also be achieved by other re-arrangements of the 'dither pattern' in the image. And some GIF tools can do exactly that. However any such optimization should always be checked by a human eye before being approved, as sometimes a subtile but bad color changes can result.</p>
@@ -702,15 +696,15 @@ gif_anim_montage bunny_bgnd_giflossy.gif bunny_bgnd_lossy_frames.gif</code></pre
 <div class="im-textout"><a class="im-textout-src" href="bunny_bgnd_compress_sizes.txt">bunny_bgnd_compress_sizes.txt</a><pre><samp> 20606 bunny_bgnd.gif
  12632 bunny_bgnd_opttrans.gif
  12453 bunny_bgnd_lzw_gifsicle.gif</samp></pre></div>
-<p>As you can see only slight improvements in final animation size was achieved by using the very complex <a href="#lwz_opt">LZW Optimization</a>, over the built-in <a href="#trans_opt">Transparency Optimization</a>. However the results are also highly variable between the many GIF optimization application programs available, and the specific animation that is being optimized. If you really need to get the very last byte from a file size, then an <a href="#lwz_opt">LZW Optimization</a> may be just what you need. And if you really need the very best results, you should try a number of different programs (and thus heuristic implementations) to see which one compresses your specific animation better, including what other optimization features they provide. Typically a <a href="#trans_opt">Transparency Optimization</a> is good enough for most purposes. With <a href="#lwz_opt">LZW Optimization</a> only producing a slightly better result, producing a very minor saving for network transmission sizes, rather than disk storage size, as the latter uses larger 'chunks' or 'blocks' of storage. Because of this I feel the <a href="#lwz_opt">LZW Optimization</a>, overkill, and I don't think it is worth the effort, or the money (most of these tools are commercially sold).</p>
+<p>As you can see only slight improvements in final animation size was achieved by using the very complex <a href="#opt_lzw">LZW Optimization</a>, over the built-in <a href="#opt_trans">Transparency Optimization</a>. However the results are also highly variable between the many GIF optimization application programs available, and the specific animation that is being optimized. If you really need to get the very last byte from a file size, then an <a href="#opt_lzw">LZW Optimization</a> may be just what you need. And if you really need the very best results, you should try a number of different programs (and thus heuristic implementations) to see which one compresses your specific animation better, including what other optimization features they provide. Typically a <a href="#opt_trans">Transparency Optimization</a> is good enough for most purposes. With <a href="#opt_lzw">LZW Optimization</a> only producing a slightly better result, producing a very minor saving for network transmission sizes, rather than disk storage size, as the latter uses larger 'chunks' or 'blocks' of storage. Because of this I feel the <a href="#opt_lzw">LZW Optimization</a>, overkill, and I don't think it is worth the effort, or the money (most of these tools are commercially sold).</p>
 <aside class="im-note im-note-expert" aria-label="Expert">
 <p>Unfortunately I have found that these GIF optimizers do not handle <em>all</em> types of pre-optimized animations very well.</p>
 <p>For example, my tests show that <code><a href="http://www.lcdf.org/gifsicle/">Gifsicle</a></code> fails to handle an animation that was already optimized using a 'background disposal' technique.</p>
-<p>On the other hand I found that <code><a href="http://www.chaos.org.uk/~pdh/software/intergif.htm">InterGIF</a></code> will not handle animations that have already been optimized to use an initial canvas and 'previous disposals' technique. It also is limited to the use of <a href="#trans_opt">Transparency Optimization</a>, which IM now provides.</p>
+<p>On the other hand I found that <code><a href="http://www.chaos.org.uk/~pdh/software/intergif.htm">InterGIF</a></code> will not handle animations that have already been optimized to use an initial canvas and 'previous disposals' technique. It also is limited to the use of <a href="#opt_trans">Transparency Optimization</a>, which IM now provides.</p>
 <p>I thus recommend you do not mix GIF optimization utilities by feeding one utilities output into another. At least not without first coalescing the animation to remove any previous frame optimizations.</p>
 <p>IM, Gifsicle and InterGIF, all provide such coalescing options to remove their own optimizations, though I cannot guarantee the non-IM applications will coalesce <em>all</em> animations correctly. IM will.</p>
 </aside>
-<p>Because you can't use these programs reliably with IM's advanced <a href="#frame_opt">Frame Optimization</a> techniques (which selects and switches to using different GIF disposal techniques automatically), I have often found that IM will often produce an overall better result that just using these LZW compression optimizers. I also suggest you also <a href="../anim_basics/#coalesce">Coalesce</a> the result again afterward and compare its frames against the original un-optimized animation, to ensure that the non-IM program did not somehow stuff up the animation entirely (see note above). Believe me I have seen it happen, and scripts should double check animations remain valid.<br> Another tutorial (using windows tools) about this type of optimization is <a href="http://www.webreference.com/dev/gifanim/frame.html">WebReference Frame Optimation</a>. Note that the site is mis-named as it is about compression optimization.</p>
+<p>Because you can't use these programs reliably with IM's advanced <a href="#frame_opt">Frame Optimization</a> techniques (which selects and switches to using different GIF disposal techniques automatically), I have often found that IM will often produce an overall better result that just using these LZW compression optimizers. I also suggest you also <a href="../anim_basics/#coalesce">Coalesce</a> the result again afterward and compare its frames against the original un-optimized animation, to ensure that the non-IM program did not somehow stuff up the animation entirely (see note above). Believe me I have seen it happen, and scripts should double check animations remain valid.<br> Another tutorial (using windows tools) about this type of optimization is <a href="http://www.webreference.com/dev/gifanim/frame.html">WebReference Frame Optimization</a>. Note that the site is mis-named as it is about compression optimization.</p>
 
 <h2 id="minor_opt">Minor Optimizations</h2>
 <p>There are a few other optimization techniques that you can use with GIF animations that are often so obvious that they are overlooked.</p>

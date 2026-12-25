@@ -19,7 +19,7 @@ parent_path: "/filter/"
 <p>(To find out whether you are running a Q8, Q16 or HDRI version of the magick command, run <code>magick -version</code>. If "HDRI" appears somewhere in the output text message, it's HDRI. If "Q8" appears, it's Q8. Otherwise, it's Q16, the most commonly installed version. If you don't know what version you have installed, chances are it's Q16.)</p>
 <p>If you want something about as sharp as tensor Lanczos with a Q8 (8-bit) or Q16 (16-bit) ImageMagick, use <a href="../#lanczos_radius">EWA Lanczos Radius 3</a>.</p>
 <pre class="im-code"><code>magick <em>{input}</em> -filter LanczosRadius -distort Resize 200% <em>{output}</em></code></pre>
-<p>EWA Lanczos Radius 3 (<code>-filter LanczosRadius</code>) is a recent addition to ImageMagick (version 6.8.0-2). See the <a href="#upsampling">Recommended Upsampling Methods (Enlarging)</a> section below for code (with one "fancy parameter") that reproduces this filter with older ImageMagick releases.</p>
+<p>EWA Lanczos Radius 3 (<code>-filter LanczosRadius</code>) is a named filter in ImageMagick. See the <a href="#upsampling">Recommended Upsampling Methods (Enlarging)</a> section below for code (with one "fancy parameter") that reproduces this filter with older ImageMagick releases.</p>
 <p><a href="../#lanczos_sharp">EWA LanczosSharp</a>, <a href="../#lanczos">tensor Lanczos</a>, and <a href="../#lanczos_radius">EWA Lanczos Radius 3</a> add two <a href="../#ringing">halo rings</a> to sharp interfaces and lines.</p>
 <p>To make the second halo unnoticeable, use EWA Quadratic-windowed Jinc 3-lobe, nicknamed "QuadraticJinc". (One "fancy parameter" is needed to generate this filter.)</p>
 <pre class="im-code"><code>magick <em>{input}</em> -define filter:window=Quadratic -distort Resize 200% <em>{output}</em></code></pre>
@@ -70,7 +70,7 @@ parent_path: "/filter/"
 <pre class="im-code"><code>magick <em>{input}</em> -colorspace RGB +sigmoidal-contrast 7.5 \
         -filter LanczosRadius -distort Resize 500% \
         -sigmoidal-contrast 7.5 -colorspace sRGB <em>{output}</em></code></pre>
-<p>The above command does not work with ImageMagick older than version 6.8.0-2. You can reproduce this EWA Lanczos Radius 3 by manually setting the <code>blur</code> variable.</p>
+<p>You can also reproduce this EWA Lanczos Radius 3 by manually setting the <code>blur</code> variable.</p>
 <pre class="im-code"><code>magick <em>{input}</em> -colorspace RGB +sigmoidal-contrast 7.5 \
         -filter Lanczos -define filter:blur=.9264075766146068 \
         -distort Resize 500% \

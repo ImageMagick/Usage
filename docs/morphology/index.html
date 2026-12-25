@@ -54,7 +54,7 @@ sample: |
 <p>Note that you need to provide at least two items, the morphology '<em>method</em>', telling the operator type of operation you want to apply to the image, and a '<em>kernel</em>' specifying what 'neighbouring' pixels should affect the final result. Both are equally important and both can have far reaching consequences.</p>
 <p>You can get a list of the methods that are available using "<strong><code>-list&nbsp;morphology</code></strong>". A list of the built-in kernels that we have included in IM can be see with "<strong><code>-list&nbsp;kernel</code></strong>". We will go though the various methods, and the kernels that those methods may use later.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>The <code><a href="https://imagemagick.org/command-line-options/#morphology">-morphology</a></code> operator (basic methods) and the initial set of kernels was added to ImageMagick version 6.5.9-0 by myself, while I was on a vacation in China. December 2009 to January 2010.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#morphology">-morphology</a></code> operator (basic methods) and the initial set of kernels was added to ImageMagick by myself, while I was on a vacation in China, December 2009 to January 2010.</p>
 <p>However it is possible to perform simplified 'square' kernel morphology using the older and closely related <code><a href="https://imagemagick.org/command-line-options/#convolve">-convolve</a></code> method. See <a href="#alturnative">Alternative Basic Morphology Techniques</a> below.</p>
 </aside>
 
@@ -62,7 +62,7 @@ sample: |
 <p>As the kernel is common to all the morphology methods, and the results of the various methods depend heavily on the actual kernel selected, we will first look at how you can define or select a kernel to use.</p>
 <p>A good selection of kernels have already predefined for you and often you need look no further than these. You can get a list of the pre-defined built-in kernels by using <code>-list&nbsp;kernel</code> All kernels have a specific size, typically a square which has an odd number of pixels per side, the center of which is the 'origin' of the kernel. However as you will see the <code><a href="https://imagemagick.org/command-line-options/#morphology">-morphology</a></code> operator is not restricted to this limitation.</p>
 <p>The most common <em>k_argument</em> used for built-in kernels, and generally the first argument given is a '<em>radius</em>'. This defines how big the typical odd-sized square neighbourhood of the kernel will be. The final kernel size will generally be twice the radius plus one (for the center pixel). That is, a '<em>radius</em>' of <code>2</code> will create a kernel that is 5×5 pixels square.</p>
-<p>While a '<em>radius</em>' typically defines the size of the final kernel, and thus the overall speed of the morphological operation over the images, it may not be the most important factor, especially for <a href="#convolve_kernels">Convolution Kernels</a> where the values have a greater effect on results than the kernels size.</p>
+<p>While a '<em>radius</em>' typically defines the size of the final kernel, and thus the overall speed of the morphological operation over the images, it may not be the most important factor, especially for <a href="../convolve/#blurring_kernels">Convolution Kernels</a> where the values have a greater effect on results than the kernels size.</p>
 <p>If a '<em>radius</em>' set to 0, or left undefined the '<em>radius</em>' will automatically default to some reasonable or most commonly used value, depending on the kernel involved.</p>
 <!--<CODE EXECUTE>
    kernel2image -35.2 -m "Unity"    kernel_unity.gif
@@ -138,7 +138,7 @@ done</code></pre>
 <p>From this point on I will be using a special <a href="#kernel2image">kernel2image</a> script to generate images of the kernels as they are much clearer than using a raw "dilate-scale" method (as above). Remember however the kernels are in generally very small, though Octagon and Disk kernels (see next) can become very large for specific uses.</p>
 </aside>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>The <code>Octagon</code> kernel was added in IM v6.6.9-4, along with the <code><a href="#octagonal">Octagonal</a></code> distance kernel.</p>
+<p>The <code>Octagon</code> kernel is related to the <code><a href="#octagonal">Octagonal</a></code> distance kernel.</p>
 </aside>
 <figure class="im-figure"><a href="kernel_disk.gif"><img src="kernel_disk.gif" alt="Example output: kernel_disk.gif" loading="lazy"></a></figure>
 <h4 id="disk">Disk</h4>
@@ -243,7 +243,7 @@ done</code></pre>
 <figure class="im-figure"><a href="kernel_rect_1.gif"><img src="kernel_rect_1.gif" alt="Example output: kernel_rect_1.gif" loading="lazy"></a> <a href="kernel_rect_2.gif"><img src="kernel_rect_2.gif" alt="Example output: kernel_rect_2.gif" loading="lazy"></a> <a href="kernel_rect_3.gif"><img src="kernel_rect_3.gif" alt="Example output: kernel_rect_3.gif" loading="lazy"></a> <a href="kernel_rect_4.gif"><img src="kernel_rect_4.gif" alt="Example output: kernel_rect_4.gif" loading="lazy"></a><br> <a href="kernel_rect_5.gif"><img src="kernel_rect_5.gif" alt="Example output: kernel_rect_5.gif" loading="lazy"></a> <a href="kernel_rect_6.gif"><img src="kernel_rect_6.gif" alt="Example output: kernel_rect_6.gif" loading="lazy"></a> <a href="kernel_rect_7.gif"><img src="kernel_rect_7.gif" alt="Example output: kernel_rect_7.gif" loading="lazy"></a> <a href="kernel_rect_8.gif"><img src="kernel_rect_8.gif" alt="Example output: kernel_rect_8.gif" loading="lazy"></a></figure>
 <p>By default the kernel will try to set the 'origin' of the neighbourhood to the exact 'center' of the kernel. But for an even-sized rectangle, it will pick the point to the immediate top and/or left of the center as appropriate. However you can also specify off-centered origins as well.</p>
 <p>This particular kernel is also good at defining long horizontal and vertical lines, allowing you to search for such objects within images. More on this later.</p>
-<p>At this time you cannot provide a <em>scale</em> factor for a rectangle. All its kernel values will be set to 1.0 only.</p>
+<p>You cannot provide a <em>scale</em> factor for a rectangle. All its kernel values will be set to 1.0 only.</p>
 <h4 id="user">User Defined DIY Kernels</h4>
 <p>You are not restricted to just the built-in kernels, but can also specify your own kernel, and giving the exact values you want the kernel to use:</p>
 <pre class="im-code"><code>"[{<em>geometry</em>}:] {<em>value</em>}, {<em>value</em>}, {<em>value</em>},....."</code></pre>
@@ -279,7 +279,7 @@ done</code></pre>
 <pre class="im-code"><code>magick pixel.gif   -morphology Dilate \
           "2x3+1+1:   1,-   1,-   1,1   "  -scale 800% k_lman.gif</code></pre>
 </div>
-<figure class="im-output"><a href="k_lspace.gif"><img src="k_lman.gif" width="88" height="88" alt="Example output: k_lman.gif" loading="lazy"></a></figure>
+<figure class="im-output"><a href="k_lman.gif"><img src="k_lman.gif" width="88" height="88" alt="Example output: k_lman.gif" loading="lazy"></a></figure>
 </div>
 <p>As you can see user kernel specification is very flexible, allowing you to specify just about any type of kernel you like, whether it is a convolution kernel with lots of fractions, or a shaped kernel with 'not part of neighbourhood' elements, for morphological methods.</p>
 <h4 id="image2kernel">Convert an Image to an User Kernel</h4>
@@ -306,7 +306,7 @@ magick points_pixels.gif \
 <div class="im-example-main">
 <pre class="im-code"><code>magick pixel.gif  -morphology Dilate Diamond:3 -scale 800% k_diamond_x3.gif</code></pre>
 </div>
-<figure class="im-output"><a href="k_diamond:3.gif"><img src="k_diamond_x3.gif" width="88" height="88" alt="Example output: k_diamond_x3.gif" loading="lazy"></a></figure>
+<figure class="im-output"><a href="k_diamond_x3.gif"><img src="k_diamond_x3.gif" width="88" height="88" alt="Example output: k_diamond_x3.gif" loading="lazy"></a></figure>
 </div>
 <p>But you can also achieve the same result by using a smaller <code>Diamond</code> kernel (radius 1) three times:</p>
 <div class="im-example">
@@ -399,9 +399,8 @@ Smooth:1.4 -&gt; Erode*:2.0 #8 =&gt; Changed 297   Total 598</samp></pre></div>
 </blockquote>
 <p>From the above you may see that internally IM may have four loops of processing being applied to fully process a given morphology method. However typically most of these loops are only applied once only.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Warning the number of pixels that change, may not be correct on machines running a multi-threaded environment on modern multi-core machines! It is only guaranteed to be accurate when executed in a single threaded environment. I class this as a bug, but not a vital one.</p>
+<p>Warning the number of pixels that change, may not be correct on machines running a multi-threaded environment on modern multi-core machines! It is only guaranteed to be accurate when executed in a single threaded environment. </p>
 <p>If this is a problem then ensure you set the environment variable <code>MAGICK_THREAD_LIMIT</code> to a value of <code>1</code> for that specific run of ImageMagick, as I did in the last two examples above.</p>
-<p>As of IM v6.8.4 you no longer need the <code>MAGICK_THREAD_LIMIT</code> environment setting, as the counts are correctly handled in a multi-threading environment.</p>
 </aside>
 
 <h3 id="showkernel">Displaying the Kernel Generated (for debugging purposes)</h3>
@@ -440,9 +439,6 @@ Forming a output range from 0 to 1 (Normalized)
 <div class="im-textout"><a class="im-textout-src" href="k_precision.txt">k_precision.txt</a><pre><samp>Kernel "Comet" of size 9x1+0+0 with values from 0 to 0.366
 Forming a output range from 0 to 1 (Normalized)
  0:  0.366  0.298   0.19 0.0948  0.037 0.0113 0.0027 0.000503 7.34e-05</samp></pre></div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The <code><a href="https://imagemagick.org/command-line-options/#precision">-precision</a></code> option was added to ImageMagick version 6.5.9-1 during the morphology development cycle. As such if morphology is available, precision can also be regarded as available.</p>
-</aside>
 
 <h3 id="kernel2image">Generating an Image of the Kernel</h3>
 <p>To make it easier to see kernels, rather than using <a href="#dilate">Dilating</a> or <a href="../convolve/#convolve">Convolution</a> on a single pixel image to see what it produces, I created a special script called <code><a href="../scripts/kernel2image">kernel2image</a></code>. This script extracts the exact <a href="#showkernel">Show Kernel</a> output, and converts it into an image of the kernel.</p>
@@ -476,7 +472,7 @@ kernel2image -6.1 -m  -ml "Flag"  @flag_kernel.dat  kernel_flag.gif</code></pre>
 
 <h3 id="multi-kernel">Multiple Kernel List Handling</h3>
 <h4 id="generating-multiple-kernels">Generating Multiple Kernels</h4>
-<p>As of IM v6.6.2-0 you can specify multiple kernels which will be applied to the image one at a time. To specify multiple kernels you would just append each kernel definition together, separated by a semicolon <code>;</code>. A final semicolon at the end is optional.</p>
+<p>You can specify multiple kernels which will be applied to the image one at a time. To specify multiple kernels you would just append each kernel definition together, separated by a semicolon <code>;</code>. A final semicolon at the end is optional.</p>
 <p>For example, here I define a special kernel list containing a list that can be used for 'pattern matching' corner pixels.</p>
 <pre class="im-code"><code>3: 0,0,- 0,1,1 -,1,-  ;
 3: -,0,0 1,1,1 -,1,-  ;
@@ -519,7 +515,7 @@ Forming a output range from 0 to 3 (Sum 3)
 <p>Now this definition actually consists of just the one kernel which has been expanded to form a set of 4 kernels each rotated by 90 degrees.</p>
 <p>Aside: This definition is almost equivalent to the special <code><a href="#corners">Corners</a></code> pattern matching kernel (see below). except that it limits itself to corners of the actual shape, and not just any corner, background or foreground.</p>
 <h4 id="rotated_kernels">Expanding to a Rotated Kernel List</h4>
-<p>As of IM v6.2.2-0 you can ask IM to expand a single kernel into a list of rotated kernels by using one of three special flags, in either named or user-defined kernels. The three special flags are...</p>
+<p>You can ask IM to expand a single kernel into a list of rotated kernels by using one of three special flags, in either named or user-defined kernels. The three special flags are...</p>
 <blockquote class="im-quote">
 <div class="table-responsive">
 <table class="im-table">
@@ -745,7 +741,7 @@ magick rose: -morphology DilateIntensity Octagon:3  rose_dilate_intensity.gif</c
 <p><em>These methods are classed as experimental</em>, and comments or problems with its use is welcome. If I do not hear comments, nothing more will be added!</p>
 
 <h2 id="alturnative">Alternative Basic Morphology Techniques</h2>
-<pre class="im-code"><code>For people with versions of IM older than v6.5.9-0 you can still implement
+<pre class="im-code"><code>As an alternative to the morphology operator you can implement
 some basic morphology methods.
 
 You can generate a kernel that is all ones. For example a 7x7 array of 1's
@@ -866,7 +862,7 @@ count objects found within an image.</code></pre>
 <h3 id="granularity">Granularity of a collection of Shapes</h3>
 <p>By using a series of <code><a href="#open">Open</a></code> operations in an image of slowly increasing size structuring elements, and measuring the resulting area, you can quickly get a summary of number of such shapes that can be found in the image.</p>
 <p>By taking the derivative (slope) of that result you get a 'spectrum' of the number and size those shapes that form the image. This graph is the '<strong>granularity</strong>' of the image for some particular shape.</p>
-<p>See <a href="http://en.wikipedia.org/wiki/Granulometry_%28morphology%29">Granulometry (morphology), Wikipedia</a>.</p>
+<p>See <a href="https://en.wikipedia.org/wiki/Granulometry_%28morphology%29">Granulometry (morphology), Wikipedia</a>.</p>
 <p>The differences from one size to the next will also let you separate and count specific elements based on size, and in turn separate areas containing different sized and shaped elements. The result is a method of texture segmentation.</p>
 <p><em>Demonstration of determining the number and size a collection of shapes. However this requires a 'counting' method (to be added) to implement fully.</em></p>
 <p><strong>Historical note...</strong></p>
@@ -893,7 +889,7 @@ done</code></pre>
 <p><a href="test_erode.gif"><img src="test_erode_mag.gif" width="156" height="102" alt="Text output: test_erode_mag.gif" loading="lazy"></a> <strong><code><a href="#erode">Erode</a></code></strong> results in any exact match of the kernel shape, becoming a single white pixel at the matching point 'origin'. It will also expand any single pixel 'hole' into that same shape but 'reflected' around the 'origin', that is as if the kernel had been rotated 180 degrees.</p>
 <p><a href="test_dilate.gif"><img src="test_dilate_mag.gif" width="156" height="102" alt="Text output: test_dilate_mag.gif" loading="lazy"></a> <strong><code><a href="#dilate">Dilate</a></code></strong> As expected produces that same results but for a 'negative' and 'reflected' form of either the image or the kernel. A single white pixel expands to the kernel shape, while any matching 'reflected' shaped hole, shrinks down to a single pixel 'hole'.</p>
 <p>Note also that the boundary between positive and negative halves of the test image does move as consequence of applying the above basic morphological methods. That is, to be expected.</p>
-<p>This brings up a specific point about these two methods. To convert a <code><a href="#erode">Erode</a></code> methods into a <code><a href="#dilate">Dilate</a></code> or visa-versa, you not only need to <a href="../color_mods/#negate">Negate</a> the images before and after, but you also need to rotate or reflect the kernel about the origin. Normally this second aspect can be ignored, as most kernels are 'symmetrical'. It only becomes important with user defined asymmetrical kernels.</p>
+<p>This brings up a specific point about these two methods. To convert a <code><a href="#erode">Erode</a></code> methods into a <code><a href="#dilate">Dilate</a></code> or vice versa, you not only need to <a href="../color_mods/#negate">Negate</a> the images before and after, but you also need to rotate or reflect the kernel about the origin. Normally this second aspect can be ignored, as most kernels are 'symmetrical'. It only becomes important with user defined asymmetrical kernels.</p>
 <p><a href="test_open.gif"><img src="test_open_mag.gif" width="156" height="102" alt="Text output: test_open_mag.gif" loading="lazy"></a> <strong><code><a href="#open">Open</a></code></strong> as mentioned before, generally does not remove any 'holes' in the image, however an exactly matching shape will remain unchanged. Larger shapes (such as the negative half of the test image, may also remain, but perhaps slightly modified.</p>
 <p><a href="test_close.gif"><img src="test_close_mag.gif" width="156" height="102" alt="Text output: test_close_mag.gif" loading="lazy"></a> <strong><code><a href="#close">Close</a></code></strong> is an exact negative result of the previous, but is defined such that it does not need the kernel to be reflected (as it is reflected by its internal definition), only the image negated.</p>
 
@@ -901,9 +897,6 @@ done</code></pre>
 
 <h3 id="hit-and-miss">Hit-And-Miss &nbsp; ( <span class="im-op">⊛</span> )</h3>
 <p>The <code>Hit-And-Miss</code> morphology method, also commonly known as "<em>HMT</em>" in computer science literature, is a high level morphology method that is specifically designed to find and locate specific patterns in images. It does this by looking for a specific configuration of 'foreground' and 'background' pixels around the 'origin'.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>As of IM v6.6.9-4, you can use any of the method names <code>HitAndMiss</code>, <code>Hit_N_Miss</code> or just <code>HMT</code>, and the variants, to specify this morphology method. Before this version only the <code>HitAndMiss</code> method name could be used.</p>
-</aside>
 <p>For example we could look for a 'foreground' pixel, which has a 'background' pixel immediately to its right.</p>
 <!--<CODE EXECUTE>
   kernel2image -30.2 -m "2x1:1,0"    kernel_right.gif
@@ -1256,7 +1249,7 @@ magick rect.gif -channel GB -define morphology:compose=darken \
   magick rect_seqential.gif -scale 800% rect_seqential_mag.gif
 -->
 <p>As you can see it preserved one of the pixels (on the right) to be a skeleton center line. That is, because one set of kernels first thinned down one side of a 'thick' center-line, but the later kernels did not match this 'thinner' line, so it was not removed.</p>
-<p>Essentially there are situations where '<em>Sequential Thinning</em>' (the default), is better than the special '<em>Simultaneous Thinning</em>', and visa-versa.</p>
+<p>Essentially there are situations where '<em>Sequential Thinning</em>' (the default), is better than the special '<em>Simultaneous Thinning</em>', and vice versa.</p>
 
 <h3 id="pattern_kernels">Pattern Matching Kernels</h3>
 <p>As mentioned a 'Pattern Matching' or <code><a href="#hitmiss">Hit-And-Miss</a></code> kernel can contain 3 different types of elements, foreground, background, and 'don't care'.</p>
@@ -1359,7 +1352,7 @@ magick rect.gif -channel GB -define morphology:compose=darken \
    kernel2image -20.2 -m "LineEnds:4"  kernel_lineends4.gif
 </CODE>-->
 <figure class="im-figure"><a href="kernel_lineends1.gif"><img src="kernel_lineends1.gif" alt="Example output: kernel_lineends1.gif" loading="lazy"></a> <a href="kernel_lineends2.gif"><img src="kernel_lineends2.gif" alt="Example output: kernel_lineends2.gif" loading="lazy"></a> <a href="kernel_lineends3.gif"><img src="kernel_lineends3.gif" alt="Example output: kernel_lineends3.gif" loading="lazy"></a> <a href="kernel_lineends4.gif"><img src="kernel_lineends4.gif" alt="Example output: kernel_lineends4.gif" loading="lazy"></a></figure>
-<p>These can then be <a href="#kernel_rotations">Expanded into a Rotated Kernel List</a> as you require, or rotated to a specific '<em>angle</em>', as needed. The default <code><a href="#lineends">LineEnds</a></code> set, actually uses the kernel definition.</p>
+<p>These can then be <a href="#rotated_kernels">Expanded into a Rotated Kernel List</a> as you require, or rotated to a specific '<em>angle</em>', as needed. The default <code><a href="#lineends">LineEnds</a></code> set, actually uses the kernel definition.</p>
 <p class="text-center">'<code>LineEnds:1&gt; ; LineEnds:2&gt;</code>'</p>
 <p>The <code>LineEnds:3</code> is the orthogonal equivalent to the diagonal <code>LineEnds:2</code>, which will only find the line ends well away from any diagonal corner or junction.</p>
 <p>The <code>LineEnds:4</code> is a traditional line end kernel, which is rotated in cyclic fashion to produce 8 kernels (for example '<code>LineEnds:4@</code>). However it will fail to locate the last pixel of a line connecting to an orthogonal 'T' junction. The default <code><a href="#lineends">LineEnds</a></code> set, as defined above, does however find that final pixel at 'T' junctions, using the same number of kernels.</p>
@@ -1526,7 +1519,7 @@ magick rect.gif -channel GB -define morphology:compose=darken \
 <p>It should be noted that the first group of rotated kernels contains just a single background pixel. That means this skeleton was able to open up the single pixel hole that is present in the 'man' shape, and produce a center line oriented skeleton. It does not generate too may branches, produces clean smooth lines, and also thins down completely.</p>
 <p>All in all this is one of the better skeleton thinning kernels.</p>
 <h4 id="thinse">ThinSE</h4>
-<p>The same research paper "<a href="http://www.leptonica.com/papers/conn.pdf">Connectivity-Preserving Morphological Image Thansformations</a>" by Dan S. Bloomberg, actually developed from first principles a complete range of minimal 3x3 'Thinning Structure Elements' that were all designed to preserve either 4-connected line or 8-connected lines.</p>
+<p>The same research paper "<a href="http://www.leptonica.com/papers/conn.pdf">Connectivity-Preserving Morphological Image Transformations</a>" by Dan S. Bloomberg, actually developed from first principles a complete range of minimal 3x3 'Thinning Structure Elements' that were all designed to preserve either 4-connected line or 8-connected lines.</p>
 <p>The <code><strong>ThinSE:</strong>{<em>type</em>}</code> kernel set is a list of all those structuring elements, and are listed below sorted into groups based on connectivity and strength in preservation.</p>
 <p>The <code>{<em>type</em>}</code> is a number based on the super-script (connected-ness) and sub-script element numbers used in the research paper. As such kernel <code><strong>ThinSE:41</strong></code> is the first of the 4-connected line preserving elements. You can also add a rotation angle, or generate a set of rotated or mirror-rotated flags to the given kernel definition.</p>
 <!--<CODE EXECUTE SCRIPT>
@@ -1573,8 +1566,8 @@ magick rect.gif -channel GB -define morphology:compose=darken \
 <p>Many of the other built-in HMT kernel sets are actually internally defined in terms of these kernels. For example, the kernel set <code><strong>ThinSE:41 ; ThinSE:42 ; ThinSE:43</strong></code>, and its rotated expansion, will produce the 12 kernels used to create the <code><a href="#skeleton3">Skeleton:3</a></code> set. This skeleton and was listed in the paper as being the best kernel set found to produce good thinned skeleton. The other skeleton generating thinning kernels are also defined using the above kernels.</p>
 <p>Be warned however that some kernels, such as <code>ThinSE:44</code>, which while designed to preserve 'connected-ness', does not actually preserve line ends, and as such will cause a skeleton to be pruned down to a single point, or set of connected rings.</p>
 <p>All the kernels do not define the central origin value, which means you can these 'thinning kernels' are not only for '<a href="#thinning">Thinning Shapes</a>', but also can be used '<a href="#thicken">Thicken Shapes</a>' as well, to generate SKIZ (zones of influence).</p>
-<p>If you look carefully, you will probably note that each of the 4-connected kernels are actually also present in a negative and 180 rotated form in the 8-connected set, and visa-versa. For example <code>ThinSE:41</code> and <code>ThinSE:84</code> are negated rotations of each other.</p>
-<p>The reason is that 4 and 8 connectivity is closely related to each other via the duality of thinning and thicken morphological methods (using negated images). Essentially, a 4-connection preserving 'thinning kernel', which is then used to thicken an image, will result in a 8-connected background skeleton (unpruned SKIZ) around the shape, and visa-versa. So by using the negated forms (so thicken and thin methods are swapped) you can generate the other form of connected-ness for the same operation.</p>
+<p>If you look carefully, you will probably note that each of the 4-connected kernels are actually also present in a negative and 180 rotated form in the 8-connected set, and vice versa. For example <code>ThinSE:41</code> and <code>ThinSE:84</code> are negated rotations of each other.</p>
+<p>The reason is that 4 and 8 connectivity is closely related to each other via the duality of thinning and thicken morphological methods (using negated images). Essentially, a 4-connection preserving 'thinning kernel', which is then used to thicken an image, will result in a 8-connected background skeleton (unpruned SKIZ) around the shape, and vice versa. So by using the negated forms (so thicken and thin methods are swapped) you can generate the other form of connected-ness for the same operation.</p>
 
 <h2 id="distance">Distance Gradient Morphology</h2>
 <p>The <code>Distance</code> morphology method is the first of the many specialized methods that is possible. What it does is use a specialized kernel to measure the distance of each foreground pixel from the shapes 'edge'. More specially it measures the pixels distance from a 'zero' or 'black' color value.</p>
@@ -1582,9 +1575,6 @@ magick rect.gif -channel GB -define morphology:compose=darken \
 <p>The distance kernel is applied to the image so that each pixel is assigned the smallest pixel value plus the kernel value for that distance. This is applied all over the image simultaneously, using an algorithm that does not require multiple iterations, as we saw in previous morphology methods.</p>
 <p>Because of this it is about as fast as a single primitive morphological operation, which is blindingly fast compared to say a <a href="#thinning_skeleton">Thinning Skeleton</a> morphological method.</p>
 <p>As it is applied across the whole image, no '<em>iteration</em>' argument is needed, as repeating (iterating) the same kernel operation will result in no further change to the result.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.6.9-4, a <code>-1</code> iteration count was needed, as the kernel was applied using a technique similar to a normal <a href="#erode">Erode</a>. This is no longer needed, and any 'iteration' argument given, other than zero (no action), is now simply ignored.</p>
-</aside>
 <p>Here is an example of using the <code>Distance</code> method, on our 'man' shape.</p>
 <pre class="im-code"><code>magick man.gif -threshold 50% \
         -morphology Distance Euclidean:4 \
@@ -1703,7 +1693,7 @@ Forming a output range from 0 to 800 (Sum 800)
  0:     100     100     100
  1:     100       0     100
  2:     100     100     100</samp></pre></div>
-<p>The name of this kernel is that of the Russian mathematician Pafnuty Chebyshev who first mathematically described this form of distance measurement. You can find out more about this measure on <a href="http://en.wikipedia.org/wiki/Chebyshev_distance">Wikipedia, Chebyshev Distance</a>.</p>
+<p>The name of this kernel is that of the Russian mathematician Pafnuty Chebyshev who first mathematically described this form of distance measurement. You can find out more about this measure on <a href="https://en.wikipedia.org/wiki/Chebyshev_distance">Wikipedia, Chebyshev Distance</a>.</p>
 <p>Using a <code>Chebyshev</code> distance measure, the final distance of a pixel is the largest X or Y value to the closest edge. However, as the diagonal distance is only 1 unit, the maximum distance within an image is usually smaller than you would expect.</p>
 <p>Let's generate a 'distance gradient' using this kernel 'metric'. However so we can see what is going on let's use a slower <code>Iterative Distance</code> morphology method using an infinite iteration count.</p>
 <div class="im-example">
@@ -1757,7 +1747,7 @@ IterativeDistance:15.0 #15 =&gt; Changed 0   Total 2933</samp></pre></div>
 <p>However be warned that there may be a number of such 'peaks'.</p>
 <h4 id="manhattan">Manhattan (Taxi Cab) Distance Kernel</h4>
 <p>The <code><strong>Manhattan</strong></code> distance kernel, measures the distance by adding the X and Y values to the closest edge. It is basically the distance you need to travel when you are restricted to only grid-like movements, such as a taxi cab on the streets of large cities like Manhattan, New York.</p>
-<p>Because of this other more common names for this measure is '<em>Taxi Cab</em>' or '<em>City Block</em>' distance metric. You can find out more on <a href="http://en.wikipedia.org/wiki/Manhattan_distance">Wikipedia, Manhattan Distance</a>.</p>
+<p>Because of this other more common names for this measure is '<em>Taxi Cab</em>' or '<em>City Block</em>' distance metric. You can find out more on <a href="https://en.wikipedia.org/wiki/Manhattan_distance">Wikipedia, Manhattan Distance</a>.</p>
 <p>Here is the actual kernel it generates:</p>
 <pre class="im-code"><code>magick xc: -define morphology:showkernel=1  -precision 4 \
         -morphology Distance:0 Manhattan     null:</code></pre>
@@ -2064,8 +2054,8 @@ done</code></pre>
   <div><a href="point_manhattan.png"><img src="point_manhattan.png" width="100" height="100" alt="Example output: point_manhattan.png" loading="lazy"></a><br> Manhattan<br> (Taxi Cab)</div>
   <div><a href="point_octagonal.png"><img src="point_octagonal.png" width="100" height="100" alt="Example output: point_octagonal.png" loading="lazy"></a><br> Octagonal<br> (Mixed)</div>
   <div><a href="point_euclidean.png"><img src="point_euclidean.png" width="100" height="100" alt="Example output: point_euclidean.png" loading="lazy"></a><br> Euclidean<br> (Knights Move)</div>
-  <div><a href="point_euclidean:2.png"><img src="point_euclidean_2.png" width="100" height="100" alt="Example output: point_euclidean_2.png" loading="lazy"></a><br> Euclidean<br> (radius=2)</div>
-  <div><a href="point_euclidean:4.png"><img src="point_euclidean_4.png" width="100" height="100" alt="Example output: point_euclidean_4.png" loading="lazy"></a><br> Euclidean<br> (radius=4)</div>
+  <div><a href="point_euclidean_2.png"><img src="point_euclidean_2.png" width="100" height="100" alt="Example output: point_euclidean_2.png" loading="lazy"></a><br> Euclidean<br> (radius=2)</div>
+  <div><a href="point_euclidean_4.png"><img src="point_euclidean_4.png" width="100" height="100" alt="Example output: point_euclidean_4.png" loading="lazy"></a><br> Euclidean<br> (radius=4)</div>
 </div>
 <p>These images clearly shows the lines along which pixels are thought to be closer to the starting pixel than you probably expect, and how the various kernels become smoother as they get more complex.</p>
 <p>Only the last shows no visible lines of 'closer pixels', but even at radius 4 they are present. For this kernel the lines only appear at a great distance from the source. A radius 7 produces even better results, but at a great cost in speed, though sometimes such accuracy is needed to avoid artifacts in the resulting image.</p>
@@ -2160,7 +2150,7 @@ magick rose_shape.png \
         rose_feathered.png</code></pre>
 <figure class="im-figure"><a href="rose_shape.png"><img src="rose_shape.png" alt="Example output: rose_shape.png" loading="lazy"></a> <span class="im-op">→</span> <a href="rose_feathered.png"><img src="rose_feathered.png" alt="Example output: rose_feathered.png" loading="lazy"></a></figure>
 <p>This will preserve <em>all</em> edges exactly, unlike the simpler <a href="../blur/#feathering">Blurred Feathering</a> technique.</p>
-<p>I could have applied the above directly against the alpha channel except that some operators do not treat the transparency channel as 'alpha values' but as 'opacity values' (specifically <code><a href="https://imagemagick.org/command-line-options/#white-threshold">-white-threshold</a></code> operator). As such I extracted the alpha channel so as to handle it as a grey-scale image, before merge it back into the final image.</p>
+<p>I extracted the alpha channel so as to handle it as a grey-scale image, before merging it back into the final image. You can also apply these operators directly to the alpha channel using <code>-channel A</code>, as ImageMagick 7 handles that channel as alpha values.</p>
 <p>The special distance kernel will do three iterations of a 4 pixel <a href="#euclidean">Euclidean Kernel</a>, to generate enough of a distance gradient close to the edge of the shape. The <code><a href="https://imagemagick.org/command-line-options/#level">-level</a></code> operator then convert that into a linear gradient form the edge (<code>0</code>) to 10 pixels (<code>1000</code> units) into the shape.</p>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#virtual-pixel">-virtual-pixel</a></code> setting is also provided to ensure the any shape that touches the edge of the rectangular image container is also thought to be surrounded by transparency.</p>
 <p>The result of the distance function in this case is a 'linear ramp' or 'bevel' which can produce some sharp looking effects. As such an a small <code><a href="https://imagemagick.org/command-line-options/#sigmoidal-contrast">-sigmoidal-contrast</a></code> modification will smooth this transition from transparency to opaque. The higher the strength (<code>3</code> in the above) the sharper the feathering will be at the edge. If you like to have the feather 'taper' more smoothly into transparency, replace the <code>0%</code> in the above code, with <code>50%</code> to place the 'shoulder' of the sigmoidal curve in the middle of the 10 pixel feather.</p>
@@ -2172,7 +2162,7 @@ magick rose_shape.png \
 <figure class="im-figure"><a href="../images/figure.gif"><img src="../images/figure.gif" alt="Example output: figure.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="boolean_feathered.png"><img src="boolean_feathered.png" alt="Example output: boolean_feathered.png" loading="lazy"></a></figure>
 <p>The key changes is that you don't have far less pre- and post-processing the distance function you can simply specify a special distance unit using <code>3!</code>. Which will generate a 3 pixel linear gradient around the edge of the shape.</p>
 <p>Another example of this type of feathering (a larger 'linear feather') can be seen in <a href="../thumbnails/#soft_edges">Thumbnails, Soft Edges</a>.</p>
-<p>You can use <code><a href="https://imagemagick.org/command-line-options/#sigmoidal-contrast">-sigmoidal-contrast</a></code> operator in the above to smooth out larger feathers, but be warned that at this time it processes transparency as 'matte' values rather than alpha values. As such a value of <code>100%</code> should be used instead of <code>05</code> in the previous solution.</p>
+<p>You can use <code><a href="https://imagemagick.org/command-line-options/#sigmoidal-contrast">-sigmoidal-contrast</a></code> operator in the above to smooth out larger feathers, in the same way as the previous solution.</p>
 <p>For bitmap shapes, it may be better to apply a <code>-blur 1x0.7</code> to the alpha channel, to smooth it slightly, before applying the previous, more complex distance feather to those results.</p>
 
 <h2 id="conditional">Conditional or Constrained Morphology</h2>
@@ -2215,8 +2205,7 @@ magick disks_big_center.gif -write-mask disks_mask.gif \
 <p>This becomes especially important when doing a <a href="#dilate_conditional">Conditional Dilation</a>, as large kernels could in effect 'jump' over gaps that separate multiple objects.</p>
 </aside>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Do not use a <code>-1</code> or (near) infinite iteration count with a write mask. IMv7 Morphology currently will not realize that pixels are un-writable, and as such will not abort when it sees no more changes to the image, as it always sees changes, (which never gets written) around the edges of the shape.</p>
-<p>This will be fixed with IMv7, which provided a major internal re-structure that will let the operator be a little smarter with regards to write protected pixels.</p>
+<p>Avoid a <code>-1</code> or (near) infinite iteration count with a write mask. Morphology still counts the changes it would like to make to protected pixels, around the edges of the shape. As such it never sees that the result has stopped changing, and continues until it reaches the maximum width or height of the image.</p>
 </aside>
 <p>Here is another example of the versatility of using a <a href="../masking/#write_mask">Write Protect Mask</a>. Find the disks will be hit by a diagonal line across the image.</p>
 <pre class="im-code"><code>magick -size 80x80 xc:black -fill white \
@@ -2262,8 +2251,7 @@ magick distance_point.png \( distance_bounds.png -negate \)  \
 <p>The <code>Iterative_Distance</code> method however works more like a simpler <a href="#basic">Basic Morphology Method</a> and is only applied incrementally to the local neighbourhood. It is actually more like a gradient form of 'dilate', and is in fact closely related to a <a href="#greyscale">True Gray-scale Morphology</a> method. As it processes the image in smaller 'incremental steps' the <code>Iterative_Distance</code> method will be 'constrained' by the write mask.</p>
 <p>Unfortunately it is much also much slower. Instead of 2 passes though the image, the above performs 150 passes, as given by the <a href="#iteration">Iteration Count</a> to the morphology method. It is best to try and keep this iterative count as small as possible, but large enough to cover the largest distance that will be found within the image.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Do not use a <code>-1</code> or (near) infinite iteration count with a write mask. IMv7 Morphology does not understand that some pixels are un-writable, as such will not abort when it sees no more changes to the image, as it always sees changes to 'un-writable pixels' around the edges of the shape.</p>
-<p>This will hopefully be fixed with IMv7, which provides a major internal re-structure that will let the operator be a little smarter, by understanding that some pixels are not writable, and thus avoid calculating, or counting them as having been 'changed'.</p>
+<p>Avoid a <code>-1</code> or (near) infinite iteration count with a write mask. Morphology still counts the changes it would like to make to protected pixels, around the edges of the shape. As such it never sees that the result has stopped changing, and continues until it reaches the maximum width or height of the image.</p>
 </aside>
 <p>Finally you will notice that I used a <a href="#distance_kernels">Distance Kernel</a> that only has a radius of 1, even though such kernels are not as accurate. This is important as a larger kernel could result in the distance gradient jumping across any gap that is smaller than its radius. See <a href="#dilate_conditional">Conditional Dilate</a> above.</p>
 <p>If more accuracy is needed, then you will need to ensure that there is no gaps that is smaller than the <a href="#distance_kernels">Distance Kernel</a> you want to use. That includes gaps due to a sharp bend in the image edge.</p>

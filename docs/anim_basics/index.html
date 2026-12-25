@@ -187,10 +187,6 @@ rm stars[123].gif</code></pre>
 <p>There is some thinking that rather than clearing the overlaid area to the transparent color, this disposal should clear it to the 'background' color meta-data setting stored in the GIF animation. In fact the old <code>Netscape</code> browser (version 2 and 3), did exactly that. But then it also failed to implement the <code>Previous</code> dispose method correctly.</p>
 <p>On the other hand the initial canvas should also be set from the formats 'background' color too, and that is also not done. However all modern web browsers clear just the area that was last overlaid to transparency, as such this is now accepted practice, and what IM now follows.</p>
 </aside>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM version 6.2.6-1, the IM <code><a href="https://imagemagick.org/command-line-options/#coalesce">-coalesce</a></code> and <code><a href="https://imagemagick.org/command-line-options/#deconstruct">-deconstruct</a></code> operations did not handle animations that used <code>Background</code> disposal to make pixels transparent, as per all the major web browsers. See <a href="../bugs/animation_bgnd/">Animation Bugs</a> for examples and details.</p>
-<p>These functions however did work fine when no pixel clearing was applied or intended. This has now been fixed for <code><a href="https://imagemagick.org/command-line-options/#coalesce">-coalesce</a></code> and the "<code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a>&nbsp;<a href="../anim_opt/#optframe">OptimizeFrame</a></code>' method was created to replace the use of <code><a href="https://imagemagick.org/command-line-options/#deconstruct">-deconstruct</a></code> as a GIF animation frame optimizing function.</p>
-</aside>
 
 <h2 id="study">Studying Animations</h2>
 <p>Before we can continue with the basics of GIF animation, their types, optimizations, and handling techniques, we need some techniques for studying existing animations.</p>
@@ -203,11 +199,8 @@ canvas_prev.gif[1] GIF 32x32 100x100+5+10 8-bit PseudoClass 16c 1.42kb
 canvas_prev.gif[2] GIF 32x32 100x100+35+30 8-bit PseudoClass 8c 1.42kb
 canvas_prev.gif[3] GIF 32x32 100x100+62+50 8-bit PseudoClass 8c 1.42kb
 canvas_prev.gif[4] GIF 32x32 100x100+10+55 8-bit PseudoClass 4c 1.42kb</samp></pre></div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>If you did not see output like the above your IM is a little old, and you really should upgrade your installed version of ImageMagick, to the latest version. If you don't you will be missing out on a lot of the new advances in IM's handling and control of GIF animations.</p>
-</aside>
 <p>As you can see the actual image saved for the second and later frames is only 32x32 pixels, but all the frames sits on a 100x100 pixel 'virtual canvas' with a 'virtual offset' on that larger canvas.</p>
-<p>To see more of the various bits of meta-data that is present you need to use some of the more specialized <a href="http://imagemagick.org/script/escape.php">percent Escape Formats</a> to get IM to output it.</p>
+<p>To see more of the various bits of meta-data that is present you need to use some of the more specialized <a href="https://imagemagick.org/script/escape.php">percent Escape Formats</a> to get IM to output it.</p>
 <pre class="im-code"><code>magick identify -format "%f canvas=%Wx%H size=%wx%h offset=%X%Y %D %Tcs\n" \
          canvas_prev.gif</code></pre>
 <div class="im-textout"><a class="im-textout-src" href="identify_prev_more.txt">identify_prev_more.txt</a><pre><samp>canvas_prev.gif canvas=100x100 size=100x100 offset=+0+0 None 0cs
@@ -224,7 +217,7 @@ canvas_prev.gif canvas=100x100 size=32x32 offset=+10+55 Previous 100cs</samp></p
 <figure class="im-figure"><a href="frame_001.gif"><img src="frame_001.gif" alt="Example output: frame_001.gif" loading="lazy"></a> <a href="frame_002.gif"><img src="frame_002.gif" alt="Example output: frame_002.gif" loading="lazy"></a> <a href="frame_003.gif"><img src="frame_003.gif" alt="Example output: frame_003.gif" loading="lazy"></a> <a href="frame_004.gif"><img src="frame_004.gif" alt="Example output: frame_004.gif" loading="lazy"></a> <a href="frame_005.gif"><img src="frame_005.gif" width="100" height="100" alt="Example output: frame_005.gif" loading="lazy"></a></figure>
 <p>If you were to examine the actual images above you will find that although most web browsers show a larger 100x100 area, on which each sub-frame appears. In fact most of the actual images show are really only just 32x32 pixels, just as show in the previous 'identify' commands above.</p>
 <p>That is, most of the area is just a canvas on which nothing is drawn, known as the images 'page geometry' or 'virtual canvas'. The first image of the animation defines that larger 'canvas' and every other frame defines an 'offset' position on this larger canvas.</p>
-<p>This extra information is preserved in the frames that was saved by the <code><a href="https://imagemagick.org/command-line-options/#adjoin">+adjoin</a></code> setting. As as such you can easily re-build the GIF animation. Not only is the page information preserved in each separate frame image, but also any delay, looping and GIF dispose settings, is also preserved.</p>
+<p>This extra information is preserved in the frames that was saved by the <code><a href="https://imagemagick.org/command-line-options/#adjoin">+adjoin</a></code> setting. As such you can easily re-build the GIF animation. Not only is the page information preserved in each separate frame image, but also any delay, looping and GIF dispose settings, is also preserved.</p>
 <p>This means that to rebuild the animation you only need to read all the images in.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -259,7 +252,7 @@ canvas_prev.gif canvas=100x100 size=32x32 offset=+10+55 Previous 100cs</samp></p
 </div>
 <figure class="im-figure"><a href="coalesce_k_montage.gif"><img src="coalesce_k_montage.gif" alt="Example output: coalesce_k_montage.gif" loading="lazy"></a></figure>
 <p>As you can see the result is like a film strip of the animation, allowing you to clearly see how the previous pieces fit together to form a hand drawn letter 'K'.</p>
-<p>As of IM version 6.2.6, the <code>magick montage</code> command understood the use of <code><a href="https://imagemagick.org/command-line-options/#coalesce">-coalesce</a></code>, allowing you to create 'film strip' like image of the animation frames, exactly as shown above. This version also contained fixes for coalesce, and any GIF animation work should be at least this version (or better still the latest version).</p>
+<p>The <code>magick montage</code> command understands the use of <code><a href="https://imagemagick.org/command-line-options/#coalesce">-coalesce</a></code>, allowing you to create 'film strip' like image of the animation frames, exactly as shown above.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>An even better montage technique for examining animations is given in the next example section.</p>
 </aside>
@@ -381,15 +374,15 @@ gif_anim_montage  deconstruct.gif  deconstruct_frames.gif</code></pre>
 <p>As you can see <code><a href="https://imagemagick.org/command-line-options/#deconstruct">-deconstruct</a></code>, slowly destroys the animation. Basically <code><a href="https://imagemagick.org/command-line-options/#deconstruct">-deconstruct</a></code> is designed to simply find the differences between image layers. It was never designed to correctly optimize animations, and will fail for animations that need to use various disposal techniques to clear (erase or make transparent) previously overlaid pixels.</p>
 
 <h3 id="compare">Frame Comparisons - more detailed comparing of frames</h3>
-<p>With IM v6.2.6-2, a number of extra GIF frame comparison methods were added.</p>
+<p>ImageMagick provides a number of other GIF frame comparison methods.</p>
 <p>These were needed internally for proper optimization of animations, but was deems useful enough to make them available to the command line and other API interfaces.</p>
 <h4 id="compareany">Compare_Any</h4>
-<p>The <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method <code><strong>CompareAny</strong></code> is actually exactly the same as <code><a href="https://imagemagick.org/command-line-options/#deconstruct">-deconstruct</a></code>. In fact the <code><a href="https://imagemagick.org/command-line-options/#deconstruct">-deconstruct</a></code> operator is only a functional alias for the <code>CompareAny</code> method.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method <code><strong>CompareAny</strong></code> is actually exactly the same as <code><a href="https://imagemagick.org/command-line-options/#deconstruct">-deconstruct</a></code>. In fact the <code><a href="https://imagemagick.org/command-line-options/#deconstruct">-deconstruct</a></code> operator is only an older alias for the <code>CompareAny</code> method, and ImageMagick 7 gives a warning when you use it.</p>
 <p>Again let's look at the actual image results of a 'deconstruct' or <code>CompareAny</code> of the '<a href="#background">background disposed</a>' animation.</p>
 <pre class="im-code"><code>magick canvas_bgnd.gif  -coalesce  canvas_bgnd_coal.gif
 gif_anim_montage canvas_bgnd_coal.gif canvas_bgnd_coal_frames.gif
 
-magick canvas_bgnd_coal.gif  -layers CompareAny   magick compare_any.gif
+magick canvas_bgnd_coal.gif  -layers CompareAny     compare_any.gif
 gif_anim_montage compare_any.gif compare_any_frames.gif</code></pre>
 <figure class="im-figure"><a href="canvas_bgnd_coal_frames.gif"><img src="canvas_bgnd_coal_frames.gif" alt="Example output: canvas_bgnd_coal_frames.gif" loading="lazy"></a> <br> <span class="im-op">→</span> <a href="compare_any_frames.gif"><img src="compare_any_frames.gif" alt="Example output: compare_any_frames.gif" loading="lazy"></a></figure>
 <p>As you can see the second and later images, is the minimal rectangular area that contains all the pixels that have changed, whether it is an overlay of a new pixel color, or a clearing of an old pixel to transparency.</p>
@@ -402,7 +395,7 @@ gif_anim_montage compare_clear.gif compare_clear_frames.gif</code></pre>
 <p>If all the later frames all become 'missed' images, then the GIF animation never clears pixels, and the animation can be classed as a <a href="#overlay">Overlay Animation</a>.</p>
 <h4 id="compareoverlay">Compare_Overlay</h4>
 <p>The last <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> comparison method, <code><strong>CompareOverlay</strong></code>, returns the area of pixels that were overlaid (added or changed in color, but not cleared) since the previous frame.</p>
-<pre class="im-code"><code>magick canvas_bgnd_coal.gif  -layers CompareOverlay  magick compare_overlay.gif
+<pre class="im-code"><code>magick canvas_bgnd_coal.gif  -layers CompareOverlay  compare_overlay.gif
 gif_anim_montage compare_overlay.gif compare_overlay_frames.gif</code></pre>
 <figure class="im-figure"><a href="compare_overlay_frames.gif"><img src="compare_overlay_frames.gif" alt="Example output: compare_overlay_frames.gif" loading="lazy"></a></figure>
 <p>This is similar to the special IM specific '<a href="../compose/#changemask">ChangeMask</a>" Alpha Composition Method. However, that returns just the pixels that change the image, rather than the rectangular area that was changed. See also <a href="../anim_opt/#opt_trans">Transparency Optimization</a>.</p>

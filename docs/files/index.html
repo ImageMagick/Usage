@@ -81,15 +81,12 @@ magick @filelist.txt  -frame 5x5+2+2 +append filelist.gif</code></pre>
 </div>
 <figure class="im-output"><a href="filelist_stdin.gif"><img src="filelist_stdin.gif" alt="Example output: filelist_stdin.gif" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Reading a list of filenames from a file using the '@' syntax was added in IM v6.5.2-1.</p>
-</aside>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>As a security precaution this only works with actual image files. It does not work with image generators such as <code>rose:</code> or <code>label:string</code>. It also cannot be used to 'include' command line options from a file.</p>
 </aside>
 
 <h3 id="read_mods"><span id="extract"></span>Read Modifiers or Extract Setting</h3>
-<p>Image can be modified immediately they have been read into memory, but before the image(s) are actually added to the current image sequence. You can specify a <code><a href="https://imagemagick.org/command-line-options/#extract">-extract</a></code> setting. For example, here I crop the rose image:</p>
+<p>Images can be modified as soon as they have been read into memory, but before the image(s) are actually added to the current image sequence. You can specify a <code><a href="https://imagemagick.org/command-line-options/#extract">-extract</a></code> setting. For example, here I crop the rose image:</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -extract 32x32+20+5 rose: +repage rose_extract.gif</code></pre>
@@ -126,7 +123,7 @@ magick animation.gif'[-1,2]' last_then_the_third_frame.gif</code></pre>
 </dd>
 <dt><p id="read_resize"><code>[#x#]</code> <strong>Read Resize</strong></p></dt>
 <dd>
-<p>From IM version 6.2.6-2 a new modifier was added to help IM users to handle very large images.</p>
+<p>There is also a modifier to help you handle very large images.</p>
 <p>This modifier will resize the image that was just read in, immediately before that image is added to the other images already in memory.</p>
 <p>This can both shrink images, or enlarge images. For example:</p>
 <div class="im-example">
@@ -148,7 +145,7 @@ magick animation.gif'[-1,2]' last_then_the_third_frame.gif</code></pre>
 <pre class="im-code"><code>magick montage '*.tiff'  -geometry 100x100+5+5 -frame 4  index.jpg</code></pre>
 <p>which reads all the tiff files in first, then resizes them. You can instead do:</p>
 <pre class="im-code"><code>magick montage '*.tiff[100x100]'  -geometry 100x100+5+5 -frame 4  index.jpg</code></pre>
-<p>This will read each image in, and resize them, before proceeding to the next image. Resulting in far less memory usage, and possibly prevent disk swapping (<a href="http://en.wikipedia.org/wiki/Thrash_(computer_science)">thrashing</a>), when memory limits are reached.</p>
+<p>This will read each image in, and resize them, before proceeding to the next image. Resulting in far less memory usage, and possibly prevent disk swapping (<a href="https://en.wikipedia.org/wiki/Thrash_(computer_science)">thrashing</a>), when memory limits are reached.</p>
 <p>For JPEG images I also recommend you use the special <code><a href="https://imagemagick.org/command-line-options/#define">-define</a></code> setting instead, producing something like:</p>
 <pre class="im-code"><code>magick montage -define jpeg:size=200x200 '*.jpg[100x100]' -strip \
         -geometry 100x100+5+5 -frame 4  index.png</code></pre>
@@ -157,7 +154,7 @@ magick animation.gif'[-1,2]' last_then_the_third_frame.gif</code></pre>
 </dd>
 <dt><p id="read_crop"><code>[#x#+#+#]</code> <strong>Read Crop</strong></p></dt>
 <dd>
-<p>From IM v6.3.1 if you also add an offset the above becomes a crop of the image being read in.</p>
+<p>If you also add an offset the above becomes a crop of the image being read in.</p>
 <p>For example, To get a smaller 600x400 pixel sub-section from a much larger image.</p>
 <pre class="im-code"><code>magick 'image.png[600x400+1900+2900]' tileimage.png</code></pre>
 <p>This however will read in the entire image into memory then crop it before it is finally added to the current image sequence.</p>
@@ -171,7 +168,7 @@ magick animation.gif'[-1,2]' last_then_the_third_frame.gif</code></pre>
 <p>The PNG format includes <code>gzip</code> compression as part of its format specification. In this case the first digit of the two digit PNG <code><a href="https://imagemagick.org/command-line-options/#quality">-quality</a></code> setting defines the level of compression. For more detail see <a href="../formats/#png">PNG Image File Format</a> examples.</p>
 </aside>
 <p>The above is only a short summary of the special input options available when reading images into ImageMagick. A full summary is given on the <a href="https://imagemagick.org/command-line-processing/">The Anatomy of the Command Line</a> page on the <a href="https://imagemagick.org/">ImageMagick Website</a>.</p>
-<p>As shown previously the image input can be modified by some IM settings such as <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> for image creation and <code><a href="https://imagemagick.org/command-line-options/#define">-define</a> jpeg:size=??</code> for JPEG reading. Other options also affect image input creation, including, <code><a href="https://imagemagick.org/command-line-options/#page">-page</a></code>, <code><a href="https://imagemagick.org/command-line-options/#type">-type</a></code>, <code><a href="https://imagemagick.org/command-line-options/#dispose">-dispose</a></code>, <code><a href="https://imagemagick.org/command-line-options/#delay">-delay</a></code>. See <a href="../basics/#meta-data">Setting/Changing Image Meta-Data</a>.</p>
+<p>As shown previously the image input can be modified by some IM settings such as <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> for image creation and <code><a href="https://imagemagick.org/command-line-options/#define">-define</a> jpeg:size=??</code> for JPEG reading. Other options also affect image input creation, including, <code><a href="https://imagemagick.org/command-line-options/#page">-page</a></code>, <code><a href="https://imagemagick.org/command-line-options/#type">-type</a></code>, <code><a href="https://imagemagick.org/command-line-options/#dispose">-dispose</a></code>, <code><a href="https://imagemagick.org/command-line-options/#delay">-delay</a></code>. See <a href="../basics/#settings">Setting/Changing Image Meta-Data</a>.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>Be very careful when passing a user provided argument to IM in a script, insuring that the argument is what you expect. You do not want to let a web image processing script return an image of the system password file for example.</p>
 </aside>
@@ -275,14 +272,14 @@ See  <a href="#save_gzip">Saving Compressed Images</a> below.</code></pre>
 <h3 id="save_escapes">Filename Percent Escapes</h3>
 <p>The save filename can contain a few special percent escape (<code>%</code>) sequences. Specifically, <code>%d</code>, <code>%x</code>, and <code>%o</code>. These inserts the images 'scene number' into the file name using the C <code>printf()</code> formats. For more information see <a href="#adjoin">Writing a Multi-Image Sequence</a> below.</p>
 <p>Of course this means that if you want to insert a percent character into the filename you will need to double it (<code>%%</code>).</p>
-<p>As of IM v6.4.8-4 you can now also insert special pre-prepared setting (must start with <code>filename:</code> into the final filename. For example:</p>
+<p>You can also insert a special pre-prepared setting (its name must start with <code>filename:</code>) into the final filename. For example:</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick rose: -set filename:mysize "%wx%h" 'rose_%[filename:mysize].png'</code></pre>
 </div>
 <figure class="im-output"><a href="rose_70x46.png"><img src="rose_70x46.png" alt="Example output: rose_70x46.png" loading="lazy"></a></figure>
 </div>
-<p>This saves the built-in rose image into a file containing that images size in pixels. Specifically, the filename <code>rose_70x46.gif</code>. This will let you (with a little indirection) use any <a href="http://imagemagick.org/script/escape.php">Image Property Percent Escape</a> as part of your output filename.</p>
+<p>This saves the built-in rose image into a file containing that images size in pixels. Specifically, the filename <code>rose_70x46.gif</code>. This will let you (with a little indirection) use any <a href="https://imagemagick.org/script/escape.php">Image Property Percent Escape</a> as part of your output filename.</p>
 <p>Note that only a <code>%[filename:<em>label</em>]</code> image <a href="../basics/#property">Property</a> can be used within the output filename (along with the normal <code>%d</code> escape. This restriction is for security reasons and the fact that legitimate image filenames could include '<code>%</code> and <code>[]</code>.</p>
 <p>Warning, do not include the file suffix in the filename setting! IM will not see it, and save the image using the original file format, rather than the one that was included in filename setting. That is, the filename will have the suffix you specify, but the image format may different!</p>
 <p>The <code>filename:</code> setting does not need to be the same for every image. You can generate or even calculate or set a different setting for each image being used. Here is another example where I modify an image, and write it to a new filename, that was built using each individual images original filename.</p>
@@ -292,7 +289,7 @@ See  <a href="#save_gzip">Saving Compressed Images</a> below.</code></pre>
 <p>This magnifies each image such as <code>eye.gif</code> and saves it in the file <code>eye_magnify.gif</code> in the current directory. However all three images are read into memory, and then modified by the one command. This is not a recommended solution for a number of large images, or very large numbers of images, due to the possibility of reaching memory limits and thus going to disk swapping (thrashing).</p>
 <p>Note that the <code><a href="https://imagemagick.org/command-line-options/#adjoin">+adjoin</a></code> in this case is vital to prevent IM saving all the images into a multi-image GIF animation, using just the filename of the first image.</p>
 <p>I also ensured I preserved the original suffix of the filename using the <code>%e</code> escape sequence. Normally including the suffix in the filename setting is a bad idea, as IM does not see it when it comes from an escape sequence, for determining the output file format. In this case however the format is not changing so there is no problem. Caution is needed.</p>
-<p>To get the exact original filename of the image use <code>%d/%f</code> or <code>%d/%t.%e</code>. You can also use <code>%m</code> instead of <code>%e</code> which is the actual format (in capitals) that IM found in the original images file (which may not match the original images filename suffix). Note that for built-in images, many of these escape sequence strings are blank. Also if there is no directory the '<code>%d</code> will be blank. This is a known problem for IMv7</p>
+<p>To get the exact original filename of the image use <code>%d/%f</code> or <code>%d/%t.%e</code>. You can also use <code>%m</code> instead of <code>%e</code> which is the actual format (in capitals) that IM found in the original images file (which may not match the original images filename suffix). Note that for built-in images, many of these escape sequence strings are blank. Also if there is no directory <code>%d</code> will be blank, so the result is a path such as '<code>/image.gif</code>'. Avoid <code>%d/</code> unless your input filenames include a directory.</p>
 <p>Another example of using 'Filename Escape Sequence' is in <a href="../crop/#crop_tile">Tile Cropping Images</a>, where the technique it is used to generate a filename based on a calculated tile position for each of the resulting images. Also see the example in <a href="../basics/#mogrify_convert">Using Convert Instead of Mogrify</a>.</p>
 
 <h3 id="save_gzip">Automatic GZip Suffix</h3>
@@ -364,9 +361,6 @@ by IM to save images using the same compression the image was read with.</code><
     "ASSERTION FAILURE: +adjoin with no %d produces a single image"
 </CODE>-->
 <p>If you look closely at the filenames of the three images generated above, you will see that IM generated images named <code>image-0.gif</code> to <code>image-2.gif</code>.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Previous to ImageMagick version 6.2.0 the output filename of the above would have been <code>image.gif.0</code> to <code>image.gif.2</code>. This resulted in many problems due to the loss of the filename suffix, so was changed to add the image number, before the filename suffix.</p>
-</aside>
 <p>An alternative is to add a 'C language printf()' construct <code>%d</code> to the output filename. This special string will be replaced by the current image number of each image in sequence.</p>
 <pre class="im-code"><code>magick eye.gif news.gif storm.gif  +adjoin  image_%d.gif</code></pre>
 <figure class="im-figure"><a href="image_0.gif"><img src="image_0.gif" width="32" height="32" alt="Example output: image_0.gif" loading="lazy"></a> <a href="image_1.gif"><img src="image_1.gif" width="32" height="32" alt="Example output: image_1.gif" loading="lazy"></a> <a href="image_2.gif"><img src="image_2.gif" width="32" height="32" alt="Example output: image_2.gif" loading="lazy"></a></figure>
@@ -400,7 +394,7 @@ magick 'image_%d.gif[0-123]'  animation.gif</code></pre>
 rm image_0_of_3.gif</code></pre>
 <figure class="im-figure"><a href="image_1_of_3.gif"><img src="image_1_of_3.gif" width="32" height="32" alt="Example output: image_1_of_3.gif" loading="lazy"></a> <a href="image_2_of_3.gif"><img src="image_2_of_3.gif" width="32" height="32" alt="Example output: image_2_of_3.gif" loading="lazy"></a> <a href="image_3_of_3.gif"><img src="image_3_of_3.gif" width="32" height="32" alt="Example output: image_3_of_3.gif" loading="lazy"></a></figure>
 <p>You can, of course, use <code><a href="https://imagemagick.org/command-line-options/#insert">+insert</a></code> to do this after your image processing. This is not a particularly nice solution, but works, and is simple, and backward compatible with the older major versions of IM.</p>
-<p>As of IM version 6.2 you can use the <code><a href="https://imagemagick.org/command-line-options/#scene">-scene</a></code> setting to set the starting number for the current image sequence.</p>
+<p>You can use the <code><a href="https://imagemagick.org/command-line-options/#scene">-scene</a></code> setting to set the starting number for the current image sequence.</p>
 <pre class="im-code"><code>magick eye.gif news.gif storm.gif  +adjoin -scene 101 image_%03d.gif</code></pre>
 <figure class="im-figure"><a href="image_101.gif"><img src="image_101.gif" width="32" height="32" alt="Example output: image_101.gif" loading="lazy"></a> <a href="image_102.gif"><img src="image_102.gif" width="32" height="32" alt="Example output: image_102.gif" loading="lazy"></a> <a href="image_103.gif"><img src="image_103.gif" width="32" height="32" alt="Example output: image_103.gif" loading="lazy"></a></figure>
 <p>Which produced the image files <code>image_101.gif</code> to <code>image_103.gif</code>.</p>
@@ -491,9 +485,9 @@ modify-date={2008-06-03T15:17:17+10:00}</samp></pre></div>
 </dd>
 <dt><p id="info"><strong><code>info:</code></strong></p></dt>
 <dd>
-<p>The <code>info:</code> file format (added in IM v6.2.4) does <em>not</em> output an actual image! This format basically outputs the same information that the ImageMagick <code>magick identify</code> command will output.</p>
+<p>The <code>info:</code> file format does <em>not</em> output an actual image! This format basically outputs the same information that the ImageMagick <code>magick identify</code> command will output.</p>
 <p>Like <code>magick identify</code> this output format is controlled by the <code><a href="https://imagemagick.org/command-line-options/#format">-format</a></code> and <code><a href="https://imagemagick.org/command-line-options/#verbose">-verbose</a></code> options allowing you to output just the specific information you are interested in, as defined by the <a href="https://imagemagick.org/escape/">Image Property Escapes</a> page.</p>
-<p>For example instead of piping a MIFF image to <code>magick identify</code> as we did above (see <a href="#saving_images">Saving Images</a>), we could have used the following, to retrieve the single line identification of the resulting image format.</p>
+<p>For example instead of piping a MIFF image to <code>magick identify</code> as we did above (see <a href="#save">Saving Images</a>), we could have used the following, to retrieve the single line identification of the resulting image format.</p>
 <pre class="im-code"><code>magick granite:  info:-</code></pre>
 <div class="im-textout"><a class="im-textout-src" href="info_image.txt">info_image.txt</a><pre><samp>granite: GIF 128x128 128x128+0+0 8-bit PseudoClass 16c 7.04KB 0.000u 0:00.000</samp></pre></div>
 <p>Of course you can use a <code><a href="https://imagemagick.org/command-line-options/#format">-format</a></code> setting to output the desired information in a specific and more parsable way.</p>
@@ -560,7 +554,7 @@ logo:=&gt;LOGO GIF 640x480=&gt;80x80 8-bit DirectClass 0.040u 0:00.049</samp></p
 <p>This is a lot simpler than attempting to delete all the other images one at a time.</p>
 <p>As an input image format however, <code>null:</code> will generate a special placeholder image of a single transparent pixel, with a special 'null source' flag, in the current image sequence.</p>
 <p>This special image is especially important to <a href="../montage/#null">Leave Gaps in a Montage</a>, and as a list separator for multi-image <a href="../anim_mods/#composite">Layer Composition</a>. It is closely related to another special image format known as a '<a href="../crop/#crop_missed">missed image</a>', that can be generated for operations like <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code>. This image format is produced when an operation produces an empty or non-sensible result. Both images are a single transparent pixel, and as such <code>null:</code> images will also be treated as if it is a '<a href="../crop/#crop_missed">missed image</a>'.</p>
-<p>At this time there is no method to remove any <code>null:</code> or even '<a href="../crop/#crop_missed">missed image</a>', from the current image sequence. However such a method has been proposed. Mail me if you find you need such a method.</p>
+<p>There is no method to remove any <code>null:</code> or even '<a href="../crop/#crop_missed">missed image</a>', from the current image sequence.</p>
 </dd>
 <dt><p id="txt"><strong><code>txt:</code></strong></p></dt>
 <dd>
@@ -585,7 +579,7 @@ logo:=&gt;LOGO GIF 640x480=&gt;80x80 8-bit DirectClass 0.040u 0:00.049</samp></p
 0,1: (52428,26214,32767)  #CCCC66667FFF  rgb(80%,40%,49.9992%)
 1,1: (17476,39321,32767)  #444499997FFF  rgb(26.6667%,60%,49.9992%)</samp></pre></div>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>At this time you cannot set a specific 'Maximum Value' to use in the output file format. You can only define a different value in terms of the current <code><a href="https://imagemagick.org/command-line-options/#depth">-depth</a></code> setting, making the maximum value equal to <code>2^depth-1</code>.</p>
+<p>You cannot set a specific 'Maximum Value' to use in the output file format. You can only define a different value in terms of the current <code><a href="https://imagemagick.org/command-line-options/#depth">-depth</a></code> setting, making the maximum value equal to <code>2^depth-1</code>.</p>
 </aside>
 <p><em>Colorspace:</em> The last item in the header defines the <a href="../color_basics/#colorspace">colorspace</a> of the data that follows. If the image contained any transparency, a final letter <code>a</code> (for alpha) is also appended to the colorspace name, and an extra column of numbers added between parenthesis. Grayscale images will output an image as <code>grey</code>, but will define at least three numbers, which will be the same value for each pixel.</p>
 <p>For example, here is the same image using a <a href="../color_basics/#colorspace">colorspace</a> of <code>LAB</code> with an alpha channel added!</p>
@@ -652,11 +646,11 @@ logo:=&gt;LOGO GIF 640x480=&gt;80x80 8-bit DirectClass 0.040u 0:00.049</samp></p
 <p><em>Coordinates:</em> The first two numbers up to the colon <code>:</code> is the pixel position, starting from 0.</p>
 <p><em>Color Values:</em> After this, the color values for the pixel (from 0 to the <em>MaxValue</em> given in the header) is given in parenthesis, with anywhere from 3 to 5 numbers depending on the current colorspace for the image. Spaces are optional so caution is advised when parsing the numbers in parenthesis.</p>
 <aside class="im-note im-note-expert" aria-label="Expert">
-<p>The values are normally integers. However as of IM v6.9.2-1, if the special define <code><a href="https://imagemagick.org/command-line-options/#define">-define</a> txt:compliance=css</code> is given with <code><a href="https://imagemagick.org/command-line-options/#depth">-depth</a> 16</code> the values will be represented as percentage values with <code>%</code> signs. This is part of SVG, CSS compliance.</p>
+<p>The values are normally integers. If the special define <code><a href="https://imagemagick.org/command-line-options/#define">-define</a> txt:compliance=css</code> is given with <code><a href="https://imagemagick.org/command-line-options/#depth">-depth</a> 16</code> the values will be represented as percentage values with <code>%</code> signs. This is part of SVG, CSS compliance.</p>
 </aside>
 <p><em>Color Comments:</em> Anything that follows the numbers in parenthesis, is regarded as comment. IM will fill in extra information on the pixel color using formats that it can parse as a color argument (See <code><a href="https://imagemagick.org/command-line-options/#fill">-fill</a></code> manual entry for details of these color specifications).</p>
-<p>The color comments are however variable, though typically it will start with a hash (<code>#</code>) hexadecimal color value, after which it may output RGB() values, or color names depending of the pixel data given. These colornames should be understood by ImageMagick, but are meant as a reference only, as it is purely a comment. Exactly what colors is provided is highly dependent on the IM version you are using, especially in early IM v6 versions and before. There is no guarantee that this comment area will not change again in the future, so it is best not to rely on it. IM doesn't when reading a Pixel Enumeration Image.</p>
-<p>Here is an example of correctly reading a Pixel Enumeration in a shell script. The exact format of the TXT image is defined by the convert command, then <code>tail</code> is used to junk the header, <code>tr</code> to character replace every non-number character with a single space, so that the later <code>while</code> can read the numbers easily, junking any later comment numbers that may have been left over.</p>
+<p>The color comments are however variable, though typically it will start with a hash (<code>#</code>) hexadecimal color value, after which it may output RGB() values, or color names depending of the pixel data given. These colornames should be understood by ImageMagick, but are meant as a reference only, as it is purely a comment. The contents of this comment can change between versions of ImageMagick, so it is best not to rely on it. IM doesn't when reading a Pixel Enumeration Image.</p>
+<p>Here is an example of correctly reading a Pixel Enumeration in a shell script. The exact format of the TXT image is defined by the <code>magick</code> command, then <code>tail</code> is used to junk the header, <code>tr</code> to character replace every non-number character with a single space, so that the later <code>while</code> can read the numbers easily, junking any later comment numbers that may have been left over.</p>
 <pre class="im-code"><code>magick rose: -resize 3x2\! -depth 8 -colorspace RGB -alpha off txt:- |
   tail -n +2 | tr -cs '0-9.\n'  ' ' |
     while read x y r g b junk; do
@@ -706,7 +700,7 @@ logo:=&gt;LOGO GIF 640x480=&gt;80x80 8-bit DirectClass 0.040u 0:00.049</samp></p
 <pre class="im-code"><code>magick rose: -alpha set -fuzz 13% +transparent red sparse-color:</code></pre>
 <div class="im-textout"><a class="im-textout-src" href="rose_sparse.txt">rose_sparse.txt</a><pre><samp>31,20,srgba(255,32,45,1) 32,20,srgba(246,33,43,1)</samp></pre></div>
 <p>In many ways this is more useful that the <code><a href="#txt">txt:</a></code> format shown above, but only if a couple of pixels are involved.</p>
-<p>Be warned however that at the time of writing, the output is all one line. Shell scripts may like to convert the spaces in the output to newlines.</p>
+<p>Be warned however that the output is all one line. Shell scripts may like to convert the spaces in the output to newlines.</p>
 </dd>
 <dt><p id="histogram"><strong><code>histogram:</code></strong></p></dt>
 <dd>
@@ -725,13 +719,9 @@ logo:=&gt;LOGO GIF 640x480=&gt;80x80 8-bit DirectClass 0.040u 0:00.049</samp></p
        381: ( 50,205, 50) #32CD32 LimeGreen
         59: (160, 82, 45) #A0522D sienna
         20: (255,255,  0) #FFFF00 yellow</samp></pre></div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The <code>info:</code> output format was added to IM v6.2.4. For IM versions before this use.</p>
-<pre class="im-code"><code>magick tree.gif histogram:- | identify -format %c -</code></pre>
-</aside>
 <p>You will note that the format is almost exactly the same as that of the previous TXT, or IM Pixel Enumeration Image format, including the comments on the color values. The only difference is that the X,Y location has been replaced by a count of the number of pixels.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>This comment can take a very long time to create. As of IM v6.6.1-5, you can add the special setting <code><a href="https://imagemagick.org/command-line-options/#define">-define</a> histogram:unique-colors=false</code> which will turn off this comment generation if you do not need it.</p>
+<p>This comment can take a very long time to create. You can add the special setting <code><a href="https://imagemagick.org/command-line-options/#define">-define</a> histogram:unique-colors=false</code> which will turn off this comment generation if you do not need it.</p>
 </aside>
 <p>The image itself is a histogram graph, 256x200 pixels in size. The x-axis is color value (0-255) and the y-axis is pixel count (normalized to the number of pixels). The histogram for each channel is displayed in the color it represents, and added together. Thus, red and blue overlap to make magenta. In other words with color channel has its own separate histogram.</p>
 <p>If you want the image converted to some other format, just save it into that format. <code>histogram:</code> is a special image processing format. It will convert the image, then output in the format specified by the filename suffix or further <code><em>format</em>:</code> codes.</p>
@@ -810,8 +800,8 @@ logo:=&gt;LOGO GIF 640x480=&gt;80x80 8-bit DirectClass 0.040u 0:00.049</samp></p
 <figure class="im-output"><a href="histogram_resized.gif"><img src="histogram_resized.gif" width="128" height="100" alt="Example output: histogram_resized.gif" loading="lazy"></a></figure>
 </div>
 <p>The <code>mpr:</code> in-memory save is actually the only way you can re-use images already in-memory through special I/O filters such as an output file format like <code><a href="#histogram">histogram:</a></code> or an input file format like <code><a href="../canvas/#tile_memory">tile:</a></code>.</p>
-<p>The same is true for the special options that take an actual input image, such as <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> or for <code><a href="https://imagemagick.org/command-line-options/#map">Color Mapping</a></code> images using another image as a source. See <a href="../quantize/#remap_common">Multi-image Color Maps</a>. NOTE that such options are being replaced in IMv7 with versions that do not need the image to be read from a file.</p>
-<p>It is also the only way to use the <a href="../draw/#image">-draw 'image'</a> method to overlay images using a generated in-memory image, though there are lots of other techniques to do this.</p>
+<p>The same is true for the special options that take an actual input image, such as <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> or for <code><a href="https://imagemagick.org/command-line-options/#map">Color Mapping</a></code> images using another image as a source. See <a href="../quantize/#remap_common">Multi-image Color Maps</a>.</p>
+<p>It is also the only way to use the <a href="../draw/#primitive_image">-draw 'image'</a> method to overlay images using a generated in-memory image, though there are lots of other techniques to do this.</p>
 <p>The <code>mpr:</code> image actually saves the <em>whole image sequence</em> and not just one image. It is a bit like taking a snapshot of the current image sequence so you can reload it later on for further processing. This for example allow you to take copies of a whole animation sequence, for duplicating or cloning, without needing to know how many images are actually involved. See <a href="../anim_mods/#composite">Layers Composition</a> for an example of doing this.</p>
 <p>When you do have multiple images in <code>mpr:</code> you can actually still extract individual images from that sequence! Using <code>mpr:image'[2]'</code> will pull the third image from a multi-image sequence saved using <code>-write mpr:image</code>.</p>
 <p>For example, here I extract the 'storm' image from a set of four images.</p>
@@ -824,9 +814,9 @@ logo:=&gt;LOGO GIF 640x480=&gt;80x80 8-bit DirectClass 0.040u 0:00.049</samp></p
 </div>
 <figure class="im-output"><a href="mpr_extract.gif"><img src="mpr_extract.gif" width="32" height="32" alt="Example output: mpr_extract.gif" loading="lazy"></a></figure>
 </div>
-<p>The <a href="../basics/#clone">Image Cloning</a> operator cannot generally handle an unknown variable number of images, and in fact before the <a href="../basics/#clone">Clone</a> operator was added <code>mpr:</code> was the only method available for duplicating in-memory images, without using intermediate disk files.</p>
+<p>The <a href="../basics/#clone">Image Cloning</a> operator cannot generally handle an unknown variable number of images, while <code>mpr:</code> lets you duplicate any number of in-memory images, without using intermediate disk files.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>As of IM v6.8.2 you can also store images in a remote IM caching daemon process. This allows images (and there meta-data) to be passed between separately running IM commands, without needed disk space. See <a href="https://imagemagick.org/distribute-pixel-cache/">Distributed Pixel Cache Daemon</a></p>
+<p>You can also store images in a remote IM caching daemon process. This allows images (and their meta-data) to be passed between separately running IM commands, without needing disk space. See <a href="https://imagemagick.org/distribute-pixel-cache/">Distributed Pixel Cache Daemon</a></p>
 </aside>
 </dd>
 <dt><p id="mpc"><strong><code>mpc:</code></strong></p></dt>
@@ -910,7 +900,7 @@ pTAefv942UcXVX9+MjNVfheGCl18i4ddjwwpPjEslFKDUWeRGj2fnw0JADs=</samp></pre></div>
 <p>Warning: Command line option input is restricted to 5000 characters. Also many shells (and particularly PC-DOS input) has total command line length limits. As such this is not suitable for very large base64 images.</p>
 </dd>
 <dt><p id="clipboard"><strong><code>clipboard:</code></strong></p></dt>
-<dd>Read or Write the image to or from the Windows Clipboard. (Windows only).</dd>
+<dd>Read or write the image to or from the clipboard. This is built into the Windows version of IM. On Linux it uses the <code>xclip</code> program. For example, <code>magick clipboard: image.png</code> saves the current clipboard image.</dd>
 <dt><p id="ephemeral"><strong><code>ephemeral:{image_file}</code></strong></p></dt>
 <dd>
 <p>Read and then Delete this image file.</p>
@@ -922,14 +912,14 @@ pTAefv942UcXVX9+MjNVfheGCl18i4ddjwwpPjEslFKDUWeRGj2fnw0JADs=</samp></pre></div>
 <p>For example I used this in a shell script that calls <code><a href="../scripts/flicker_cmp">flicker_cmp</a></code> to display some intermediate results, but then automatically continues (or exit) when the IM has signaled that the program has finished reading its input image by deleting the second image given. If you need that feedback but also need to preserve the image being read, then make a copy, hard link, or symbolic link to the original image, and pass that file as <code>ephemeral:</code>. that way when it is deleted the original image is preserved.</p>
 <p>Note: There is currently no way to get "animate" or "display" to signal when it has finished an animation, or has actually put the image up for magick display. :-(</p>
 <p>However you can have "magick" read a separate "ephemeral:" image, to notify a controlling script that it has reached a specific point in its image processing.</p>
-<pre class="im-code"><code># Blur an image, and show an on screen comparision before
+<pre class="im-code"><code># Blur an image, and show an on screen comparison before
 # auto-deleting and exiting.
 magick rose: input_image.png
 magick input_image.png -blur 0x5  blurred.png
 flicker_cmp input_image.png ephemeral:blurred.png &amp;
 
 # wait for the second image to have been read and deleted!
-while [ -f blurred.png ]; do usleep 100; done
+while [ -f blurred.png ]; do sleep 0.1; done
 
 # At this point we can continue (or exit) without problems.
 # while the on screen display continues in background.
@@ -938,7 +928,7 @@ rm -f input_image.png</code></pre>
 </dd>
 <dt><p id="show"><strong><code>show:</code>, <code>win:</code> and <code>x:</code></strong> — Display images directly on screen</p></dt>
 <dd>
-<p>These are special output formats that will which will directly display the image result to your screen. Instead of saving the image into a file, it just displays the result.</p>
+<p>These are special output formats which will directly display the image result to your screen. Instead of saving the image into a file, it just displays the result.</p>
 <p>This is very useful for quick testing IM commands to see what the results will be, and is highly recommended for this purpose. However they are only very simple versions of the <code><a href="../basics/#display">display</a></code> and <code><a href="../basics/#animate">animate</a></code> command.</p>
 <p>For example, get a fast summary of images in a directory:</p>
 <pre class="im-code"><code>magick montage *.jpg show:</code></pre>
@@ -1015,10 +1005,10 @@ magick x:$window -background black -colorize 20% png:- |\
 <pre class="im-code"><code>magick -list delegate</code></pre>
 <p>The most well known 'delegate' program Im makes use of is <code>ghostscript</code> which will allow IM to read, and convert the very complex Postscript and PDF format vector images into some other raster image file format that IM can read.</p>
 <p>However '<strong>Delegate Commands</strong>' are very useful for users too, as it allows you to expand IM so that it can handle special types of images, or to provide alternative methods to read and write those images.</p>
-<p>The 'commands' themselves are listed in a file named <code>delegates.xml</code>, and which is located in IM's system configuration directory. But it will also read a <code>delegates.xml</code> located in the users personal <code>.magick</code> sub-directory of there Linux/UNIX home directory. And it is in this second file that users should place their 'command delegates'.</p>
+<p>The 'commands' themselves are listed in a file named <code>delegates.xml</code>, and which is located in IM's system configuration directory. But it will also read a <code>delegates.xml</code> located in the user's personal <code>~/.config/ImageMagick</code> directory. And it is in this second file that users should place their 'command delegates'.</p>
 
 <h3 id="delegate_example"><span id="delegate_input"></span>Input Delegate Command Example</h3>
-<p>For example I can create a personal <code>delegates.xml</code> file in the <code>.magick</code> sub-directory of my Linux/UNIX home directory, of the form:</p>
+<p>For example I can create a personal <code>delegates.xml</code> file in the <code>~/.config/ImageMagick</code> directory, of the form:</p>
 <pre class="im-code"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
 &lt;delegatemap&gt;
   &lt;delegate decode="flip" command="magick '%i' -flip 'miff:%o'"/&gt;
@@ -1043,14 +1033,14 @@ magick x:$window -background black -colorize 20% png:- |\
 <p>Of course if the input format is already known internally then of course system delegates are not looked at.</p>
 <p>Also as always, sanitise any user (especially web user) input, as you don't want the user to make use of a delegate without you knowing about it.</p>
 </aside>
-<p>For example as of IM v6.4.2-6, a "<code>autotrace:</code>' delegate was added to the system delegates file, which will run the <code><a href="http://autotrace.sourceforge.net/">AutoTrace</a></code> command while reading <em>any</em> input image. IM converts the input image to the required PNG image format needed by the delegate program, filters it though the delegate, then reads the resulting SVG (typically via an external RSVG library), to generate a smooth edged version of the original input bitmap image. See <a href="../transform/#edge_vector">Raster to Vector Converter Example</a>.</p>
+<p>A delegate can also be used to write a format. For example, saving a bitmap image as an SVG file needs a program that traces the outlines in the image. See <a href="../transform/#edge_vector">Raster to Vector Converter Example</a>.</p>
 <p>If a converter generates multiple image files (such a PNG), you will need to merge all those separate images into a single multi-image format such as MIFF, so that IM can read the multiple images from the one output file.</p>
 <p>Sometimes IM will string together multiple delegate programs to read in an image. For example to read a 'HTML' page as an image, it first calls the delegate <code>html2ps</code> to convert it to postscript. Then it converts the generated postscript file into a set of multiple images using the special <code>ghostscript</code> program delegate.</p>
 <p>Of course using two, or more delegates like this can produce other problems due to the complex interactions, miss-installations, and bugs that may be present in the delegate programs. But in general it works, and is a key aspect of what make ImageMagick, magical.</p>
 
 <h3 id="delegate_output">Output Delegate Example</h3>
 <p>Similar things are done when saving to specific image file formats that IM does not directly understand.</p>
-<p>For example by adding this delegate to your personal <code>.magick/delegates.xml</code> file, you can tell IM how to create a <code>.xyzzy</code> image file.</p>
+<p>For example by adding this delegate to your personal <code>~/.config/ImageMagick/delegates.xml</code> file, you can tell IM how to create a <code>.xyzzy</code> image file.</p>
 <pre class="im-code"><code>&lt;delegate decode="gif" encode="xyzzy" command='mv "%i" "%o"'/&gt;</code></pre>
 <p>Of course this just quickly copies a GIF file format image as a TMP file format, but the command can be any type of image converter, script or shell command sequence you like.</p>
 <p>With that personal delegate, IM can now create your <code>.xyzzy</code> images, having been provided at least one method of going so.</p>
@@ -1096,16 +1086,10 @@ magick identify rose.xyzzy</code></pre>
 <p>For example, while Postscript (PS:), and Encapsulated Postscript (EPS:) can be written directly by ImageMagick. These file formats cannot be read by IM. Postscript is a full computer language and requires a very complex interpreter to create images from it. As such it is far beyond the scope of IM to handle the reading of this file format.</p>
 <p>To solve this IM looks for an external delegate program called <code>ghostscript</code> to do the work of converting an PS or EPS format file to some other image format that IM can read easily.</p>
 <p>Of course that means that if you get an error like...</p>
-<p class="text-center"><strong>convert: no decode delegate for this image format `...'</strong></p>
+<p class="text-center"><strong>magick: no decode delegate for this image format `...'</strong></p>
 <p>Basically means that IM was unable to find the appropriate external program to convert your given image format into an image format that IM itself can handle. For Postscript images, that usually means <code>ghostscript</code> is not installed, mis-configured, or in an unknown location on your system.</p>
-<div class="im-textout"><a class="im-textout-src" href="delegate_show.txt">delegate_show.txt</a><pre><samp>       miff&lt;= show      "display" -delay 0 -window-group %[group] -title "%l " "ephemeral:%i"</samp></pre></div>
-<div class="im-example">
-<div class="im-example-main">
-<p><em>The PDF/PS <code>ghostscript</code> delegates are in a special format used internally. IM internally examines postscript format images to attempt to determine exactly how to rasterize the file via the given delegates.</em></p>
-<p><em><br> <br> In fact, multiple PS delegates are present and selected by IM depending on the situation. For example the Ghostscript device used (<code>bmpsep8</code> verses <code>pngalpha</code>) is selected depending on if <code>-colorspace RGB</code> had previously been set or not.</em></p>
-<p><em><br> <br> For PDF we use the <code>ps:color</code> delegate rather than <code>ps:alpha</code> because the <code>pngalpha</code> Ghostscript device only supports an one-to-one page-to-image conversion and PDF's generally are multi-page.</em></p>
-</div>
-</div>
+<p>The PDF/PS <code>ghostscript</code> delegates are in a special format used internally. IM examines the document, to determine exactly how to rasterize it. It then selects one of these delegates: <code>ps:mono</code> for bilevel output, <code>ps:cmyk</code> for documents with CMYK colors, or <code>ps:alpha</code> for everything else.</p>
+<p>See also <a href="../formats/#ps_reading">Postscript/PDF Input</a>, which includes a note on security policies that prevent the reading of these files.</p>
 
 <h3 id="taint"><span id="delegate_direct"></span>Direct Delegate Format Conversion (Taint)</h3>
 <p>The delegate system also allows IM to call an external program to convert an image from one format to another format, without any processing of the image by ImageMagick itself. But only if the destination image is readable by IM as an image and the final result of the <code>magick</code> was an 'untainted' copy of the image.</p>
@@ -1115,27 +1099,23 @@ magick identify rose.xyzzy</code></pre>
 <p>Because no change was made to the image, and the image was already converted to a 'eps' file file format, IM will short-circuit itself and directly copy the 'eps' file it generated to <code>map.eps</code>.</p>
 <p>That is, the EPS file will be just a copy of the original unchanged Adobe Illustrator file!</p>
 <p>In other words IM only used its internal delegates to convert the file (actually just rename it). It never actually processes the image itself, and as such the image remains a pure vector image.</p>
-<p>This is actually the original purpose of <code>magick</code> as a program back in version 1 of ImageMagick. All the other operations and settings were added later over a very long period of time.</p>
+<p>This is actually the original purpose of ImageMagick. All the other operations and settings were added later.</p>
 <p>You can however force IM to actually read-in and write-out the image, as a raster, by using the special <code><a href="https://imagemagick.org/command-line-options/#taint">-taint</a></code> operator to mark it as being modified, without actually modifying it.</p>
 <pre class="im-code"><code>magick -density 300 map.ai  -taint  map.eps</code></pre>
 <p>Here the image IM reads does become 'modified' or 'tainted' so it will write out the version of the image in memory to the final EPS file, rather than simply copy the input file.</p>
 
 <h3 id="delegate_other">Other Delegate Examples</h3>
-<h4 id="modifying-postscript-delegate-for-cmyk-postscript">Modifying Postscript Delegate for CMYK postscript</h4>
-<p>See <a href="http://blog.digitaljohn.co.uk/2007/06/19/imagemagick-cmyk-to-rgb/">Blog of John</a>,</p>
-<h4 id="delegate_dcraw">DCRaw 8-bit processed camera image Delegate</h4>
-<p>An alternative delegate for reading 8-bit fully processed 'raw' digital camera images (CRW, CR2, NEF, etc.) is:</p>
-<pre class="im-code"><code>&lt;delegate decode="dcraw8" command='dcraw -v -w -O "%o" "%i"'/&gt;</code></pre>
-<p>This will read the 'raw' camera image, and convert it to a PNG file format (though you can also just as easily add a <code>-T</code> flag and use a TIFF image format). That output image turn is readable by ImageMagick.</p>
-<p>By adding this delegate can then use it simply, for any ImageMagick image read operation (any API, not just command line), and IM will handle all the file IO and cleanup. For example:</p>
+<h4 id="delegate_dcraw">Camera Raw Images</h4>
+<p>You do not need to create a delegate to read the 'raw' images of a digital camera (CRW, CR2, NEF, etc.). ImageMagick reads these using the LibRaw library. See <a href="../formats/#raw">RAW Camera Image Formats</a>.</p>
+<p>But if you prefer the results of some other program, you can add a delegate for it to your personal <code>delegates.xml</code> file. For example, this one uses the older <code>dcraw</code> program:</p>
+<pre class="im-code"><code>&lt;delegate decode="dcraw8" command='dcraw -v -w -c "%i" &gt; "%o"'/&gt;</code></pre>
+<p>You can then use it for any ImageMagick image read operation (any API, not just the command line), and IM will handle all the file IO and cleanup. For example:</p>
 <pre class="im-code"><code>magick dcraw8:image.crw  image.png</code></pre>
-<p>If you do not define the filepath of the <code>dcraw</code> executable, IM will search the for the program along the users current PATH environment variable, however allowing this could represent a security problem. System installed delegates generally define the command path fully.</p>
-<p>See comments in this <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?t=15605">IM Users Forum Discussion</a>.</p>
-<h4 id="video-decoder-delegate-using-ffmpeg">Video decoder delegate using 'ffmpeg'</h4>
-<p>For example, here is a delegate published by Mikko Koppanen, on his <a href="http://valokuva.org/">Mikko’s blog</a> site. Add this to your personal <code>delegates.xml</code> file in <code>.magick</code> directory of your home:</p>
-<pre class="im-code"><code>&lt;delegate decode="ffmpeg" command="'ffmpeg' -i '%i' -y -vcodec png -ss %s -vframes 1 -an -f rawvideo '%o'" /&gt;</code></pre>
-<p>IM can now use the <code>ffmpeg</code> program to decode the frames from an MPEG video image. For example.</p>
-<pre class="im-code"><code>magick "ffmpeg:test1.mpg[40]"  frame_40.png</code></pre>
+<p>If you do not define the filepath of the executable, IM will search for the program using the user's current PATH environment variable. Allowing this could represent a security problem. System installed delegates generally define the command path fully.</p>
+<h4 id="video-decoder-delegate-using-ffmpeg">Video Delegates</h4>
+<p>ImageMagick has built-in delegates for reading and writing video using the <code>ffmpeg</code> program, called <code>video:decode</code> and <code>video:encode</code>. There is no need to add your own. For example, this returns one frame of a video:</p>
+<pre class="im-code"><code>magick 'movie.mp4[40]'  frame_40.png</code></pre>
+<p>These two delegates replace the <code>mpeg:decode</code> and <code>mpeg:encode</code> delegates of older versions. For more information see <a href="../video/">Video Handling</a>.</p>
 <!--
 <H4>A HTML alternative</H4>
 
@@ -1155,7 +1135,7 @@ tested (mail me for more info if interested). <pbreak></pbreak>
 <p>Also see <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?f=3&amp;t=19642">IM Forum Discussion</a>.</p>
 
 <h3 id="memory-disk-management">Memory/Disk Management</h3>
-<p>If you are planing to process really large images you may want to make sure IM does not use up all the computers memory, and slowing down the processing of other programs (by spending all its to shuffling between memory and disk swap) simply by asking it to immediately use temporary swap disk files.</p>
+<p>If you are planning to process really large images you may want to make sure IM does not use up all the computers memory, and slowing down the processing of other programs (by spending all its time shuffling between memory and disk swap) simply by asking it to immediately use temporary swap disk files.</p>
 <p>For example this is a <em>nice</em> way of processing a very large image over a long period of time without stopping you from using your computer for other things. Basically it forces IM to cache everything to disk.</p>
 <pre class="im-code"><code>env MAGICK_TMPDIR=/data nice -5 \
   magick -limit memory 32 -limit map 32 \
@@ -1182,7 +1162,7 @@ rm -f mybigassimage.mpc mybigassimage.cache</code></pre>
 <p>For example this allows you to extract a smaller area of a very large image for further processing, without needing to read in the whole image into memory first. However the output of <code><a href="../basics/#stream">stream</a></code> is raw RGB image values, so some post-processing is recommended.</p>
 <pre class="im-code"><code>magick stream -map rgb -storage-type char -extract 600x400+1900+2900 image.png - |\
   magick -depth 8 -size 600x400 rgb:- tileimage.png</code></pre>
-<p>You don't have the save the output to a file but can continue processing the smaller image directly. For example:</p>
+<p>You don't have to save the output to a file but can continue processing the smaller image directly. For example:</p>
 <pre class="im-code"><code>magick stream -map rgb -storage-type char -extract 600x400+1900+2900 image.png - |\
   magick -depth 8 -size 600x400 rgb:-  ...more_processing_here...  tile.png</code></pre>
 <p>This will only process the <code>600x400</code> pixel image extracted without reading in the whole larger image first.</p>
@@ -1193,9 +1173,9 @@ rm -f mybigassimage.mpc mybigassimage.cache</code></pre>
 <p>I believe it would depend on if the 'coder' for a particular file format provides support for line by line streams of pixels. This may be because the programmer that generated the file format 'coder' just did not get round to, or need 'streaming'. In this case some more work by a programmer familiar with that image file format maybe needed to complete the 'coder' module.</p>
 <p>Also a vector image file format like SVG or WMV, or an image that is pre-processed by some 'delegate', like digital camera image file formats, could not possibly be 'streamed' because, there are no actual rows of pixels in the image, only drawn objects (lines, polygons and gradient shades).</p>
 <p><strong>JPEG images sections</strong></p>
-<p>As per the IM forum discussion <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?t=18268">Extract a region of a huge jpeg</a> you can use specialized JPEG programs such as the special <code>jpegtran</code> and <code>jpegcrop</code> developed by <a href="http://jpegclub.org/jpegtran/">JPEG Club</a>, can extract a regions from a JPEG image without actually decoding the data. That is, a lossless crop of a JPEG to another JPEG image. For example.</p>
+<p>As per the IM forum discussion <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?t=18268">Extract a region of a huge jpeg</a> you can use specialized JPEG programs such as the special <code>jpegtran</code> and <code>jpegcrop</code> developed by <a href="http://jpegclub.org/jpegtran/">JPEG Club</a>, which can extract a region from a JPEG image without actually decoding the data. That is, a lossless crop of a JPEG to another JPEG image. For example.</p>
 <pre class="im-code"><code>jpegtran -crop 100x100+0+0 -copy none huge.jpeg  crop.jpg</code></pre>
-<p>However there a few caveats. The top-left starting point will be moved to the smaller 8 or 16 multiple, with an appropriate increase in the final image size. That is, because JPEG images uses 'frequency encoded blocks' which are typically either 8x8 pixel or 16x16 pixels in size (determined by the JPEG sampling factor, 1 = 8 pixels, 2 = 16 pixels). These blocks need to be preserved if lossless copies are to be made.</p>
+<p>However there are a few caveats. The top-left starting point will be moved to the smaller 8 or 16 multiple, with an appropriate increase in the final image size. That is, because JPEG images uses 'frequency encoded blocks' which are typically either 8x8 pixel or 16x16 pixels in size (determined by the JPEG sampling factor, 1 = 8 pixels, 2 = 16 pixels). These blocks need to be preserved if lossless copies are to be made.</p>
 <p>For a <code>+0+0</code> offset, it is already at an appropriate boundary, so the above should produce an exact 100x100 pixel crop. But for other offsets you will need to so some final cleanup of the extracted region. For example:</p>
 <pre class="im-code"><code>jpegtran -crop 100x100+123+425 -copy none huge.jpeg  crop.jpg
 magick crop.jpg -gravity SouthEast -crop 100x100+0+0 +repage crop_fixed.png</code></pre>
@@ -1206,7 +1186,7 @@ magick crop.jpg -gravity SouthEast -crop 100x100+0+0 +repage crop_fixed.png</cod
 <p>Most common technique is simply save the each image tile as separate image files on disk. In fact this is often the better way of storing ultra large images as programs can then just read the 'tiles' needed at any given moment for processing, producing a sort of 'disk based' random access image.</p>
 <p>This type of massive image storage, combined with a pyramid type multiple-resolution structure is actually how "google image maps" work.</p>
 <p>While IM does not have anything to break breakup (tile crop) massive images using a small amount of memory, the <a href="../formats/#pbmplus">PbmPlus/NetPBM</a> can do this.</p>
-<p><strong>Pbmpus processing of a small section</strong> For example, here I use PbmPlus tools to cut (crop) out a small section of the large image, process it, then compose that piece back into the original image.</p>
+<p><strong>PbmPlus processing of a small section</strong> For example, here I use PbmPlus tools to cut (crop) out a small section of the large image, process it, then compose that piece back into the original image.</p>
 <pre class="im-code"><code>tifftopnm INPUT.tif input.pam
 
 pamcut {left} {top} {width} {height} input.pam  part.pam
@@ -1220,25 +1200,26 @@ pamtotiff output.pam OUTPUT.tif</code></pre>
 <p>The <code>pamcomp</code> should overlay the modified part of the image back into the PbmPlus version of the original image.</p>
 <p>Other possible alternative to <code>pamcomp</code>, is <code>pnmpaste</code>, but this has not transparency handling, for pixel bleeding.</p>
 <p>Note that by using composition with pieces it should be possible to distort small tiles and re-join them into a larger image afterwards.</p>
-<p><strong>Pbmpus diced (tile crop) processing</strong> We may be able to use <code>pamdice</code> and <code>pamundice</code>, or other alternatives to generate and merge smaller image tiles that can be processed individually, however this must save files into separate disk files (or named pipes) due to the 'multiple images per row tile problem'.</p>
+<p><strong>PbmPlus diced (tile crop) processing</strong> We may be able to use <code>pamdice</code> and <code>pamundice</code>, or other alternatives to generate and merge smaller image tiles that can be processed individually, however this must save files into separate disk files (or named pipes) due to the 'multiple images per row tile problem'.</p>
 <p>An example script, <code><a href="../scripts/pam_diced_flip.pl">pam_diced_flip.pl</a></code> of doing this has been provided by <a href="https://magick.imagemagick.org/memberlist.php?mode=viewprofile&amp;u=17875&quot;">bugbear</a>, to 'flip' or 'rotate' (90 degree only) very large PbmPlus images using smaller tiles. Something that normally requires you to read the whole image into memory.</p>
 <p>Note that it does use a lot of temporary files, but it has a very small memory footprint.</p>
 
 <h3 id="vips-and-nip-a-massive-image-tiff-handler">VIPS and NIP, a Massive Image TIFF handler</h3>
-<p>Jenny Drake &lt; jennydrake @ lineone.net &gt; reports... You may also like to look at the non-IM alternative of <code><a href="http://www.vips.ecs.soton.ac.uk/index.php">Vips</a></code> and <code>nip</code>, developed by the National Portrait Gallery in London, which is designed to work on very large image files (generally TIFF) with low specification computers. <code>Vips</code> is the underlying engine and <code>nip</code> is the gui. Works on Linux, Windows and sometimes on Mac.</p>
+<p>Jenny Drake &lt; jennydrake @ lineone.net &gt; reports... You may also like to look at the non-IM alternative of <code><a href="https://www.libvips.org/">Vips</a></code> and <code>nip</code>, developed by the National Portrait Gallery in London, which is designed to work on very large image files with low specification computers. <code>Vips</code> is the underlying engine, with a command line and many language bindings, and <code>nip</code> is the GUI. Both are still actively developed.</p>
 
 <h2 id="image_streams">Long Streams of Lots of Images, Video sequences</h2>
-<p>Streams of images is another problem area. Here it isn't the size of the image that is of concern, but the shear number of images involved. So many you generally do not want to load them all into memory, or even save them individually to disk, as normal images.</p>
+<p>With a long stream of images, it isn't the size of the image that is of concern, but the sheer number of images involved. There are so many that you generally do not want to load them all into memory, or even save them individually to disk.</p>
 <p>The biggest culprit of such images is of course, video handling, and animations</p>
-<p>The key to handling such images are the streaming image file formats where images can be simply concatenated together, one after another, into the one file stream. We touched on this briefly above in <a href="#miff_stream">MIFF Image Streaming</a>. Like ImageMagick's own <a href="#miff">MIFF</a> format, the <a href="../formats/#pbmplus">PbmPlus/NetPBM</a> is also a streaming format (almost the same just simpler) but is much more well know and commonly used in video image stream processing.</p>
-<p>In a forum discussion, <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?f=2&amp;t=18320">Reading Multiple Images</a>, a user wanted to process a 'stream' of multiple PPM images, generated by a <code>ffmpeg</code> video processing program. <a href="../formats/#pbmplus">Pbmplus</a> images (like <a href="#miff">MIFF</a> images, can be simply concatenated together to generate a multi-image stream.</p>
-<p>At this time IM does not allow you to just read one image from such a stream, process it, and then read another single image. All IM commands will always read the whole stream, and then close it. This is being fixed as part of IMv7 scripted processing.</p>
-<p>One solution is a small Perl script, <code><a href="../scripts/process_ppm_pipeline">process_ppm_pipeline</a></code>, that will accept a stream of PPM images, and run a separate <code>magick</code> command on each image, as it arrives. The output is also a series of PPM images that produces a new stream of images.</p>
-<p>For example read a video, and 'flip' every frame, one by one:</p>
-<pre class="im-code"><code>ffmpeg input.mpg -f image2pipe -vcodec ppm | pnmtopnm -plain |
-  process_ppm_pipeline -flip |
-    ffmpeg -f image2pipe -vcodec jpeg output.mpg</code></pre>
-<p>The <code>pnmtopnm -plain</code> is vital, as the script currently only handles a stream of ascii-PPM images, though with some more smarts it could also be made to handle any binary (raw) <a href="../formats/#pbmplus">Pbmplus</a> image stream, or even a <a href="#miff">MIFF</a> image stream.</p>
-<p>Such a tool might be even used for processing a multiple streams (columns) of massively large images too. Though this may require a lot more in-depth knowledge in internal processing of the commands involved. If a way can be found to sub-divide such images into a stream of tiles, and then re-construct the large image again at the end.</p>
-<p>Eventually I hope to include some mechanism by which you can ask a coder to read and return just one image from a multi-image file stream without closing that stream, so that another image can be read in again later. In this way Im can then process a stream of images, one image at a time.</p>
-<p><em>Update: IMv7 can read one image at a time from a stream. With a loop, or using the pipelined commands, it should be possible to generate streaming image filters. More experimentation needed.</em></p>
+<p>The key to handling such images are the streaming image file formats where images can be simply concatenated together, one after another, into the one file stream. We touched on this briefly above in <a href="#miff_stream">MIFF Image Streaming</a>. Like ImageMagick's own <a href="#miff">MIFF</a> format, the <a href="../formats/#pbmplus">PbmPlus/NetPBM</a> is also a streaming format (almost the same just simpler) but is much better known, and commonly used in video image stream processing.</p>
+<p>For example, the <a href="https://ffmpeg.org/">FFmpeg</a> program can output the frames of a video as a stream of PPM images, and can also read such a stream to create a new video. So you can insert ImageMagick into the middle of the process. Here I flip every frame of a video:</p>
+<pre class="im-code"><code>ffmpeg -i input.mp4 -f image2pipe -c:v ppm - |
+  magick ppm:- -flip ppm:- |
+    ffmpeg -framerate 25 -f image2pipe -c:v ppm -i - -pix_fmt yuv420p output.mp4</code></pre>
+<p>This avoids the need for temporary files, and any loss of quality between the steps. However the <code>magick</code> command still reads the whole stream into memory before it processes and writes the images. That is fine for a short clip, but not for a whole movie.</p>
+<p>One solution is a small Perl script, <code><a href="../scripts/process_ppm_pipeline">process_ppm_pipeline</a></code>, that accepts a stream of PPM images, and runs a separate <code>magick</code> command on each image, as it arrives. The output is also a stream of PPM images. As it only ever holds one image, it can handle a video of any length.</p>
+<pre class="im-code"><code>ffmpeg -i input.mp4 -f image2pipe -c:v ppm - |
+  pnmtopnm -plain | process_ppm_pipeline -flip |
+    ffmpeg -framerate 25 -f image2pipe -c:v ppm -i - -pix_fmt yuv420p output.mp4</code></pre>
+<p>The <code>pnmtopnm -plain</code> is vital, as the script only handles a stream of ascii-PPM images. It is part of the <a href="../formats/#pbmplus">NetPBM</a> package.</p>
+<p>For other ways to handle video, see <a href="../video/#video_large">Long Videos</a>.</p>
+<p>Such a tool might even be used for processing multiple streams (columns) of massively large images too. Though this may require a lot more in-depth knowledge in internal processing of the commands involved. If a way can be found to sub-divide such images into a stream of tiles, and then re-construct the large image again at the end.</p>

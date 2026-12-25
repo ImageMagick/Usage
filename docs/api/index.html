@@ -291,7 +291,7 @@ echo "&lt;/pre&gt;";
 </li>
 <li>
 <p>Make sure temporary files are cleaned up at the end.</p>
-<p>Use a "trap" shell command to remove them on file exit or interrupt. You can of course re-use a single temporary files multiple times, so you don't need very many, especially with IM v6 convert commands.</p>
+<p>Use a "trap" shell command to remove them on file exit or interrupt. You can of course re-use a single temporary files multiple times, so you don't need very many, especially with the <code>magick</code> command.</p>
 <p>Again see the "<a href="../scripts/jigsaw">jigsaw</a>" script, and search for "trap".</p>
 </li>
 <li>
@@ -300,32 +300,32 @@ echo "&lt;/pre&gt;";
 <span id="version" class="im-anchor"></span>
 </li>
 <li>
-<p>Do check that the IM being used is a high enough version, or add backward compatible changes. I purposefully give 'version warning' notes throughout IM examples as to when various special features were added for this purpose. It makes it easier when creating scripts with a single minimal version check.</p>
+<p>Do check that the IM being used is a high enough version, or add backward compatible changes. The <a href="https://imagemagick.org/changelog/">ImageMagick change log</a> lists when features were added, so your script needs only a single minimal version check.</p>
 <p>Here is one simple way you can get a single version number for testing purposes in a shell script. It extracts the 4 version numbers, and inserts the right number of zeros to make each number 2 digits, producing a simple 8 digit number.</p>
 <pre class="im-code"><code>IM_VERSION=`magick -list configure | \
      sed '/^LIB_VERSION_NUMBER /!d;
           s//,/;  s/,/,0/g;
           s/,0*\([0-9][0-9]\)/\1/g'`</code></pre>
-<p>For example IM v6.3.5-10 will generate <code>06030510</code> while the very next release IM v6.3.6.0 produces <code>06030600</code>.</p>
+<p>For example ImageMagick 7.1.1-47 will generate <code>07010147</code> while the later release 7.1.2-0 produces <code>07010200</code>.</p>
 <p>A PHP version of the above is available from <a href="http://www.rubblewebs.co.uk/imagemagick/server/fonts.php">RubbleWeb, Font List</a> examples page.</p>
 <p>The resulting string can be tested, using either a simple numeric or string test, to discover if the available ImageMagick version is modern enough for what your script is trying to do. For example:</p>
-<pre class="im-code"><code>if [ "$IM_VERSION" -lt '06030600' ]; then
+<pre class="im-code"><code>if [ "$IM_VERSION" -lt '07010000' ]; then
   echo &gt;&amp;2 "The perspective distortion operator is not available."
   echo &gt;&amp;2 "Sorry your installed ImageMagick is too old -- ABORTING"
   exit 10
 fi</code></pre>
 <p>Also note how I output the exact reason for the abort to the user, and specifically the special feature(s) the version check was for. Otherwise you may later forget why that specific version (or higher) was needed.</p>
 <p>You can also modify the behaviour of IM for specific versions.</p>
-<p>For example say I want to get a list of available fonts. Before IM version v6.3.5-7 the <code><a href="https://imagemagick.org/command-line-options/#list">-list</a></code> setting <code>type</code> returned the 'known font' list. With later versions, you need to use <code>font</code> setting instead. So here I can do a version check to use the right setting to get the information needed.</p>
-<pre class="im-code"><code>if [ "$IM_VERSION" -lt '06030507' ];
-then font_list="type";
-else font_list="font";
+<p>For example, you may want your script to work with both ImageMagick 7, and the older version 6, which has no <code>magick</code> command. In that case select the command at the start of the script, and use that variable from then on:</p>
+<pre class="im-code"><code>if command -v magick &gt;/dev/null 2&gt;&amp;1; then
+  magick="magick"          # ImageMagick 7
+else
+  magick="convert"         # ImageMagick 6
 fi
-avail_fonts=`magick -list $font_list | cut -d\  -f1 |\
-                egrep -v '^($|----|Path:|Name$)'`</code></pre>
+$magick rose: -resize 200%  rose_large.png</code></pre>
 <p>Warning: a string starting with '0' in PERL could be interpreted as being an octal number!!! However comparing two octal numbers will still come out correct, as long as the first digit remains '0'. Caution, and checking of the version test is advised.</p>
 <p>Another alternative for testing the version is to use <code>expr</code> instead of the "<code>[</code>' test:</p>
-<pre class="im-code"><code>if  expr + "$im_version" \&gt;= "06030507" &gt;/dev/null; then
+<pre class="im-code"><code>if  expr + "$im_version" \&gt;= "07010000" &gt;/dev/null; then
    ...</code></pre>
 <p>Warning: The extra <code>+</code> in the above is normally not needed, at least for this test, but is needed if the variable could contain the special keyword '<code>match</code>" which would give <code>expr</code> problems, especially if it is being used for string or sub-string work.</p>
 </li>
@@ -396,7 +396,7 @@ echo $sine</code></pre>
 <dd><em>I was wondering; sometimes I see in your examples you're invoking Convert more than once to obtain the desired result. In general, I would expect that invoking convert more than once isn't needed; it should all be possible in 1 invocation (but the command would be more complex then). Do you agree with this statement?</em></dd>
 </dl>
 <p>I agree totally.</p>
-<p>Though before IM version 6 that was actually impossible, as IM at that time was not designed to do more than one or maybe two operations per command. However IMv7 should allow you to do all your processing in one single command. But sadly even that is not always possible.</p>
+<p>ImageMagick lets you do most, if not all, of your processing in a single command. Though sadly, even that is not always possible.</p>
 <p>I use multiple commands for a number possible reasons. Typically in the example pages, I do it so I can display the intermediate image result, so as to better demonstrate the intermediate processing stages that are involved. Later in the same example area I may repeat the process but using a single command, with perhaps a little more complexity.</p>
 <p>As such in principle, yes a single command can do all image processing. You are most welcome to combine the image processing techniques all into a single command. I do this all the time myself.</p>
 <p>The exception to this is in cases where I need to extract information and later insert that info into the next command. An example of this is the <a href="../crop/#trim_blur">Fuzzy Trim</a> technique which requires you to extract the results of a trim on a blurred copy of the image. This result is then used to crop the original image. I also did this in the update to <a href="../thumbnails/#rounded">Thumbnail Rounded Corners</a> example, where I used IM itself to generate a draw command using an images size for the next command.</p>
@@ -419,10 +419,10 @@ echo $sine</code></pre>
 </li>
 <li>
 <p>Use a single <code>magick</code> command if possible, so all the processing required for a single image. This saves on initialization, having to create temporary files, or pipelines between commands, and even the encode/decode to image file formats for those pipelines and disk I/O.</p>
-<p>Of course sometimes you still need to use multiple commands, to allow for optional image processing steps, such a calculations involving image size, colors or even optional processing steps. IMv7 scripting will help in this regard.</p>
+<p>Of course sometimes you still need to use multiple commands, to allow for optional image processing steps, such a calculations involving image size, colors or even optional processing steps. A <a href="https://imagemagick.org/magick-script/"><code>magick -script</code></a> file can help in this regard.</p>
 </li>
 <li>
-<p>Shell scripts are inherently slow. It is interpreted, require multiple steps and extra file handling to disk. This is of course better thanks to the new IM v6 option handling, allowing you to do a large number of image processing operations in a single command. Even so you can rarely can do everything in a single <code>magick</code> command, so you often have to use multiple commands to achieve what you want.</p>
+<p>Shell scripts are inherently slow. It is interpreted, require multiple steps and extra file handling to disk. ImageMagick reduces this cost by allowing you to do a large number of image processing operations in a single command. Even so you can rarely do everything in a single <code>magick</code> command, so you often have to use multiple commands to achieve what you want.</p>
 <p>As such an API like Perl, ruby, or a PHP Magick module is faster as it removes the all the interpretation aspects of both the shell, and the IM command line API. It also reduces the initialization steps IM goes though in reading font and color definitions.</p>
 </li>
 <li>
@@ -442,7 +442,7 @@ echo $sine</code></pre>
 <li>Use smaller sub-images, or regions, for complex processing of small areas. For example, find and extract the eyes of a person (using regions), before masking and recoloring, can result in a huge speed increase than processing the full large version of an image. The bigger the difference, the bigger the saving.</li>
 <li>
 <p>When reading large or even a large number of images, it is better to use a <a href="../files/#read_mods">Read Modifier</a> to resize, or crop them immediately after reading each image, thus reducing its overall memory requirement. For JPEG, you can use the special <code><a href="../formats/#jpg_read">jpeg:size</a></code> library modifier to even avoid allocation of the memory.</p>
-<p>This in turn prevents '<a href="http://en.wikipedia.org/wiki/Thrash_(computer_science)">Disk Thrashing</a>' (which makes computers <em>very</em> slow). Especially when lots of large images are involved, such as when generating <a href="../montage/#index">Montaged Directory Indexed</a>, or other multi-image collages.</p>
+<p>This in turn prevents '<a href="https://en.wikipedia.org/wiki/Thrash_(computer_science)">Disk Thrashing</a>' (which makes computers <em>very</em> slow). Especially when lots of large images are involved, such as when generating <a href="../montage/#index">Montaged Directory Indexed</a>, or other multi-image collages.</p>
 </li>
 <li>For <a href="../files/#massive">Really Massively Large Images</a> that have to be processed from disk, it may be better to process them in smaller chunks.</li>
 <li>Also for large images... If you have a Window 64-bit OS, use the 64-bit ImageMagick distribution. It uses a larger address space and can fit larger images into memory than 32-bit Windows.</li>
@@ -464,7 +464,7 @@ echo $sine</code></pre>
 <p>Basically reduce the loading of the extra configuration information, which IM will read and initialise when required for a specific image process. So either don't use them or reduce the size and impact of configuration files.</p>
 </li>
 <li>Building ImageMagick as a shared library (the default) can greatly reduce load time. Libraries and coder modules are only loaded as they are needed so a dynamic version of IM will not load anything that it doesn't need to use during image processing. Also shared libraries tend to remain available so may not need to be reloaded for a second run.</li>
-<li>If you call ImageMagick as part of an Apache module it will also reduce startup time, as parts will be loaded once and kept available for multiple use, rather than needing re-loading over and over. This may become more practical in the future with a permanently running 'daemon' IM process.</li>
+<li>If you call ImageMagick as part of an Apache module it will also reduce startup time, as parts will be loaded once and kept available for multiple use, rather than needing re-loading over and over.</li>
 </ul>
 
 <h2 id="building">Compiling ImageMagick form Sources</h2>
@@ -548,7 +548,7 @@ rm -f /usr/lib/pkgconfig/ImageMagick.pc</code></pre>
 <h3 id="mac">Compiling on macOS</h3>
 <p>The easiest way to install ImageMagick on macOS is to use MacPorts.</p>
 <p>But the following are pointers to information on compiling for macOS. I don't know if it works or is going to be helpful as I have never used it. But see <a href="http://hints.macworld.com/article.php?story=20080818051248464">Install ImageMagick without Fink or MacPorts</a> and <a href="http://www.icoretech.org/2009/08/install-imagemagick-in-leopard-snow-leopard/">Install ImageMagick in Snow Leopard</a>.</p>
-<p>The above was paraphrased from a <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?f=1&amp;t=19253">Discsuion on IM User Forum</a>.</p>
+<p>The above was paraphrased from a <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?f=1&amp;t=19253">Discussion on IM User Forum</a>.</p>
 
 <h3 id="hdri">Compiling HDRI versions of IM</h3>
 <p>For information of compiling an HDRI version of IM see <a href="https://imagemagick.org/high-dynamic-range/">Enabling HDRI in ImageMagick</a> on the main IM website, also for Windows and Ubuntu Linux specific information see <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?f=4&amp;t=14251">Fourier Transforms Announcement Discussion</a> on the user forums.</p>

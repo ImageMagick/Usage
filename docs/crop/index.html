@@ -120,12 +120,12 @@ magick rose: -quiet  -crop 40x30+90+60  +repage  repage_miss.gif</code></pre>
 <p class="text-center"><strong>Always use "<code><a href="https://imagemagick.org/command-line-options/#repage">+repage</a></code>" after any 'crop' like operation.<br> Unless you actually need to preserve that info.</strong></p>
 <p>The last image in the above is of course the special <a href="#crop_missed">crop missed image</a>, but I suppressed the warning message using the <code><a href="https://imagemagick.org/command-line-options/#quiet">-quiet</a></code> operational setting.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>For IM version 5 and earlier the <code><a href="https://imagemagick.org/command-line-options/#repage">+repage</a></code> operation was handled by a <code>-page +0+0</code> argument sequence, usually just before saving to format that uses virtual canvas and offset information, such as GIF. But that was only usable when either reading or writing the image to a file, preventing its use between multiple image processing operations.</p>
-<p>With IM version 6, <a href="../basics/#cmdline">command line restructure</a>, the <code><a href="https://imagemagick.org/command-line-options/#page">-page</a></code> option became purely an image read/create setting for use in creating <a href="../anim_basics/#gif_anim">GIF animations</a> and <a href="../layers/#flatten">Layers of Images</a>. As such separate <code><a href="https://imagemagick.org/command-line-options/#repage">-repage</a></code> and <code><a href="https://imagemagick.org/command-line-options/#set">-set</a> page</code> operators were added to allow users to set or change the virtual canvas information.</p>
+
+<p>The <code><a href="https://imagemagick.org/command-line-options/#page">-page</a></code> option is purely an image read/create setting, for use in creating <a href="../anim_basics/#gif_anim">GIF animations</a> and <a href="../layers/#flatten">Layers of Images</a>. Use the <code><a href="https://imagemagick.org/command-line-options/#repage">-repage</a></code> and <code><a href="https://imagemagick.org/command-line-options/#set">-set</a></code> page operators to set or change the virtual canvas of images that are already in memory.</p>
 </aside>
 
 <h3 id="crop_viewport">Viewport Cropping with Virtual Canvas Adjustments</h3>
-<p>From ImageMagick version 6.2.4-5, you can add a new special flag to the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> argument. This flag <code>!</code> will tell crop to adjust the <a href="../basics/#virtual_canvas">Virtual Canvas</a> information of the returned image so that it is relative to the area cropped.</p>
+<p>You can add a new special flag to the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> argument. This flag <code>!</code> will tell crop to adjust the <a href="../basics/#virtual_canvas">Virtual Canvas</a> information of the returned image so that it is relative to the area cropped.</p>
 <p>In other words, regardless of the resulting size of the actual image cropped, the canvas and offset of the image returned will be adjusted to match the area you requested cropped. You can think of this flag as cropping an image to match a 'window' or 'viewport' of the crop area. Even if half the image is not visible in that 'window', the virtual canvas and offset of the part returned will match that 'viewport'.</p>
 <p>For example:</p>
 <pre class="im-code"><code>magick rose: -crop 40x30+10+10\!  crop_vp.gif
@@ -273,7 +273,7 @@ montage -mode concatenate -tile 4x  rose_tiles_*.gif   rose_rejoined.gif</code><
   <div><a href="rose_rejoined.gif"><img src="rose_rejoined.gif" alt="Example output: rose_rejoined.gif" loading="lazy"></a></div>
 </div>
 <p>Note that the names of the individual images is from <code>rose_tiles_00.gif</code> to <code>rose_tiles_11.gif</code>, which simply the sequence number of the tiles in memory. This is not very nice as the filenames give no easy indication of the actual position each tile belongs to, or the total number of tiles per row and column.</p>
-<p>As of IM v6.4.8-4 you can also use special <a href="../files/#save_escapes">Filename Percent Escapes</a> to generate and include special labels into the output filename. Using this with <a href="../transform/#fx_escapes">FX Percent Escapes</a> you can calculate a different 'tile position' for each image. For example:</p>
+<p>You can also use special <a href="../files/#save_escapes">Filename Percent Escapes</a> to generate and include special labels into the output filename. Using this with <a href="../transform/#fx_escapes">FX Percent Escapes</a> you can calculate a different 'tile position' for each image. For example:</p>
 <pre class="im-code"><code>magick rose: -crop 20x20 \
         -set filename:tile "%[fx:page.x/20+1]_%[fx:page.y/20+1]" \
         +repage +adjoin "rose_tile_%[filename:tile].gif"</code></pre>
@@ -337,7 +337,7 @@ Subtract the original image size and divide into two for the centering offset.
 <p>But if you want to recover the original tile offsets, you will still need to calculate the relative offset you needed, in which case you may as well do the task by the former faster method using the images virtual canvas.</p>
 
 <h3 id="crop_strip">Strip Cropping, cropping out rows and columns</h3>
-<p>With IM version 6.1.1, a <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> was enhanced so that if one of the size arguments missing, or set to zero, then the missing size argument is set to the size of the image canvas/page. In most cases this is large enough to cover the image located on the canvas, <em>if the related offset is also set to zero</em>.</p>
+<p>If one of the size arguments of <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> is missing, or set to zero, then the missing size argument is set to the size of the image canvas/page. In most cases this is large enough to cover the image located on the canvas, <em>if the related offset is also set to zero</em>.</p>
 <p>This small change allows you to easily cut out a single row or column from the image, without needing a huge number like <code>999999</code> to cover the size of image.</p>
 <p>For example, here we extract a simple row and column from our 'paged' rose image.</p>
 <pre class="im-code"><code>magick rose: -shave 12x0 -repage 64x64+9+9  paged.gif
@@ -412,7 +412,7 @@ magick paged.gif  -crop -50-50  neg_offset_5.gif</code></pre>
 </div>
 <p>Well as you can see this did not work, because the rose image cannot be exactly divided into 3 equally sized tiles. In this case you end up with a 1 pixel 'short' tile. Even if you expand the size of the tile to 24x16 pixels, you will still end up with a tile that is 2 pixels 'shorter' than the other tiles.</p>
 <p>This situation gets worse as the number of tiles wanted gets larger. For example try sub-dividing a length of 100 into 30 tiles. It is impossible. You either use a length of 3 and get 34 tiles, or 4 and get 25 tiles. Getting exactly 30 equal sized tiles is impossible!</p>
-<p>As of IM v6.5.8-9 you can now add the special <code>@</code> flag to the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> argument. This flag tells the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> operator to try its best to equally divide the image into the <em>number of tiles</em> given. For example:</p>
+<p>You can add the special <code>@</code> flag to the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> argument. This flag tells the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> operator to try its best to equally divide the image into the <em>number of tiles</em> given. For example:</p>
 <pre class="im-code"><code>magick rose: -crop 3x3@  +repage  +adjoin  rose_3x3@_%d.gif</code></pre>
 <div class="im-figrow">
   <div><a href="rose.gif"><img src="rose.gif" alt="Example output: rose.gif" loading="lazy"></a></div>
@@ -433,9 +433,6 @@ magick paged.gif  -crop -50-50  neg_offset_5.gif</code></pre>
 <p>As with any use of the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> operator, it is recommended you use a "<code><a href="https://imagemagick.org/command-line-options/#repage">+repage</a></code> to remove the 'page' offset if it is not wanted. But the cropped image offset information can be very useful, which is why it is preserved. You can for example use it to name the output files, or find out the size and locations of the tiles that IM calculated.</p>
 <p>Note that equal sized tile cropping, is the only situation in which the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> operator ignores the actual virtual canvas of the image when figuring out what part of the image is cropped. That is, the calculations for tile cropping is based on real image size rather than virtual canvas size. Even so the final tile offsets will still be relative to the original virtual canvas.</p>
 <p>This crop option can also be used as an alternative to the <a href="#shave">Shave Operator</a> for 'paged' images.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM version v6.6.1-0, equal-sized tile cropping for images with a virtual canvas offset was broken.</p>
-</aside>
 
 <h3 id="crop_spaced">Separating Spaced-out Tiling Images</h3>
 <p>Often you have an image that has fixed sized tiles which are separated by a fixed amount of space. The new <code>@</code> flag crop operator will let you more easily crop out those tiles, either including or skipping the surrounding space.</p>
@@ -546,7 +543,7 @@ magick rose: -alpha set -bordercolor none -border 10    border_none.gif</code></
 <figure class="im-output"><a href="border_percent.jpg"><img src="border_percent.jpg" alt="Example output: border_percent.jpg" loading="lazy"></a></figure>
 </div>
 <p>Internally what is really happening is that <code><a href="https://imagemagick.org/command-line-options/#border">-border</a></code> creates a new image of the right size, then overlays the original source image over this new background.</p>
-<p>This is itself a very useful operation in ImageMagick, for setting the background of transparent and semi-transparent images. That is, the seemingly useless <code>-border 0</code> operation is, in IM version 6, a very useful one. For example:</p>
+<p>This is itself a very useful operation in ImageMagick, for setting the background of transparent and semi-transparent images. That is, the seemingly useless <code>-border 0</code> operation is a very useful one. For example:</p>
 <pre class="im-code"><code>magick star.gif -bordercolor LimeGreen -border 0  star_background.gif</code></pre>
 <figure class="im-figure"><a href="../images/star.gif"><img src="../images/star.gif" alt="Example output: star.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="star_background.gif"><img src="star_background.gif" alt="Example output: star_background.gif" loading="lazy"></a></figure>
 <p>Of course there are lots of other ways to <a href="../masking/#remove">Remove Alpha Transparency</a>.</p>
@@ -655,7 +652,7 @@ magick rose: -frame 3x3+3+0 -frame 4x4 -frame 3x3+0+3  frame_inverted.gif</code>
 <figure class="im-output"><a href="star_framed_copy.gif"><img src="star_framed_copy.gif" width="64" height="64" alt="Example output: star_framed_copy.gif" loading="lazy"></a></figure>
 </div>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>The use of "<a href="https://imagemagick.org/command-line-options/#bordercolor">-bordercolor</a>" as the background image for both <code><a href="https://imagemagick.org/command-line-options/#border">-border</a></code> and <code><a href="https://imagemagick.org/command-line-options/#frame">-frame</a></code> was added to IM with version 6.1.4. Before this, the background canvas generated consisted of a black canvas onto which the border, or frame was drawn.</p>
+<p>The use of "<a href="https://imagemagick.org/command-line-options/#bordercolor">-bordercolor</a>" as the background image for both <code><a href="https://imagemagick.org/command-line-options/#border">-border</a></code> and <code><a href="https://imagemagick.org/command-line-options/#frame">-frame</a></code> is deliberate.</p>
 <p>This use of black was especially bad for the <code>magick montage</code> command which makes heavy usage of the internal <code><a href="https://imagemagick.org/command-line-options/#frame">-frame</a></code> function in its internal processing. (See <a href="../montage/#bg">Montage Background and Transparency Handling</a>)</p>
 </aside>
 <p id="frame_compose">As you can see the <code><a href="https://imagemagick.org/command-line-options/#frame">-frame</a></code> operator, like <code><a href="https://imagemagick.org/command-line-options/#border">-border</a></code>, also uses the <code><a href="https://imagemagick.org/command-line-options/#compose">-compose</a></code> setting to define how the source image is overlaid onto the background frame.</p>
@@ -692,12 +689,9 @@ magick paged_frame.gif   -shave  10x10      paged_shave.gif</code></pre>
 <p>An alternative to using shave is to use the new <a href="#crop_equal">Equal Sized Tile Cropping</a> operator. The advantage of this operator is that unlike "<code><a href="https://imagemagick.org/command-line-options/#shave">-shave</a></code> it will not modify the canvas size of the resulting image.</p>
 <pre class="im-code"><code>magick paged_frame.gif   -crop  1x1-10-10@     paged_tile_shave.gif</code></pre>
 <figure class="im-figure"><a href="paged_frame.gif"><img src="paged_frame.gif" alt="Example output: paged_frame.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="paged_tile_shave.gif"><img src="paged_tile_shave.gif" alt="Example output: paged_tile_shave.gif" loading="lazy"></a></figure>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM version v6.6.1-0, equal-sized tile cropping for images with a canvas offset (such as the above) was broken.</p>
-</aside>
 
 <h3 id="extent">Extent, Direct Image Size Adjustment</h3>
-<p>After some discussions, an operator to directly adjust the final size of an image size was added to IM version 6.2.4. The <code><a href="https://imagemagick.org/command-line-options/#extent">-extent</a></code> operator.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#extent">-extent</a></code> operator directly adjusts the final size of an image.</p>
 <p>If the image size increases, space will be added to right or bottom edges of the image. If it decreases the image data is just junked or cropped to fit the new image size. In both cases the top left area of the image will likely remain unaffected.</p>
 <pre class="im-code"><code>magick rose: -background skyblue -extent 100x60     extent_enlarge.gif
 magick rose: -background skyblue -extent  40x40     extent_shrink.gif
@@ -705,10 +699,7 @@ magick rose: -background skyblue -extent 100x40     extent_wider.gif
 magick rose: -background skyblue -extent  40x60     extent_taller.gif</code></pre>
 <figure class="im-figure"><a href="extent_enlarge.gif"><img src="extent_enlarge.gif" alt="Example output: extent_enlarge.gif" loading="lazy"></a> <a href="extent_shrink.gif"><img src="extent_shrink.gif" alt="Example output: extent_shrink.gif" loading="lazy"></a> <a href="extent_wider.gif"><img src="extent_wider.gif" alt="Example output: extent_wider.gif" loading="lazy"></a> <a href="extent_taller.gif"><img src="extent_taller.gif" alt="Example output: extent_taller.gif" loading="lazy"></a></figure>
 <p>As you can see it will fill any new areas with the <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color of any new areas added to the image.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM version v6.3.2, <code><a href="https://imagemagick.org/command-line-options/#extent">-extent</a></code> just cleared the memory of any new areas to zero, or straight black. It did not fill the areas with <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color.</p>
-</aside>
-<p>Also after IM v6.3.2, <code><a href="https://imagemagick.org/command-line-options/#extent">-extent</a></code> will use the <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> to define where the areas added/removed are positioned relative to the original image.</p>
+<p><code><a href="https://imagemagick.org/command-line-options/#extent">-extent</a></code> will use the <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> to define where the areas added/removed are positioned relative to the original image.</p>
 <pre class="im-code"><code>magick rose: -gravity north  -extent 100x80 extent_north.gif
 magick rose: -gravity south  -extent 100x80 extent_south.gif
 magick rose: -gravity east   -extent 100x80 extent_east.gif
@@ -737,7 +728,7 @@ magick rose: -gravity center -extent  40x80  extent_center2.gif</code></pre>
 <h2 id="splice">Adding/Removing Rows, Columns and Edges</h2>
 
 <h3 id="splice-adding-rows-columns-and-edges">Splice, adding rows, columns and edges</h3>
-<p>The <code><a href="https://imagemagick.org/command-line-options/#splice">-splice</a></code> operator is new to IM version 6, see <a href="../misc/#splice">Splice, example of the creation of a new image operator</a>.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#splice">-splice</a></code> operator inserts space into the middle of an image, see <a href="../misc/#splice">Splice, example of the creation of a new image operator</a>.</p>
 <p>It basically provides the much needed ability to add a row, column of space into the middle or one edge of an image. The color for the space inserted comes from the <code><a href="https://imagemagick.org/command-line-options/#background">-background</a></code> color setting.</p>
 <pre class="im-code"><code>magick rose: -background blue  -splice 20x10+40+30  splice.gif
 magick rose: -background blue  -splice 20x0+40+0    splice_column.gif
@@ -759,7 +750,7 @@ magick rose: -gravity east \
 magick rose: -gravity southeast \
                -background blue  -splice 20x10  splice_botright.gif</code></pre>
 <figure class="im-figure"><a href="splice_top.gif"><img src="splice_top.gif" alt="Example output: splice_top.gif" loading="lazy"></a> <a href="splice_bottom.gif"><img src="splice_bottom.gif" alt="Example output: splice_bottom.gif" loading="lazy"></a> <a href="splice_left.gif"><img src="splice_left.gif" alt="Example output: splice_left.gif" loading="lazy"></a> <a href="splice_right.gif"><img src="splice_right.gif" alt="Example output: splice_right.gif" loading="lazy"></a> <a href="splice_botright.gif"><img src="splice_botright.gif" alt="Example output: splice_botright.gif" loading="lazy"></a></figure>
-<p>One of the most common uses of splice is to add space in which to draw a label. (See <a href="../annotating/#labeling">Labeling Images</a>)</p>
+<p>One of the most common uses of splice is to add space in which to draw a label. (See <a href="../annotating/#anno_below">Labeling Images</a>)</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick rose: -gravity South  -background LimeGreen  -splice 0x15 \
@@ -795,15 +786,15 @@ magick frame_red.gif  -crop +0-10 +repage  crop_edge_bottom.gif</code></pre>
 
 <h3 id="crop_aspect">Crop to a Given Aspect Ratio</h3>
 <p>You can crop images to fit a specific aspect ratio, but it is tricky and uses some DIY mathematical techniques. For example you can write a script to do the calculations and then do the <a href="#crop">Crop</a>.</p>
-<p>Or in IM v6 you can so calculations with the <a href="../distorts/#distort_viewport">Distort Viewport</a>, to extract the desired part of the image during a <a href="../distorts/#distort_noop">No-Op Distortion</a>, as described in <a href="../distorts/#centered_square">Centered Square Crop</a>.</p>
+<p>Or you can do the calculations with the <a href="../distorts/#distort_viewport">Distort Viewport</a>, to extract the desired part of the image during a <a href="../distorts/#distort_noop">No-Op Distortion</a>, as described in <a href="../distorts/#centered_square">Centered Square Crop</a>.</p>
 <p>However in ImageMagick version 7, you can now do mathematical calculations directly in commands like <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> and <code><a href="https://imagemagick.org/command-line-options/#extent">-extent</a></code>, thus by-passing the need miss-use <code><a href="https://imagemagick.org/command-line-options/#distort">-distort</a></code>.</p>
 <p>This is discussed in detail in the IM Developers Forum <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?t=33448">Crop to Aspect Ratio</a>.</p>
 
 <h2 id="trim">Trim, the 'Auto-Crop' Operator</h2>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#trim">-trim</a></code> operator is a very close relation to the highly versatile <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> operator discussed <a href="#crop">above</a>. However instead of supplying an argument, this operator attempts to remove any borders or edges of an image which did does not change in color or transparency. In other words it removes the 'boring' bits surrounding an image.</p>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Note that in ImageMagick version 5 and before, an auto-crop operation was achieved by using a <code>0x0</code> argument to the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> operator. This is no longer the case, as 'zero' size arguments in crop now denote 'infinite' or 'to the limit of the image size'.</p>
-<p>As such a <code>0x0</code> argument to crop now effectively means to crop the image into tiles, the size of the original image canvas. In other words, with IM v6, the result will be the same as the original image, or a 'no-op'.</p>
+
+<p>Note that a <code>0x0</code> argument to crop effectively means to crop the image into tiles, the size of the original image canvas. In other words, the result will be the same as the original image, or a 'no-op'.</p>
 </aside>
 <p>For example, here we take the IM logo, which we resize, and 'trim' or 'auto-crop' all the surrounding extra space in the logo.</p>
 <div class="im-example">
@@ -871,6 +862,9 @@ magick stripes.gif  -trim +repage   stripes_trimmed.gif</code></pre>
 
 <h3 id="trimming-just-one-side-of-an-image">Trimming Just One Side of an Image</h3>
 <p class="text-center">As you saw above "<code><a href="https://imagemagick.org/command-line-options/#trim">-trim</a></code>" will trim as many sides as it can. Even going so far as removing two different colors from different sides (or if very carefully arranged, four colours could have been removed). This makes it a little more difficult when you want to restrict the trimming to just one side.</p>
+<p class="text-center">The simplest solution is the define <code>trim:edges</code>, which takes a comma separated list of the edges you want to trim: <code>north</code>, <code>east</code>, <code>south</code>, and <code>west</code>. For example, to trim just the left side:</p>
+<pre class="im-code"><code>magick border.gif  -define trim:edges=west  -trim +repage  trim_west.gif</code></pre>
+<p class="text-center">The following technique does the same thing without that define. It is still useful to know, as you can apply the idea of protecting part of an image to other operators.</p>
 <p class="text-center">To guarantee that we only trim one side we need to add some color stripes to the other side to protect the other three sides.</p>
 <p class="text-center">Here is the process step-by-step for trimming just the 'left' or 'west' side of the 'border' image we created previously. I used much thicker stripes than is necessary so you can see them better in this example. Normally a single pixel width is all that is needed.</p>
 <pre class="im-code"><code>magick border.gif  -gravity East \
@@ -982,7 +976,7 @@ magick trim_oneside.gif  -gravity East -chop 5x0  trim_west.gif</code></pre>
 <figure class="im-output"><a href="noisy_trimmed_3.jpg"><img src="noisy_trimmed_3.jpg" alt="Example output: noisy_trimmed_3.jpg" loading="lazy"></a></figure>
 </div>
 <p class="text-center">If the calculated bounds expands beyond the original image, the <a href="#crop">crop operator</a> will automatically limit it to the image bounds.</p>
-<p class="text-center">In IMv7 (using the "<code>magick</code>" command) you can do it all in one command, saving the calculated trim size in a setting for later use.</p>
+<p class="text-center">You can do it all in one command, saving the calculated trim size in a setting for later use.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick noisy.jpg \

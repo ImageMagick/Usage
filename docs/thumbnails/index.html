@@ -36,7 +36,7 @@ sample: |
 </li>
 </ul>
 <p>The first scheme can use <code>magick mogrify</code> to generate all your thumbnails, without destroying the original image, by using a <code><a href="https://imagemagick.org/command-line-options/#format">-format</a></code> setting to specify the output image format.</p>
-<p>As of IM v3.2.0, the second scheme is now also possible to do with <code>magick mogrify</code> thanks to the addition of a special <code><a href="https://imagemagick.org/command-line-options/#path">-path</a></code> setting that specifies a different directory in which to save the modified images.</p>
+<p>The second scheme is also possible with <code>magick mogrify</code>, by using the special <code><a href="https://imagemagick.org/command-line-options/#path">-path</a></code> setting that specifies a different directory in which to save the modified images.</p>
 <p>For example, this converts JPG images into GIF thumbnails in a <code>thumbs</code> sub-directory that was just created.</p>
 <pre class="im-code"><code>mkdir thumbs
 magick mogrify  -format gif -path thumbs -thumbnail 100x100 *.jpg</code></pre>
@@ -58,7 +58,7 @@ magick mogrify  -format gif -path thumbs -thumbnail 100x100 *.jpg</code></pre>
 <p>What is a problem is that the format only has Boolean (on/off) transparency, which makes for horrible looking borders on shaped images. The solutions to that is to design the thumbnail to only use Boolean transparency, or arrange it so it can only be used on a specific background color. For details see the examples on <a href="../formats/#bgnd">GIFs on a background color or pattern</a>.</p>
 </li>
 <li>
-<p><strong>PNG</strong> is the modern ideal format for thumbnails. It has a good compression, and internal format styles. It is non-lossy, and can display all colors, and these days it is understood by almost all browsers, (though for Microsoft Internet Explorer, before v7, needs some java scripting added to web pages).</p>
+<p><strong>PNG</strong> is the modern ideal format for thumbnails. It has a good compression, and internal format styles. It is non-lossy, and can display all colors, and all browsers understand it.</p>
 <p>More importantly this format understands semi-transparent color, making shadows and edges sharp and clear, or faded and blurry as you wish. This format however does not do animations, though the related MNG format does. Very few browsers seem to support that format however.</p>
 <p>For thumbnails you can reduce the size of the final image by reducing the depth and number of colors, as well as setting a higher <code>bzip</code> compression quality (first digit in <code><a href="https://imagemagick.org/command-line-options/#quality">-quality</a></code>) for your final thumbnail image.</p>
 <p>For example, the following is suggested for small PNG thumbnails that do not involve transparency.</p>
@@ -72,7 +72,7 @@ magick mogrify  -format gif -path thumbs -thumbnail 100x100 *.jpg</code></pre>
 <p class="text-center"><strong>Do <em>not</em> use JPEG, PNG8, or GIF for intermediate working images!<br> Better to use PNG or MIFF.</strong></p>
 
 <h3 id="profiles">Profiles, Stripping, and JPEG Handling</h3>
-<p>Many images from digital cameras, scanning software, and some paint programs (Photoshop is notorious for this), save extra information about the image in the form of <strong>profiles</strong>. This includes image formats such as JPEG, PNG, TIFF and as of IM v6.2.4-1 GIF. Of course the IM specific format, MIFF also does this. (See <a href="../formats/#profiles">Image Profiles</a> for more detailed information).</p>
+<p>Many images from digital cameras, scanning software, and some paint programs (Photoshop is notorious for this), save extra information about the image in the form of <strong>profiles</strong>. This includes image formats such as JPEG, PNG, TIFF and GIF. Of course the IM specific format, MIFF also does this. (See <a href="../formats/#profiles">Image Profiles</a> for more detailed information).</p>
 <p>These profiles can be up to 60 Kb in size, so can make a big difference to your file size, and by default IM will preserve this profile information. Thumbnails have no need for this data and often not even the main image needs it.</p>
 <p>You can also remove the profiles from your images with the IM commands:</p>
 <pre class="im-code"><code>magick input.jpg  -strip output.jpg
@@ -86,17 +86,13 @@ magick mogrify -strip  *.jpg</code></pre>
 
 magick mogrify -path thumbs -format gif -define jpeg:size=240x180 -thumbnail 120x90 '*.jpg'</code></pre>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.5.4-7 the <code><a href="https://imagemagick.org/command-line-options/#thumbnail">-thumbnail</a></code> would strip <em>all</em> profiles from the image, including the ICC color profiles. From this version onward the color profiles will be preserved. If the color profile is not wanted then <code><a href="https://imagemagick.org/command-line-options/#strip">-strip</a></code> all profiles.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#thumbnail">-thumbnail</a></code> operator strips image meta-data, but keeps the color profile. If you do not want it, <code><a href="https://imagemagick.org/command-line-options/#strip">-strip</a></code> all profiles.</p>
 </aside>
 <p>The <code><a href="../basics/#mogrify">magick mogrify</a></code> will of course generate thumbnails for a whole directory of JPEG images, but be careful it does not overwrite any thumbnails you want to keep. For a number of other non-IM methods for looping over a large number of images see the example section for <a href="../basics/#mogrify_not">Batch Processing - Without using Mogrify</a>.</p>
 <p>For very large images the <code><a href="https://imagemagick.org/command-line-options/#thumbnail">-thumbnail</a></code> resize operator goes further and first scales the image down to 5 times the final thumbnail size, before doing the actual resize operation. This speeds up the thumbnail generation further.</p>
 <p>However for thumbnailing JPEG images, an even better method of limiting the initial image size can be used, by just not reading the whole image into memory in the first place.</p>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#define">-define</a> jpeg:size=</code> setting (as shown in the above example) is a special hint to the JPEG image library to reduce the amount of data that is read in from very big JPEG images. See <a href="../formats/#jpg_read">Reading JPEG Files</a>.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.5.6-0 this coder setting was extracted from the <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> setting. This caused problems when users used <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> for image creation but then had JPEG reading produce unexpected results. As such this was changed to be a special coder setting instead.</p>
-<p>In older versions of IM you may need to reset the setting using "<code><a href="https://imagemagick.org/command-line-options/#size">+size</a></code> before reading JPEG images, because of this 'dual' role.</p>
-</aside>
-<p>From IM version 6.2.6-2, a new <a href="../files/#read_mods">Read Image Modifier</a> was added, which lets you resize the input image immediately after it is read in. This option will work with <em>any</em> image format, not just JPEG images. It is however no substitute for using a <code><a href="https://imagemagick.org/command-line-options/#define">-define</a> jpeg:size=</code> setting for JPEG images.</p>
+<p>There is also a <a href="../files/#read_mods">Read Image Modifier</a>, which lets you resize the input image immediately after it is read in. This option will work with <em>any</em> image format, not just JPEG images. It is however no substitute for using a <code><a href="https://imagemagick.org/command-line-options/#define">-define</a> jpeg:size=</code> setting for JPEG images.</p>
 <p>As such the recommended way of resizing <em>any</em> input image format is now:</p>
 <pre class="im-code"><code>magick -define jpeg:size=240x180 input.img'[120x90]' \
         -strip  output_thumbnail.gif</code></pre>
@@ -148,7 +144,7 @@ magick mogrify -path thumbs -format gif -define jpeg:size=240x180 -thumbnail 120
 <h3 id="pad">Pad Out the Thumbnail</h3>
 <p>The next most common request is to generate thumbnails that fill out the image with borders of a specific color (usually <code>black</code>, or <code>transparent</code> but for these examples I will use <code>skyblue</code>) so the thumbnail is exactly the size you wanted.</p>
 <p>For example: An image which is 400x300 pixels shrunk to fit a 100x100 pixel box will normally (with the above) have a size of 100x75 pixels. We want to add some padding borders to the top and bottom of the image (and to the sides to be sure) to make the final thumbnail image always 100x100 pixels in size.</p>
-<p>There are a number of ways to do this, and as of IM v6.3.2 the best way is using the <a href="../crop/#extent">Extent Operator</a>.</p>
+<p>There are a number of ways to do this, and the best way is using the <a href="../crop/#extent">Extent Operator</a>.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -define jpeg:size=200x200 hatching_orig.jpg -thumbnail '100x100&gt;' \
@@ -156,7 +152,7 @@ magick mogrify -path thumbs -format gif -define jpeg:size=240x180 -thumbnail 120
 </div>
 <figure class="im-output"><a href="pad_extent.gif"><img src="pad_extent.gif" width="100" height="100" alt="Example output: pad_extent.gif" loading="lazy"></a></figure>
 </div>
-<p>As of IM version 6.2.5, you can also use a <a href="../crop/#crop_viewport">Viewport Crop</a>, and flatten the result onto a background color.</p>
+<p>You can also use a <a href="../crop/#crop_viewport">Viewport Crop</a>, and flatten the result onto a background color.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -define jpeg:size=200x200 hatching_orig.jpg -thumbnail '100x100&gt;' \
@@ -174,13 +170,13 @@ magick mogrify -path thumbs -format gif -define jpeg:size=240x180 -thumbnail 120
 </div>
 <figure class="im-output"><a href="pad_compose.gif"><img src="pad_compose.gif" width="128" height="128" alt="Example output: pad_compose.gif" loading="lazy"></a></figure>
 </div>
-<p>This method is probably the best method to use with older versions of IM (such as IM v5), though the <code><a href="https://imagemagick.org/command-line-options/#composite">-composite</a></code> operation will need to be done by the separate <code><a href="../basics/#composite">composite</a></code> command, rather than the above single command method.</p>
+<p>This method is more work, but it gives you full control over the background image.</p>
 <p>However an image processing point of view all the above are actually doing the same thing.</p>
 
 <h3 id="cut">Cut the Thumbnail to Fit</h3>
 <p>An alternative, is rather than pad out the image to fit the specific thumbnail size we want, is to instead cut off the parts of the image that does not fit the final size.</p>
 <p>Of course this means you actually lose some parts of the original image, particularly the edges of the image, but the result is an enlarged thumbnail of the center part of the image. This is usually (but not always) the main subject of the image, so it is a practical method of thumbnail creation.</p>
-<p>As of IM v6.3.8-3 the special resize option flag <code>^</code> was added to make this easier. We just resize using this flag then crop off the parts of the image that overflows the desired size.</p>
+<p>The special resize option flag <code>^</code> makes this easier. We just resize using this flag then crop off the parts of the image that overflows the desired size.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -define jpeg:size=200x200 hatching_orig.jpg  -thumbnail 100x100^ \
@@ -190,9 +186,6 @@ magick mogrify -path thumbs -format gif -define jpeg:size=240x180 -thumbnail 120
 </div>
 <p>As you can see the thumbnail of the image is much larger and more detailed, but at a cost of cutting off the sides off the original image.</p>
 <p>For more information on this option see <a href="../resize/#fill">Resize to Fill Given Area</a>.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.3.8-3 when this special flag was added, you would have needed some very complex trickiness to achieve the same result. See <a href="../resize/#space_fill">Resizing to Fill a Given Space</a> for details.</p>
-</aside>
 
 <h3 id="areafit">Area Fit Thumbnail Size</h3>
 <p>The last two methods will often make an image very small with a lot of extra padding, or, it will cut off a lot of the image so as to completely fill the space. However by using a different resize flag, it is possible to get a thumbnail that is between these two extremes.</p>
@@ -270,7 +263,7 @@ magick mogrify -path thumbs -format gif -define jpeg:size=240x180 -thumbnail 120
 <figure class="im-output"><a href="square_internal_2.gif"><img src="square_internal_2.gif" width="90" height="90" alt="Example output: square_internal_2.gif" loading="lazy"></a></figure>
 </div>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>IMv7 will allow you to do the above mathematics directly as part of a crop or extent argument, which will prevent loss of image meta-data.</p>
+<p>You can also do the above mathematics directly in a crop or extent argument, which prevents the loss of image meta-data. For example, <code>-gravity center -crop '%[fx:min(w,h)]x%[fx:min(w,h)]+0+0' +repage</code>.</p>
 </aside>
 
 <h3 id="manual">Manual Cropping</h3>
@@ -312,7 +305,7 @@ magick mogrify -path thumbs -format gif -define jpeg:size=240x180 -thumbnail 120
 <p>For a quick example and starting point for generating such links look at the examples of using the <a href="../basics/#identify">identify command</a>.</p>
 
 <h3 id="favicon">FavIcon Web Page Link Thumbnail</h3>
-<p>The <code>favion.ico</code> icon often looked for by web browsers on the top level web page of a web site, for that whole site. That image is a special multi-resolution image format and can be created as follows.</p>
+<p>The <code>favicon.ico</code> icon often looked for by web browsers on the top level web page of a web site, for that whole site. That image is a special multi-resolution image format and can be created as follows.</p>
 <pre class="im-code"><code>magick image.png -alpha off -resize 256x256 \
         -define icon:auto-resize="256,128,96,64,48,32,16" \
         favicon.ico</code></pre>
@@ -326,13 +319,13 @@ magick mogrify -path thumbs -format gif -define jpeg:size=240x180 -thumbnail 120
         \( -clone 0 -resize 48x48 -extent 48x48 \) \
         \( -clone 0 -resize 64x64 -extent 64x64 \) \
         -delete 0 -alpha off -colors 256 favicon.ico</code></pre>
-<p>As mentioned only the <code>favion.ico</code> image found on the top level directory of a web site is generally used, however you can also specify the location of the link thumbnail image by adding the following HTML tag to the headers of your pages:</p>
+<p>As mentioned only the <code>favicon.ico</code> image found on the top level directory of a web site is generally used, however you can also specify the location of the link thumbnail image by adding the following HTML tag to the headers of your pages:</p>
 <pre class="im-code"><code>&lt;LINK REL="icon" HREF="/path/to/favicon.ico" type="image/x-icon"&gt;
 &lt;LINK REL="shortcut" HREF="/path/to/favicon.ico" type="image/x-icon"&gt;</code></pre>
 <p>The <code>/path/to/favicon.ico</code> can be an absolute or particle URL/URI to the location from which the browser should pick up the web pages thumbnail image. The use of <code>REL="shortcut"</code> is specific to Internet Explorer (before IE9), and not officially part of the HTML specification.</p>
 <p>It is possible to merge the two HTML tags together using <code>REL="shortcut icon"</code> however by keeping the tags separate you can make use of a non-ICO image file format (such as SVG) for non-IE browsers, such as Firefox.</p>
 <p>Remember if this HTML element is not used the <code>favicon.ico</code> file found on the top level directory of the web site is used instead (if present).</p>
-<p>The ICO image format is universally understood by all modern browsers. All except Internet Explorer also can use JPEG, PNG, and GIF image file formats, for the link thumbnail. A few like Firefox can even make use of animated GIFs or SVG image file formats. However as these latter formats cannot typically hold multiple images at different resolutions and color counts, it is probably better to stick with the ICO file format for the <code>favion.ico</code> image.</p>
+<p>The ICO image format is universally understood by all modern browsers. All except Internet Explorer also can use JPEG, PNG, and GIF image file formats, for the link thumbnail. A few like Firefox can even make use of animated GIFs or SVG image file formats. However as these latter formats cannot typically hold multiple images at different resolutions and color counts, it is probably better to stick with the ICO file format for the <code>favicon.ico</code> image.</p>
 
 <h2 id="non-im">Other Non-IM Techniques</h2>
 <p>The <code>XV</code> program I use for manual image processing also generates thumbnail images, in a sub-directory called <code>.xvpics</code>. The format of the images in this directory is the programs own special thumbnail format (ignoring the filename suffix in that directory). These thumbnails are limited to 80x60 pixels so are a little on the "small" size (unless you hack <code>xv</code> to use larger thumbnails — see link below).</p>
@@ -350,7 +343,7 @@ mv .xvpics/*.gif .        # move the new "gif" thumbnails to original dir</code>
 
 <h3 id="labels">Adding image labels</h3>
 <p>During your thumbnail creation you can also add labels either above, below or even on top of your thumbnail.</p>
-<p>This sort of image processing is however covered more thoroughly in <a href="../annotating/#labeling">Annotating Images with Labels</a>. Just remember to use the <code><a href="https://imagemagick.org/command-line-options/#thumbnail">-thumbnail</a></code> or <code><a href="https://imagemagick.org/command-line-options/#strip">-strip</a></code> rather than a <code><a href="https://imagemagick.org/command-line-options/#resize">-resize</a></code> in those examples.</p>
+<p>This sort of image processing is however covered more thoroughly in <a href="../annotating/#anno_below">Annotating Images with Labels</a>. Just remember to use the <code><a href="https://imagemagick.org/command-line-options/#thumbnail">-thumbnail</a></code> or <code><a href="https://imagemagick.org/command-line-options/#strip">-strip</a></code> rather than a <code><a href="https://imagemagick.org/command-line-options/#resize">-resize</a></code> in those examples.</p>
 <p>For example:</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -474,7 +467,7 @@ magick thumbnail.gif bubble_overlay.png \
 </div>
 <figure class="im-output"><a href="feathered.png"><img src="feathered.png" alt="Example output: feathered.png" loading="lazy"></a></figure>
 </div>
-<p>The maximum distance of the transparent area is controlled by the special <code>10\!</code>' distance scaling flag. This was only added in IM v6.6.1-6.</p>
+<p>The maximum distance of the transparent area is controlled by the special <code>10\!</code>' distance scaling flag.</p>
 <p>This has the added advantage of also working for shaped images, though a more complex initialization is needed to correctly preserve and anti-aliased pixels in the distance formula. See <a href="../morphology/#distance_feather">Feathering Shapes using Distance</a> for more details.</p>
 <p>The feathering here is a pure linear gradient, and can be further adjusted using <a href="../color_mods/#sigmoidal">Sigmoidal Non-linearity Contrast Operator</a> to give it a smoother more tapered look in a number of different ways.</p>
 <p>You can also <a href="../blur/#feathering">Feather Images using Blur</a>, using the same method of adding a transparent <a href="../misc/#virtual-pixel">Virtual Pixels</a> before blurring just the alpha channel. This generates a more softer feathering to the image, as well as noticeably rounded the corners of the image.</p>
@@ -502,7 +495,7 @@ magick thumbnail.gif bubble_overlay.png \
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick thumbnail.gif -alpha set -virtual-pixel transparent \
-        -channel A -radial-blur 0x45 +channel  radial_blur_edge.png</code></pre>
+        -channel A -rotational-blur 0x45 +channel  radial_blur_edge.png</code></pre>
 </div>
 <figure class="im-output"><a href="radial_blur_edge.png"><img src="radial_blur_edge.png" alt="Example output: radial_blur_edge.png" loading="lazy"></a></figure>
 </div>
@@ -511,7 +504,7 @@ magick thumbnail.gif bubble_overlay.png \
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick thumbnail.gif -alpha set -virtual-pixel transparent \
-        -channel A -radial-blur 0x100 +channel  radial_blur_vignette.png</code></pre>
+        -channel A -rotational-blur 0x100 +channel  radial_blur_vignette.png</code></pre>
 </div>
 <figure class="im-output"><a href="radial_blur_vignette.png"><img src="radial_blur_vignette.png" alt="Example output: radial_blur_vignette.png" loading="lazy"></a></figure>
 </div>
@@ -562,9 +555,6 @@ magick thumbnail.gif bubble_overlay.png \
 <figure class="im-output"><a href="rounded_corners_red.png"><img src="rounded_corners_red.png" alt="Example output: rounded_corners_red.png" loading="lazy"></a></figure>
 </div>
 <p>Unfortunately this method cannot be used to simply 'erase' the image corners to transparency, due to an interaction with a 'background canvas' of the <a href="../layers/#flatten">Flatten Operation</a>, a future layering operator may solve this.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The last example will fail for versions of IM before v6.6.6-5 due to both the <code><a href="https://imagemagick.org/command-line-options/#flip">-flip</a></code> and the <code><a href="https://imagemagick.org/command-line-options/#flop">-flop</a></code> operators not handling the virtual canvas offset correctly.</p>
-</aside>
 <p>Using a <a href="../distorts/#polar_tricks">Polar Cycle Trick</a> we can generate a perfect anti-aliased circle mask for any sized thumbnail. Of course we will only use the distorted image as a mask for the original image, so as to get the best result.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -661,7 +651,7 @@ magick thumbnail.gif bubble_overlay.png \
 </div>
 <figure class="im-output"><a href="poloroid.png"><img src="poloroid.png" alt="Example output: poloroid.png" loading="lazy"></a></figure>
 </div>
-<p>A more complex version of the above was added to IM v6.3.1-6 as a <code><a href="https://imagemagick.org/command-line-options/#polaroid">-polaroid</a></code> transformation operator. For example:</p>
+<p>A more complex version of the above is available as a <code><a href="https://imagemagick.org/command-line-options/#polaroid">-polaroid</a></code> transformation operator. For example:</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick thumbnail.gif -bordercolor snow -background black +polaroid \
@@ -992,7 +982,7 @@ magick thumbnail.gif bubble_overlay.png \
 <p>The IM <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> operator comes with a <code>roundrectangle</code> method that can be used to provide an interesting frame around the image. However you need to size the dimensions of this draw method to match the image. IM does provide methods to extract and even do mathematical calculations based on the image size.</p>
 <p>The coordinates at which to locate the rectangle is for the exact 'center' of the stroke-width used to define the rectangle (it can be a floating point value). Also it is given in terms of 'pixel coordinates' (see <a href="../distorts/#control_coordinates">Pixel vs Image coordinates</a>), which means that a value of 1,1 refers to the second pixel form the top and left edges, but more importantly it refers to the 'center' of the pixel which is in reality 1.5 units from the real top and left edges.</p>
 <p>Now we will use a stoke width (SW) of 3, that makes the image 3 pixels larger on all sides. It then means the rectangle will be positioned <code>SW/2 - 0.5</code> or 1.0 pixels from the top left, and <code>ImageSize + SW*1.5 - 0.5</code> or Image size + 4 pixels at the bottom right.</p>
-<p>Here we use IM itself to do these calculations, generating the exact draw command that are need using fancy <a href="../transform/#fx_escapes">FX escapes</a>. This is saved as a <a href="../draw/#mvg_file">Magick Vector Graphics File</a> that can be directly used by draw in later commands.</p>
+<p>Here we use IM itself to do these calculations, generating the exact draw command that are need using fancy <a href="../transform/#fx_escapes">FX escapes</a>. This is saved as a <a href="../draw/#mvg">Magick Vector Graphics File</a> that can be directly used by draw in later commands.</p>
 <pre class="im-code"><code>magick thumbnail.gif \
         -format 'roundrectangle 1,1 %[fx:w+4],%[fx:h+4] 15,15'\
         info: &gt; rounded_corner.mvg</code></pre>
@@ -1009,7 +999,7 @@ magick thumbnail.gif -border 3 -alpha transparent \
         -draw "@rounded_corner.mvg"    rounded_corner_overlay.png</code></pre>
 <figure class="im-figure"><a href="rounded_corner_mask.png"><img src="rounded_corner_mask.png" alt="Text output: rounded_corner_mask.png" loading="lazy"></a> <a href="rounded_corner_overlay.png"><img src="rounded_corner_overlay.png" alt="Text output: rounded_corner_overlay.png" loading="lazy"></a></figure>
 <p>And there we have the overlay border image, and transparency mask image, we need for the double masking technique. Note that the masks are for an image that is stroke width larger than the original image, and that the erasing shape mask (in white) does not cover the whole of the enlarged area, as there is a 1 pixel gap all around it.</p>
-<p>So let's apply it using the <a href="#double">Double Masking</a> technique:</p>
+<p>So let's apply it using the <a href="#masking-images-with-distortions">Double Masking</a> technique:</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick thumbnail.gif -alpha set -bordercolor none -border 3  \
@@ -1403,9 +1393,6 @@ magick thumbnail.gif -alpha set -gravity center -extent 90x90 \
 <figure class="im-output"><a href="frame_gold.png"><img src="frame_gold.png" width="170" height="140" alt="Example output: frame_gold.png" loading="lazy"></a></figure>
 </div>
 <p>As you can see we still have a problem, it looks very artificial in the top left and bottom right corner, due to a diagonal mirror effect that results from the tiling. To fix this we need to add a randomised <code><a href="https://imagemagick.org/command-line-options/#tile-offset">-tile-offset</a></code>, so as to remove this mirror effect.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p><a href="../canvas/#tile-offset">Tile Offset</a> setting was broken before IM version 6.3.9-9 in that the 'X' offset was being used for both 'X' and 'Y' offset values (the given 'Y' value was ignored). This means that the above example will probably incorrectly tile the bottom and right edges, in older releases of IM.</p>
-</aside>
 <p><strong>Scripted Version</strong></p>
 <p><strong>This needs to be rewritten using the last example as template</strong></p>
 <p>You can of course do all the above in a single command. However let's do it in a scripted way. This version uses some in-line code to generate appropriate edging images from the base images provided using <a href="../warping/#rect_rotates">Simple Distorts</a> and some randomized <a href="../warping/#roll">Image Rolls</a> to improve the overall look of the tiled image. These can be adjusted depending on the type of edge framing image that was provided.</p>
@@ -1434,8 +1421,8 @@ btm="( $btm -roll +$(($RANDOM % $length))+0 )"
 # Frame the image in a single IM command....
 magick -page +$width+$width  $image  +page -alpha set \
   \( +clone -compose Dst -bordercolor none -frame ${width}x$width+$width \
-     -fill none -draw "matte 0,0 replace" \
-        -flip   -draw "matte 0,0 replace"   -flip \) \
+     -fill none -draw "alpha 0,0 replace" \
+        -flip   -draw "alpha 0,0 replace"   -flip \) \
   \( $top $btm -append -background none -splice 0x${image_h}+0+$width \
      -write mpr:horz +delete -size $new_size tile:mpr:horz +size \
      -clone 1  -compose DstOut -composite \) \

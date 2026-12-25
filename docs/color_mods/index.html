@@ -22,7 +22,7 @@ sample: |
 <pre class="im-code"><code>magick test.png  -colorspace Gray   gray_colorspace.png</code></pre>
 <figure class="im-figure"><a href="../images/test.png"><img src="../images/test.png" width="150" height="100" alt="Example output: test.png" loading="lazy"></a> <span class="im-op">→</span> <a href="gray_colorspace.png"><img src="gray_colorspace.png" width="150" height="100" alt="Example output: gray_colorspace.png" loading="lazy"></a></figure>
 <p>Note how the blue is much darker than the red, due to the weighting to match the intensity as it seems to appear to the human eye. That is, <code>red</code> is quite a bright color compared to <code>blue</code> which looks darker.</p>
-<p>This is equivalent to the use of the <code>rec709luma</code> conversion formula with the dedicated <code><a href="https://imagemagick.org/command-line-options/#grayscale">-grayscale</a></code> operator (Added IM v6.8.3-10).</p>
+<p>This is equivalent to the use of the <code>rec709luma</code> conversion formula with the dedicated <code><a href="https://imagemagick.org/command-line-options/#grayscale">-grayscale</a></code> operator.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick test.png  -grayscale rec709luma  gray_grayscale.png</code></pre>
@@ -123,10 +123,10 @@ color channels) that is used by the HSB colorspace. <pbreak></pbreak>
 <figure class="im-output"><a href="gray_average.png"><img src="gray_average.png" width="150" height="100" alt="Example output: gray_average.png" loading="lazy"></a></figure>
 </div>
 <p>However as you can see, I did not attempt to preserve the alpha channel of the resulting image.</p>
-<p>Another fast alternative is to use the <code><a href="https://imagemagick.org/command-line-options/#recolor">-recolor</a></code> color matrix operator, which will let you specify the weighting of the three color channels.</p>
+<p>Another fast alternative is to use the <code><a href="https://imagemagick.org/command-line-options/#color-matrix">-color-matrix</a></code> color matrix operator, which will let you specify the weighting of the three color channels.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick test.png -recolor '.2 .5 .3
+<pre class="im-code"><code>magick test.png -color-matrix '.2 .5 .3
                            .2 .5 .3
                            .2 .5 .3'   gray_recolor.png</code></pre>
 </div>
@@ -143,9 +143,6 @@ color channels) that is used by the HSB colorspace. <pbreak></pbreak>
 </div>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>The <code><a href="https://imagemagick.org/command-line-options/#type">-type</a></code> setting is generally only used as a guide when an image is being read or written to a file. As such its action is delayed to the final write of the image. Its effect is also highly dependent on the capabilities of the image file format involved and is used to override ImageMagick's normal determination during that process. See the <a href="../basics/#type">Type</a> examples for more information.</p>
-</aside>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.3.5-9 the above will have removed any transparency in the written image (equivalent of a <code><a href="https://imagemagick.org/command-line-options/#type">-type</a> Grayscale</code>) due to a bug. This was fixed as soon as I noted the problem and reported it. (There is a lesson here :-)</p>
 </aside>
 <p>A much more interesting technique is to extract a variety of different meanings of brightness by extracting the appropriate <a href="../color_basics/#channels">Color Channel</a> from various <a href="../color_basics/#colorspace">Colorspace</a> representations of the image. Examples see <a href="../color_basics/">Grayscale Channels from Colorspace Representations</a>.</p>
 
@@ -220,7 +217,7 @@ magick rose: -level 25%,100%  rose_level_dark.gif</code></pre>
 </div>
 <figure class="im-output"><a href="rose_decontrast.gif"><img src="rose_decontrast.gif" width="70" height="46" alt="Example output: rose_decontrast.gif" loading="lazy"></a></figure>
 </div>
-<p>This method of de-contrasting an image however is very inaccurate and not recommended, unless you have an IM older than version 6.4.2 where you don't have access to the new <a href="#level_plus">Reversed Level Operator</a>.</p>
+<p>This method of de-contrasting an image however is very inaccurate and not recommended. Use the <a href="#level_plus">Reversed Level Operator</a> instead.</p>
 <!-- <CODE EXECUTE>
   im_graph '-level 100%,0' gp_level_neg.gif
 </CODE> -->
@@ -248,11 +245,11 @@ magick rose: -level 25%,100%  rose_level_dark.gif</code></pre>
 <p>Note you can also use the <a href="../transform/#evaluate">Evaluate and Function Operators</a> for a more direct mathematical modification of the color values, to achieve the same results for -level both + and - forms).</p>
 </aside>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Be warned that the <code><a href="https://imagemagick.org/command-line-options/#level">-level</a></code> operator treats the transparency channel as 'matte' values. As such 100% is fully transparent and 0% is opaque. Please take this into account when using <code><a href="https://imagemagick.org/command-line-options/#level">-level</a></code> with a blurred shape image. This is most typically done after blurring an 'shape' image, to expand and stretch the results. For examples of this see <a href="../thumbnails/#soft_edges">Soft Edges</a>, and <a href="../blur/#shadow_outline">Shadow Outlines</a>.</p>
+<p>When you apply <code><a href="https://imagemagick.org/command-line-options/#level">-level</a></code> to the alpha channel, 0% is fully transparent and 100% is opaque. This is the reverse of ImageMagick version 6, so older commands need their values swapped. Please take this into account when using <code><a href="https://imagemagick.org/command-line-options/#level">-level</a></code> with a blurred shape image. This is most typically done after blurring an 'shape' image, to expand and stretch the results. For examples of this see <a href="../thumbnails/#soft_edges">Soft Edges</a>, and <a href="../blur/#shadow_outline">Shadow Outlines</a>.</p>
 </aside>
 
 <h3 id="level_plus">Reversed Level Adjustments — Decontrasting Images</h3>
-<p>As of IM version 6.4.2 the <a href="#level">Level Operator</a> was expanded to provide a 'reversed' form <code><a href="https://imagemagick.org/command-line-options/#level">+level</a></code> (note the 'plus'). Alternatively you can use the original <code><a href="https://imagemagick.org/command-line-options/#level">-level</a></code> form of the operator but add a <code>!</code> to the level argument given (for older API interfaces).</p>
+<p>The <a href="#level">Level Operator</a> also provides a 'reversed' form <code><a href="https://imagemagick.org/command-line-options/#level">+level</a></code> (note the 'plus'). Alternatively you can use the original <code><a href="https://imagemagick.org/command-line-options/#level">-level</a></code> form of the operator but add a <code>!</code> to the level argument given (for older API interfaces).</p>
 <p>The arguments for this variant is exactly the same, but instead of stretching the values so as to map the 'black_point' and 'white_point' to 'black' and 'white', it maps 'black' and 'white' to the given points. In other words <code><a href="https://imagemagick.org/command-line-options/#level">+level</a></code> is the exact reverse of <code><a href="https://imagemagick.org/command-line-options/#level">-level</a></code>.</p>
 <p>For example, here we map 'black' to a 25% gray, and white to 75% gray, effectively de-contrasting the image in a very exact way, using the two methods of specifying the 'reversed' form.</p>
 <!-- <CODE EXECUTE>
@@ -322,7 +319,7 @@ magick rose: -level 0%,100%,0.5   rose_level_gamma_dark.gif</code></pre>
 <p>One of the less obvious uses of <code><a href="https://imagemagick.org/command-line-options/#gamma">-gamma</a></code> is to zero out specific image channels (see <a href="../color_basics/#zeroing">Zeroing Color Channels</a>). Or color an image completely 'black', 'white' or some other primary color (see <a href="../canvas/#color_misc">Primary Colored Canvases</a>).</p>
 
 <h3 id="level-colors">Level Adjustment by Color</h3>
-<p>The <code><a href="https://imagemagick.org/command-line-options/#level-colors">-level-colors</a></code> operator was added to IM v6.2.4-1. Essentially, it is exactly the same as the <a href="#level">Level Operator</a> we discussed above, but with the value for each channel specified as a color value.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#level-colors">-level-colors</a></code> operator maps the black and white points of an image to two given colors. Essentially, it is exactly the same as the <a href="#level">Level Operator</a> we discussed above, but with the value for each channel specified as a color value.</p>
 <p>That is, the <code><a href="https://imagemagick.org/command-line-options/#level-colors">-level-colors</a></code> option will map the given colors to 'black' and 'white' and stretching all the other colors between them linearly. This effectively removes the range of colors given from the image.</p>
 <p>And while this works, it is not particularly useful, as it is prone to fail for colors that have common values in some channel. For example, the colors <code>DodgerBlue</code> and <code>White</code> have the same color values in the blue channel. As such, <code>-level-colors DodgerBlue,White</code> may not always convert those colors to black and white.</p>
 <p>The better technique in that case is to extract a greyscale image of the channel with the highest differences (such as red) and level or normalize that channel.</p>
@@ -356,7 +353,7 @@ magick test.png  +level-colors Firebrick,    levelc_firebrick.png</code></pre>
 <figure class="im-output"><a href="levelc_blue.png"><img src="levelc_blue.png" width="150" height="100" alt="Example output: levelc_blue.png" loading="lazy"></a></figure>
 </div>
 <p>This is an identical result to using <code>-fill DodgerBlue -colorize 100%</code> to <a href="#colorize">Colorize Images</a> (see below).</p>
-<p>If you want to set the images transparency setting as well you will need to set <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> to include the transparency channel, OR set the <a href="../basics/#alpha">Alpha Channel</a> to fully-opaque, using either <code>-alpha opaque</code> or <code>-alpha off</code>.</p>
+<p>If you want to set the images transparency setting as well you will need to set <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> to include the transparency channel, OR set the <a href="../masking/#alpha">Alpha Channel</a> to fully-opaque, using either <code>-alpha opaque</code> or <code>-alpha off</code>.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick test.png -channel ALL +level-colors dodgerblue levelc_blue2.png</code></pre>
@@ -407,7 +404,7 @@ magick rose: +level-colors 'rgb(102,75,25)',lemonchiffon  levelc_tan.gif</code><
 <pre class="im-code"><code>magick test.png  -fx '(1/(1+exp(10*(.5-u)))-0.006693)*1.013567' \
             sigmoidal.png</code></pre>
 <figure class="im-figure"><a href="../images/test.png"><img src="../images/test.png" width="150" height="100" alt="Example output: test.png" loading="lazy"></a> <span class="im-op">→</span> <img src="gp_sigmoidal.gif" alt="IM Graph: gp_sigmoidal.gif" loading="lazy"> <span class="im-op">→</span> <a href="sigmoidal.png"><img src="sigmoidal.png" width="150" height="100" alt="Example output: sigmoidal.png" loading="lazy"></a></figure>
-<p>Lucky for us IM v6.2.1 had this complex function built in as a new operator <code><a href="https://imagemagick.org/command-line-options/#sigmoidal-contrast">-sigmoidal-contrast</a></code>, allowing a much simpler application.</p>
+<p>Luckily for us IM has this complex function built in as the operator <code><a href="https://imagemagick.org/command-line-options/#sigmoidal-contrast">-sigmoidal-contrast</a></code>, allowing a much simpler application.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick test.png  -sigmoidal-contrast 10,50% test_sigmoidal.png</code></pre>
@@ -440,7 +437,9 @@ magick rose: +level-colors 'rgb(102,75,25)',lemonchiffon  levelc_tan.gif</code><
 <span id="black-threshold" class="im-anchor"></span>
 <span id="white-threshold" class="im-anchor"></span>
 <pre class="im-code"><code>   -contrast  and   +contrast
-         Rather useless minor contrast adjustment operator
+         Rather useless minor contrast adjustment operator.
+         Deprecated in ImageMagick 7, which gives a warning. Use -level,
+         -sigmoidal-contrast, or -brightness-contrast instead.
 
 -threshold
    Threshold the image, any value less than or equal to the given value is
@@ -545,7 +544,7 @@ magick gray_range.jpg  -normalize  normalize_gray.jpg</code></pre>
 <p>This means if highest and lowest color values are very close together, <code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code> will fail, and no action will be taken.</p>
 <p>If you really want to expand the exact brightest and darkest color values to their extremes use <code><a href="https://imagemagick.org/command-line-options/#auto-level">-auto-level</a></code> instead.</p>
 </aside>
-<p>Up until IM version 6.2.5-5, <code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code> worked purely as a grayscale operator. That is, each of the red, green, blue, and alpha channels were expanded independently of each other according to the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting. As of IM version 6.2.5-5, if only the default <code><a href="https://imagemagick.org/command-line-options/#channel">+channel</a></code> setting is given, then <code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code> will tie together all the color channels, and normalizes them all by the same amount. This ensures that pixel colors within the image are not shifted. However, it also means that you may not get a pure white or black color pixel.</p>
+<p><code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code> works according to the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting. If you select specific channels, each one is expanded independently of the others. If only the default <code><a href="https://imagemagick.org/command-line-options/#channel">+channel</a></code> setting is given, then <code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code> will tie together all the color channels, and normalizes them all by the same amount. This ensures that pixel colors within the image are not shifted. However, it also means that you may not get a pure white or black color pixel.</p>
 <p>For example, here we added some extra colors (a blue to navy gradient) to our normalization test image.</p>
 <pre class="im-code"><code>magick -size 100x100 gradient:gray70-gray30 \
         -size  50x100 gradient:blue-navy  +append  color_range.jpg
@@ -556,14 +555,14 @@ magick color_range.jpg -normalize  normalize.jpg</code></pre>
     "ASSERTION FAILURE: Normalize channels were not tied together."
 </CODE> -->
 <p>As you can see from the last example, for color images <code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code> maximized all the channels together so one channel has a zero value, and another channel has a maximum value. That is, no black pixels were generated, as all the added blue colors already contain 'zero' values in the 'red' and 'green' channels. As such the lower bounds of the image did not expand.</p>
-<p>If you want the old <code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code> behaviour (before IM v6.2.5-5), you will need to specify any non-default <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting. For images that contain no alpha (or matte) channel, you can just use the <code>all</code> channel setting.</p>
+<p>To normalize each channel separately, you will need to specify any non-default <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting. For images that contain no alpha (or matte) channel, you can just use the <code>all</code> channel setting.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick color_range.jpg -channel all  -normalize   normalize_all.jpg</code></pre>
 </div>
 <figure class="im-output"><a href="normalize_all.jpg"><img src="normalize_all.jpg" width="150" height="100" alt="Example output: normalize_all.jpg" loading="lazy"></a></figure>
 </div>
-<p>Alternatively, you can normalize each channel as a separate image using the <code><a href="https://imagemagick.org/command-line-options/#separate">-separate</a></code> operator (as of IM v6.2.9-2), then <code><a href="https://imagemagick.org/command-line-options/#combine">-combine</a></code> them back into a single image again.</p>
+<p>Alternatively, you can normalize each channel as a separate image using the <code><a href="https://imagemagick.org/command-line-options/#separate">-separate</a></code> operator, then <code><a href="https://imagemagick.org/command-line-options/#combine">-combine</a></code> them back into a single image again.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick color_range.jpg -separate -normalize -combine normalize_sep.jpg</code></pre>
@@ -576,7 +575,7 @@ magick color_range.jpg -normalize  normalize.jpg</code></pre>
 <p>In actual fact, <code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code> is just a subset of the more general <code><a href="https://imagemagick.org/command-line-options/#contrast-stretch">-contrast-stretch</a></code> with default values for black-point 2% and white-point=1%. So what is <code><a href="https://imagemagick.org/command-line-options/#contrast-stretch">-contrast-stretch</a></code>?</p>
 
 <h3 id="contrast-stretch">contrast-stretch</h3>
-<p>The <code><a href="https://imagemagick.org/command-line-options/#contrast-stretch">-contrast-stretch</a></code> operator (added IM v6.2.6) is similar to <code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code>, except it allows the user to specify the number of pixels that will be clipped or burned-in. That is, it provides you with some control over its selection of the '<em>black-point</em>' and '<em>white-point</em>' it will use for the histogram stretching. Thus the user specifies a count (or percent counts) of the darkest grays in the image become black and the count of the lightest greys to become white.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#contrast-stretch">-contrast-stretch</a></code> operator is similar to <code><a href="https://imagemagick.org/command-line-options/#normalize">-normalize</a></code>, except it allows the user to specify the number of pixels that will be clipped or burned-in. That is, it provides you with some control over its selection of the '<em>black-point</em>' and '<em>white-point</em>' it will use for the histogram stretching. Thus the user specifies a count (or percent counts) of the darkest grays in the image become black and the count of the lightest greys to become white.</p>
 <p>For example, this will replace both the top and bottom 15% of colors with their extremes (white and black), stretching the rest of the 70% of colors appropriately. The final result is to try to improve the overall contrast of the image.</p>
 <pre class="im-code"><code>magick gray_range.jpg  -contrast-stretch 15%  stretch_gray.jpg</code></pre>
 <figure class="im-figure"><a href="gray_range.jpg"><img src="gray_range.jpg" width="150" height="100" alt="Example output: gray_range.jpg" loading="lazy"></a> <span class="im-op">→</span> <a href="stretch_gray.jpg"><img src="stretch_gray.jpg" width="150" height="100" alt="Example output: stretch_gray.jpg" loading="lazy"></a></figure>
@@ -788,6 +787,15 @@ magick zelda_uniform.png  -colorspace gray \
         histogram:zelda_uniform_ghist.gif</code></pre>
 <figure class="im-figure"><a href="zelda_ghist.gif"><img src="zelda_ghist.gif" width="128" height="100" alt="Example output: zelda_ghist.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="zelda_uniform_ghist.gif"><img src="zelda_uniform_ghist.gif" width="128" height="100" alt="Example output: zelda_uniform_ghist.gif" loading="lazy"></a></figure>
 <p><em>FUTURE: Add examples of equalizing in other colorspaces! That is, the grayscale channel in HSL, HSB and CMYK colorspaces.</em></p>
+
+<h3 id="clahe">CLAHE - Local Contrast Enhancement</h3>
+<p>Histogram equalization uses the same adjustment for the whole image. Contrast Limited Adaptive Histogram Equalization, or <code><a href="https://imagemagick.org/command-line-options/#clahe">-clahe</a></code>, divides the image into tiles, and equalizes each of them on its own. The results are blended together, so you do not see any edges between the tiles. This brings out the details in both the dark and light areas of a photograph.</p>
+<p>The argument is <code><var>width</var>x<var>height</var>+<var>bins</var>+<var>clip_limit</var></code>. The size of the tiles is in pixels, or a percentage of the image. The clip limit controls how strong the effect is, and stops it from amplifying the noise in flat areas. A value of 2 or 3 is a good start.</p>
+<p>For example, here is a low contrast image, after using <code><a href="https://imagemagick.org/command-line-options/#equalize">-equalize</a></code>, and after using <code><a href="https://imagemagick.org/command-line-options/#clahe">-clahe</a></code>.</p>
+<pre class="im-code"><code>magick chinese_chess.jpg -equalize               chinese_equalize.jpg
+magick chinese_chess.jpg -clahe 25x25%+128+3     chinese_clahe.jpg</code></pre>
+<figure class="im-figure"><a href="../img_photos/chinese_chess.jpg"><img src="../img_photos/chinese_chess.jpg" width="256" height="192" alt="Low contrast photo of a game of chinese chess" loading="lazy"></a> <span class="im-op">→</span> <a href="chinese_equalize.jpg"><img src="chinese_equalize.jpg" width="256" height="192" alt="The photo after equalize" loading="lazy"></a> <a href="chinese_clahe.jpg"><img src="chinese_clahe.jpg" width="256" height="192" alt="The photo after CLAHE" loading="lazy"></a></figure>
+<p>Note how the equalized version has strong colors, and loses detail in the bright areas, while the CLAHE version looks much more natural.</p>
 
 <h3 id="gaussian_redist">Gaussian Redistribution</h3>
 <p>Equalizing a histogram is not the only way of changing the histogram distribution of an image. Actually it isn't normally very useful, except in computer vision applications.</p>
@@ -1099,7 +1107,7 @@ magick zelda.png   gaussian_clut.png -clut   zelda_redist.png</code></pre>
 </div>
 <figure class="im-output"><div class="im-textout"><a class="im-textout-src" href="fx_curve.txt">fx_curve.txt</a><pre><samp>-25.397*u^4+53.452*u^3-35.996*u^2+8.340*u+0.200</samp></pre></div></figure>
 </div>
-<p>However the FX function is very slow. But as of IM 6.4.8-9 you can now directly pass the discovered coefficients of the fitted polynomial expression directly into a <a href="../transform/#function_polynomial">Polynomial Function Method</a>.</p>
+<p>However the FX function is very slow. You can directly pass the discovered coefficients of the fitted polynomial expression directly into a <a href="../transform/#function_polynomial">Polynomial Function Method</a>.</p>
 <p>You can generate the comma separated list of coefficients using <code><a href="../scripts/im_fx_curves"><strong>im_fx_curves</strong></a></code> with a special <code>-c</code> option:</p>
 <pre class="im-code"><code>im_fx_curves -c  0,0.2  0.3,0.7  0.6,0.5  0.8,0.8  1,0.6  &gt; coefficients.txt</code></pre>
 <div class="im-example">
@@ -1135,10 +1143,7 @@ magick zelda.png   gaussian_clut.png -clut   zelda_redist.png</code></pre>
 <figure class="im-figure"><a href="../images/test.png"><img src="../images/test.png" width="150" height="100" alt="Example output: test.png" loading="lazy"></a> <span class="im-op">→</span> <a href="colorize_grayer.png"><img src="colorize_grayer.png" width="150" height="100" alt="Example output: colorize_grayer.png" loading="lazy"></a></figure>
 <p>This is also often used as a method of 'de-contrast' such as what the <a href="#level_plus">Reverse Level Adjustment Operator</a> provides, though with less control.</p>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#colorize">-colorize</a></code> operator also allows you to specify dissolve percentages for each of the three color channels separately. This is useful for linearly darkening (or lightening) an image in a special way.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.7.9 the <code><a href="https://imagemagick.org/command-line-options/#colorize">-colorize</a></code> operator did not modify the alpha channel at all. From that version onwards, as you can see above, it now uniformly tints all pixels including fully transparent pixels.</p>
-</aside>
-<p>One common use of the <code><a href="https://imagemagick.org/command-line-options/#colorize">-colorize</a></code> operator is to simply replace all the colors in an existing image (tinting <code>100%</code>), but preserve the transparency (alpha) shape of the image, so as to produce a colored mask. However from IM v6.7.9 you will need to protect the alpha channel from this operator by disabling it, then re-enabling the alpha channel. (See <a href="../masking/#alpha_on">Alpha On</a> for more details).</p>
+<p>One common use of the <code><a href="https://imagemagick.org/command-line-options/#colorize">-colorize</a></code> operator is to simply replace all the colors in an existing image (tinting <code>100%</code>), but preserve the transparency (alpha) shape of the image, so as to produce a colored mask. The operator does not change the alpha channel. The example below also disables that channel for the operation, which makes the intent clear and also works in older versions of ImageMagick. (See <a href="../masking/#alpha_on">Alpha On</a> for more details).</p>
 <p>For example:</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -1155,7 +1160,7 @@ magick zelda.png   gaussian_clut.png -clut   zelda_redist.png</code></pre>
 </div>
 <figure class="im-output"><a href="colorize_blank.png"><img src="colorize_blank.png" width="150" height="100" alt="Example output: colorize_blank.png" loading="lazy"></a></figure>
 </div>
-<p>However if there is a possibility of using a version of IM older than IM v6.7.9 I recommend you include a <code>-alpha opaque</code> or <code>-alpha off</code> operation in the above to ensure the resulting image is the completely blank image you expect.</p>
+<p>Include <code>-alpha opaque</code> or <code>-alpha off</code> in the above if the source image could contain transparency, as <code><a href="https://imagemagick.org/command-line-options/#colorize">-colorize</a></code> preserves the alpha channel.</p>
 <p>Note that you can blank canvases faster using <a href="#level-colors">Level Adjustments by Color</a> operator with a single color, rather than a range of colors. See also <a href="../canvas/#blank">Blank Canvases</a>.</p>
 
 <h3 id="tint">Midtone Color Tinting</h3>
@@ -1200,7 +1205,7 @@ magick zelda.png   gaussian_clut.png -clut   zelda_redist.png</code></pre>
 <figure class="im-output"><a href="sepia-tone.jpg"><img src="sepia-tone.jpg" width="70" height="46" alt="Example output: sepia-tone.jpg" loading="lazy"></a></figure>
 </div>
 <p>The argument given is the gray-scale 'mid-point' that is to become the closest to the sepia-tone color, which is similar to the color <code>Goldenrod</code>.</p>
-<p>The most common use of this is to generate a <a href="#duotone">Duotone Effect</a> so as to generate 'old looking' photos (See Wikipedia on <a href="http://en.wikipedia.org/wiki/Sepia_tone#Sepia_toning">Sepia Tone</a>).</p>
+<p>The most common use of this is to generate a <a href="#duotone">Duotone Effect</a> so as to generate 'old looking' photos (See Wikipedia on <a href="https://en.wikipedia.org/wiki/Sepia_tone#Sepia_toning">Sepia Tone</a>).</p>
 <p>For example, here I <a href="#tint">Tint</a> a contrast enhanced gray-scale rose image, using various colors, to achieve similar sepia-tone like effects. Which color you should use on the exact effect you are looking for.</p>
 <pre class="im-code"><code>magick rose: -colorspace gray -sigmoidal-contrast 10,40%  rose_grey.jpg
 for color in      goldenrod  gold  khaki  wheat
@@ -1220,7 +1225,7 @@ done</code></pre>
 <h3 id="duotone">Duotone Effect</h3>
 <p>A 'duotone' is a printing method where you mix the grayscale of an image (black ink) with some other color to produce a better result, with a limited budget or printing equipment. For example the reason all the old photos you see today have a sepia-tone look about them, is because sepia-tone inks survived and did not deteriorate, or fade with time. Other 'black and white' images formats faded into uselessness. See the <a href="#sepia-tone">Sepia Tone Operator</a> above.</p>
 <p>Another duotone technique known as 'Cyanotype' (more commonly known as 'blue-prints') became widely used as method of making large scale copies of the original black and white architect drawings. Remember this technique was used long before the invention of lasers and from that photo-copying (and Xerox).</p>
-<p>For more information see the Wikipedia entry for <a href="http://en.wikipedia.org/wiki/Duotone">Duotone</a>, also <a href="http://thelawlers.com/Blognosticator/?p=592">Fake duotones vs Real duotones</a>.</p>
+<p>For more information see the Wikipedia entry for <a href="https://en.wikipedia.org/wiki/Duotone">Duotone</a>, also <a href="http://thelawlers.com/Blognosticator/?p=592">Fake duotones vs Real duotones</a>.</p>
 <p>The above <a href="#tint">Tint Operator</a> however produces a reasonable facsimile of the duotone effect, just as it did for a sepia-tone like effect above.</p>
 <pre class="im-code"><code>magick rose: -colorspace gray -sigmoidal-contrast 10,40%  rose_grey.jpg
 for color in      blue  darkcyan  goldenrod  firebrick
@@ -1234,9 +1239,9 @@ done</code></pre>
 <pre class="im-code"><code>magick -size 1x1 xc:Black xc:Chocolate xc:LemonChiffon \
                                  +append     duotone_clut.gif
 magick -size 20x256 gradient: -rotate 90   duotone_clut.gif \
-        -interpolate Bicubic -clut       duotone_gradient.gif
+        -interpolate Catrom -clut       duotone_gradient.gif
 magick rose_grey.jpg   duotone_clut.gif \
-        -interpolate Bicubic -clut       rose_duotone.jpg</code></pre>
+        -interpolate Catrom -clut       rose_duotone.jpg</code></pre>
 <figure class="im-figure"><a href="duotone_clut.gif"><img src="duotone_clut.gif" width="60" height="20" alt="Example output: duotone_clut.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="duotone_gradient.gif"><img src="duotone_gradient.gif" width="256" height="20" alt="Example output: duotone_gradient.gif" loading="lazy"></a><br> <a href="rose_grey.jpg"><img src="rose_grey.jpg" width="70" height="46" alt="Example output: rose_grey.jpg" loading="lazy"></a> <span class="im-op">+</span> <a href="duotone_clut.gif"><img src="duotone_clut.gif" width="60" height="20" alt="Example output: duotone_clut.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="rose_duotone.jpg"><img src="rose_duotone.jpg" width="70" height="46" alt="Example output: rose_duotone.jpg" loading="lazy"></a></figure>
 <p>The advantage of the above is an exact control of the mid-point color (unlike <a href="#tint">Tint</a> which isn't exact). You can also use any the three colors you like directly, just as in the above example, or use an expanded gradient of the colors for finer control of the colors between the three (or more) control points.</p>
 <p>The technique also provides you with a very compact way of storing the specific duotone effect, for repeated and future usage.</p>
@@ -1377,7 +1382,7 @@ magick rose:  -modulate 100,100,200    mod_hue_200.gif</code></pre>
 <p>There is also a HSI colorspace, (using 'I' of Intensity) but it is uncommon, and not needed due to the addition of the HCL (where 'L' means Luminance) cyclic colorspace (see below).</p>
 </aside>
 <p>In the HSB colorspace, 'white' is not a single point, but a large 'disk', and as such off-whites, are not 'close' to each other. As such when you reduce the brightness, the off-whites contract equally, reducing any slight color variations rather than expanding them. As such the whites just become gray, and not more colorful.</p>
-<p>To modulate the image in HSB <a href="../color_basics/#colorspace">Color Space</a> you can either use the DIY technique (see above) in that colorspace. Or with IM v6.5.3-7 and later, you can <a href="../basics/#define">Define an Operational Control</a> of <code>modulate:colorspace</code> with one of the 'Hue' color spaces.</p>
+<p>To modulate the image in HSB <a href="../color_basics/#colorspace">Color Space</a> you can either use the DIY technique (see above) in that colorspace. You can <a href="../basics/#define">Define an Operational Control</a> of <code>modulate:colorspace</code> with one of the 'Hue' color spaces.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick wedding_party_sm.jpg \
@@ -1398,13 +1403,13 @@ magick rose: -define modulate:colorspace=HSB \
   <div><a href="mod_bright_HSB.gif"><img src="mod_bright_HSB.gif" width="70" height="46" alt="Example output: mod_bright_HSB.gif" loading="lazy"></a><br> HSB</div>
 </div>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.4.0-10 the <code><a href="https://imagemagick.org/command-line-options/#modulate">-modulate</a></code> operator actually did use HSB color space rather than HSL colorspace. This was changed because of a bug report by a user about the above situation.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#modulate">-modulate</a></code> operator uses HSL colorspace by default. A very long time ago it used HSB, but this was changed because of a bug report by a user about the above situation.</p>
 <p>The point is for some images you are damned if you use HSL, and for other images you are damned if you use HSB colorspace. It just depends on what you are attempting to do!</p>
 </aside>
 <h4 id="modulate_LCH"><span id="modulate_HCL"></span>Modulate in LCHab and other Colorspaces</h4>
-<p>Hue modulation (in HSL or HSB colorspace) is actually regarded as rather crude. These colorspaces do not take into account a more realistic intensity of the colors. As such rotating between the hues 'blue' and 'yellow' will also generate very large brightness shifts. See <a href="http://en.wikipedia.org/wiki/HSL_and_HSV#Disadvantages">Wikipedia: Disadvantages to HSL Colorspace</a>.</p>
+<p>Hue modulation (in HSL or HSB colorspace) is actually regarded as rather crude. These colorspaces do not take into account a more realistic intensity of the colors. As such rotating between the hues 'blue' and 'yellow' will also generate very large brightness shifts. See <a href="https://en.wikipedia.org/wiki/HSL_and_HSV#Disadvantages">Wikipedia: Disadvantages to HSL Colorspace</a>.</p>
 <p>One alternative is to do a Luminance preserving rotation as described on the <a href="http://www.graficaobscura.com">Grafica Obscura</a> in the "Matrix Operations" Paper. This is complex as the color modifications are being done as part of the operation, as a single calculated matrix operation that is different depending on how much of a rotation is required.</p>
-<p>As of IM v6.8.4-7 the <a href="#modulate">Modulate Operator</a> can also handle the special colorspaces '<strong><code>LCHab</code></strong>' and '<strong><code>LCHuv</code></strong>' which are Cylindrical (Hue-Chroma) forms the respective '<strong><code>Luv</code></strong>' and '<strong><code>Lab</code></strong>' colorspaces. See <a href="http://en.wikipedia.org/wiki/CIELUV#Cylindrical_representation">Wikipedia, Cylindrical LUV, or LCHuv colorspace</a> and <a href="http://hclcolor.com/">The HCL Colorspace</a> for more information.</p>
+<p>The <a href="#modulate">Modulate Operator</a> can also handle the special colorspaces '<strong><code>LCHab</code></strong>' and '<strong><code>LCHuv</code></strong>' which are Cylindrical (Hue-Chroma) forms the respective '<strong><code>Luv</code></strong>' and '<strong><code>Lab</code></strong>' colorspaces. See <a href="https://en.wikipedia.org/wiki/CIELUV#Cylindrical_representation">Wikipedia, Cylindrical LUV, or LCHuv colorspace</a> and <a href="http://hclcolor.com/">The HCL Colorspace</a> for more information.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>The equivalent channels of '<strong><code>LCHab</code></strong>' and '<strong><code>LCHuv</code></strong>' colorspaces are reverse to those of the '<strong><code>HCL</code></strong>' and '<strong><code>HCB</code></strong>' colorspaces. That is the 'grayscale' intensity equivalent is in the first ('red') channel and Hue is in the third ('Blue') channel of the image.</p>
 </aside>
@@ -1434,10 +1439,6 @@ done</code></pre>
 </div>
 <p>Note how the blue is nowhere near as dark, but is a shade that better matches the shade of the original image.</p>
 <p>For more information on HCL colorspace hues, see the examples on <a href="../color_basics/#colorwheel_LCH">The LCH Color Wheel</a>.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.8.4-7 you would have used the colorspace '<strong><code>HCL</code></strong>' (introduced IM v6.7.9-1). This colorspace is exactly the same as '<strong><code>LCHuv</code></strong>' but with the channel order reversed (Hue stored in Red channel of the image, it was just the way that colorspace is defined). This meant you had to also swap the various channels around to allow the <a href="#modulate">Modulate Operator</a> to work correctly.</p>
-<p>The '<strong><code>LCHab</code></strong>' and '<strong><code>LCHuv</code></strong>' colorspaces order the channels in the same way as '<strong><code>HSL</code></strong>', so as to allow modulate to work properly, and directly on the colorspace without requiring channel re-ordering.</p>
-</aside>
 <aside class="im-note im-note-expert" aria-label="Expert">
 <p>Note that for very dark colors the '<strong><code>LCHuv</code></strong>' can generate color values with discontinuities. This however should not happen for real images, only images generated directly in the cylindrical space.</p>
 </aside>
@@ -1521,9 +1522,6 @@ done</code></pre>
 <figure class="im-output"><a href="matrix_red_max.png"><img src="matrix_red_max.png" width="70" height="46" alt="Example output: matrix_red_max.png" loading="lazy"></a></figure>
 </div>
 <p>Because of the overlay on the identity matrix, none of the other channel values are affected, though they are still re-calculated internally.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.6.1-0, <code><a href="https://imagemagick.org/command-line-options/#color-matrix">-color-matrix</a></code> was named "<code>-recolor</code>.</p>
-</aside>
 <h4 id="color-matrix_examples">Color Matrix Examples</h4>
 <p><strong>Sepia Color</strong>, or at least a linear form of that operation</p>
 <div class="im-example">
@@ -1559,11 +1557,11 @@ done</code></pre>
 <ul>
 <li><a href="http://www.webwasp.co.uk/tutorials/218/tutorial.php#luminaries">Color Matrix Filter Adobe Flash Tutorial</a></li>
 <li><a href="http://www.c-sharpcorner.com/UploadFile/mahesh/Transformations0512192005050129AM/Transformations05.aspx">Color Transformations and the Color Matrix</a></li>
-<li><a href="http://rainmeter.net/cms/Tips-ColorMatrixUnleased">ColorMatrix Unleased</a></li>
+<li><a href="http://rainmeter.net/cms/Tips-ColorMatrixUnleased">ColorMatrix Unleashed</a></li>
 <li><a href="http://www.graficaobscura.com/matrix/index.html">Grafica Obscura - Matrix Operations for Image Processing</a></li>
 <li><a href="http://www.m2osw.com/swf_struct_any_filter#swf_filter_colormatrix">SWF Color Matrix Filter</a> (for hue rotate with luminance preservation)</li>
 </ul>
-<p>However be warned that most of these implementations use a <a href="http://en.wikipedia.org/wiki/Transposed">Diagonally Transposed</a> form of the matrix, in which columns form the equation, instead of the rows. Or involve fewer channels (smaller number of rows/columns).</p>
+<p>However be warned that most of these implementations use a <a href="https://en.wikipedia.org/wiki/Transposed">Diagonally Transposed</a> form of the matrix, in which columns form the equation, instead of the rows. Or involve fewer channels (smaller number of rows/columns).</p>
 
 <h3 id="solarize">Solarize Coloring</h3>
 <p>To <code><a href="https://imagemagick.org/command-line-options/#solarize">-solarize</a></code> an image is to basically 'burn' the brightest colors black. The brighter the color, the darker the solarized color is. This happens in photography when chemical film is over exposed.</p>
@@ -1617,9 +1615,6 @@ magick -size 10x100  gradient:navy-snow       gradient_ice-sea.png
 magick gray_image.jpg  gradient_ice-sea.png -clut  gray_recolored.jpg</code></pre>
 <figure class="im-figure"><a href="gray_image.jpg"><img src="gray_image.jpg" width="110" height="100" alt="Example output: gray_image.jpg" loading="lazy"></a> <span class="im-op">+</span> <a href="gradient_ice-sea.png"><img src="gradient_ice-sea.png" width="10" height="100" alt="Example output: gradient_ice-sea.png" loading="lazy"></a> <span class="im-op">→</span> <a href="gray_recolored.jpg"><img src="gray_recolored.jpg" width="110" height="100" alt="Example output: gray_recolored.jpg" loading="lazy"></a></figure>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#clut">-clut</a></code> operator takes two images. The first is the image to replace color values in, the second is a gradient image that is either a single row, or a single column.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The <code><a href="https://imagemagick.org/command-line-options/#clut">-clut</a></code> operator was added to IM v6.3.5-8.</p>
-</aside>
 <p>If your IM is too old to understand the <code><a href="https://imagemagick.org/command-line-options/#clut">-clut</a></code> operator or you want to do something out of the ordinary, such as a 2 dimensional color lookup table, then you can roll your own using the <a href="../transform/#fx">General DIY Operator, FX</a>. For example, here is a slow, but equivalent command to the above.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -1704,7 +1699,7 @@ magick aqua_shade.png  aqua_gradient.png -clut aqua_font.png</code></pre>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#clut">-clut</a></code> operator is controlled by the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting, but in reality, it only replaces the individual channel values within the image.</p>
 <p>That means that normally each individual channel of the source image is used to 'lookup' the replacement value for just that channel from the color lookup table. That includes the alpha channel which is usually very inconvenient, and difficult to apply.</p>
 <p>Typically the <code><a href="https://imagemagick.org/command-line-options/#clut">-clut</a></code> operator is used to either colorize a gray-scale source image, (see previous examples), OR it is used to do a histogram adjustment of a color image using a gray-scale CLUT (Color Lookup Table). In other words, usually one of the images will typically be gray-scale.</p>
-<p>As of IM v6.4.9-8, if a <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting specifies that if you are wanting to replace/adjust the alpha channel of an image (an <code>A</code> is present), and either the 'source' image or 'CLUT' image has no alpha channel defined, then IM will assume that image is gray-scale, and will act accordingly.</p>
+<p>If a <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting specifies that if you are wanting to replace/adjust the alpha channel of an image (an <code>A</code> is present), and either the 'source' image or 'CLUT' image has no alpha channel defined, then IM will assume that image is gray-scale, and will act accordingly.</p>
 <p>For example, here I generate a simple blurred triangle, as a grey-scale image. I can then color using a Color Lookup Table that includes transparency. I did not flip the CLUT image this time, so the black replacement will be at the top and white replacement at the bottom.</p>
 <pre class="im-code"><code>magick -size 100x100 xc:  -draw 'polygon 50,10 10,80 90,80' \
         -blur 0x10  blurred_shape.jpg
@@ -1714,7 +1709,7 @@ magick -size 1x5 xc:none \
 magick blurred_shape.jpg -alpha off    gradient_border.png \
         -channel RGBA  -interpolate integer -clut  clut_shape.png</code></pre>
 <figure class="im-figure"><a href="blurred_shape.jpg"><img src="blurred_shape.jpg" width="100" height="100" alt="Example output: blurred_shape.jpg" loading="lazy"></a> <span class="im-op">+</span> <a href="gradient_border.png"><img src="gradient_border.png" width="10" height="100" alt="Example output: gradient_border.png" loading="lazy"></a> <span class="im-op">→</span> <a href="clut_shape.png"><img src="clut_shape.png" width="100" height="100" alt="Example output: clut_shape.png" loading="lazy"></a></figure>
-<p>Remember the above will only work as expected if the gray-scale image has no alpha channel (turned off using either <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a> off</code> or <code><a href="https://imagemagick.org/command-line-options/#matte">-alpha off</a></code>), and you specify that you also want to lookup alpha channel values (using <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a> RGBA</code>).</p>
+<p>Remember the above will only work as expected if the gray-scale image has no alpha channel (turned off using either <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha</a> off</code> or <code><a href="https://imagemagick.org/command-line-options/#alpha">-alpha off</a></code>), and you specify that you also want to lookup alpha channel values (using <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a> RGBA</code>).</p>
 <p>And here is the other special case where were have an image with transparency (and alpha channel) that needs to be adjusted using a gray-scale histogram adjustment gradient (with no alpha channel enabled).</p>
 <pre class="im-code"><code>magick -size 100x100 xc:none -draw 'polygon 50,10 10,80 90,80' \
         tile_disks.jpg -compose In -composite shape_triangle.gif
@@ -1725,11 +1720,11 @@ magick shape_blurred.png \( feather_histogram.jpg -alpha off \) \
         -channel A    -clut    shape_feathered.png</code></pre>
 <figure class="im-figure"><a href="shape_triangle.gif"><img src="shape_triangle.gif" width="100" height="100" alt="Example output: shape_triangle.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="shape_blurred.png"><img src="shape_blurred.png" width="100" height="100" alt="Example output: shape_blurred.png" loading="lazy"></a> <span class="im-op">+</span> <a href="feather_histogram.jpg"><img src="feather_histogram.jpg" width="10" height="100" alt="Example output: feather_histogram.jpg" loading="lazy"></a> <span class="im-op">→</span> <a href="shape_feathered.png"><img src="shape_feathered.png" width="100" height="100" alt="Example output: shape_feathered.png" loading="lazy"></a></figure>
 <p>The above is a typical <a href="../blur/#feathering">Image Feathering</a> problem. The 'black' halo in the intermediate image is caused by the <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code> operation making the fully-transparent areas surrounding the triangle visible. As fully-transparent has an undefined color, IM defaults to black. The CLUT image itself was designed to ensure that any pixel that was less than 50% transparent will be turned fully-transparent, effectively making the previously fully transparent parts of the image, transparent again.</p>
-<p>For this example I over-do the initial 'blur', then over-correct the alpha channel adjustment. The result is a sever rounding of the points of the triangle. For normal image feathering would typically use much smaller values for both the <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code> and the <code><a href="https://imagemagick.org/command-line-options/#sigmoidal-contrast">-sigmoidal-contrast</a></code> alpha adjustment.</p>
+<p>For this example I over-do the initial 'blur', then over-correct the alpha channel adjustment. The result is a severe rounding of the points of the triangle. For normal image feathering would typically use much smaller values for both the <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code> and the <code><a href="https://imagemagick.org/command-line-options/#sigmoidal-contrast">-sigmoidal-contrast</a></code> alpha adjustment.</p>
 <p><a href="http://www.fmwconcepts.com/imagemagick/">Fred Weinhaus</a>, has implemented a blurred feathering technique in his "<a href="http://www.fmwconcepts.com/imagemagick/feather/">feather</a>" script, to make it easier to use.</p>
 
 <h3 id="hald-clut">Hald 3D Color Lookup Tables</h3>
-<p>As of IM v6.5.3-4 you can now also use a full 3D Color Lookup Table which can be used to directly replace all the colors of multiple images. That is, instead of just looking up the value of each color channel as a separate entity (as in the <a href="#clut">CLUT</a> above), the whole color is used to lookup the new color.</p>
+<p>You can also use a full 3D Color Lookup Table which can be used to directly replace all the colors of multiple images. That is, instead of just looking up the value of each color channel as a separate entity (as in the <a href="#clut">CLUT</a> above), the whole color is used to lookup the new color.</p>
 <p>However a 3D color tables usually require special file formats to correct store the 3D array of color values. However by using a special arrangement of color values the 3D table can be stored into a 2D image known as a <strong>Hald Color LUT</strong>. This is just a normal image and as such <em>any</em> good image file format can be used to save a Hald 3D Color LUT.</p>
 <p>For more details and examples of HALD Images, see the official website <a href="http://www.quelsolaar.com/technology/clut.html">Hald Images, Clut Technology</a>.</p>
 <p>To generate a Hald 3D color table, use the <code>HALD:{<em>level</em>}</code> image generator. For example, here is a small one that I have enlarged so you can see the individual pixels:</p>
@@ -1774,7 +1769,7 @@ magick rose.png   hald_sepia.png -hald-clut   rose_hald_sepia.png</code></pre>
 <h3 id="replace_colormap">Full Color Map Replacement</h3>
 <p>FUTURE: Replace all the colors in one color map with colors in another color map. Suggestions as to how to best do this is welcome, or programmers to implement some image color map function. One method may be to use ideas presented in <a href="../quantize/#diy_symbols">Dithering with Symbols</a>.</p>
 <p>The best known solution (but hardly ideal) is currently provided by Fred Weinhaus in is <code><a href="http://www.fmwconcepts.com/imagemagick/mapcolors/index.php">mapcolors</a></code> script. This script essentially maps each color one at a time, masking the pixels involved from one image into a new initially blank image.</p>
-<p>Another idea is to somehow map a 3 dimensional color replacement into a <a href="#hald">HALD Color Table</a>. This will not just map the specified colors, but also re-map the colors between the specified colors in a logical way. <em>HALD generator wanted.</em></p>
+<p>Another idea is to somehow map a 3 dimensional color replacement into a <a href="#hald-clut">HALD Color Table</a>. This will not just map the specified colors, but also re-map the colors between the specified colors in a logical way. <em>HALD generator wanted.</em></p>
 <hr>
 <aside class="im-note im-note-warning" aria-label="Work in progress">
 <p>This section is still under construction.</p>

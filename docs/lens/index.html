@@ -23,7 +23,7 @@ sample: |
 <pre class="im-code"><code>d = 1 - a - b - c</code></pre>
 <p>leaving us with three free model parameters, so the parameter <code>d</code> is typically omitted. ImageMagick will automatically calculate <code>d</code> by the non-scaling restraint, if it is omitted. So a typical ImageMagick command line for lens correction would look something like</p>
 <pre class="im-code"><code>magick input.jpg -distort barrel '0.06335 -0.18432 -0.13008' output.jpg</code></pre>
-<p>leaving the calculation of <code>d</code> to ImageMagick. The lens correction method of Panorama Tools that we are speaking of here assumes the optical axis of the lens and the centre of the image to be identical, which is not strictly the case in practice (due to manufacturing tolerances). Furthermore, it leaves effects like <a href="http://en.wikipedia.org/wiki/Distortion_%28optics%29#Radial_distortion">mustache distortion</a> aside. Nevertheless, it seems to work astonishingly precisely in practice.</p>
+<p>leaving the calculation of <code>d</code> to ImageMagick. The lens correction method of Panorama Tools that we are speaking of here assumes the optical axis of the lens and the centre of the image to be identical, which is not strictly the case in practice (due to manufacturing tolerances). Furthermore, it leaves effects like <a href="https://en.wikipedia.org/wiki/Distortion_%28optics%29#Radial_distortion">mustache distortion</a> aside. Nevertheless, it seems to work astonishingly precisely in practice.</p>
 <p><a href="curve.gif"><img src="curve.gif" width="133" height="100" alt="Graph: curve.gif" loading="lazy"></a>As demonstrated by the curve (<code>a = 0.05, b = -0.25, c = 0.05</code>), the relationship is typically used in the range 0 to 1.5 (aspect ratio 3:2), passes through the points (0,0) and (1,1) and must be degressive for <code>r &gt; 1</code>.</p>
 
 <h2 id="ready_made">Ready-made Parameter Sets</h2>
@@ -73,7 +73,7 @@ with: r = s * sqrt(x1^2 + y1^2)</code></pre>
 
 <h3 id="practice">Determining lens parameter sets with Hugin</h3>
 <p>In the following, we will demonstrate how to determine a set of lens correction parameters by the use of Hugin. There is also a ready-made "Simple Lens Calibration Tutorial" on Hugin's Website, but at the time of this writing (2014), it seems to be too simple to provide reliable parameters that can later be used for a multitude of corrections.</p>
-<p>First of all, you have to get hold of a suitable test pattern. Basically, a checkerboard pattern with about 10 × 7 squares, printed on <a href="http://en.wikipedia.org/wiki/Paper_size#A_series">ISO 216 A3</a> or alike would do and is often used. Low-cost zoom lenses (so-called <a href="http://en.wikipedia.org/wiki/Varifocal_lens">varifocal lenses</a>) should however be set to infinite focus during calibration, as their true focal length might largely differ from that embedded in the EXIF for near focus.</p>
+<p>First of all, you have to get hold of a suitable test pattern. Basically, a checkerboard pattern with about 10 × 7 squares, printed on <a href="https://en.wikipedia.org/wiki/Paper_size#A_series">ISO 216 A3</a> or alike would do and is often used. Low-cost zoom lenses (so-called <a href="https://en.wikipedia.org/wiki/Varifocal_lens">varifocal lenses</a>) should however be set to infinite focus during calibration, as their true focal length might largely differ from that embedded in the EXIF for near focus.</p>
 <p>For fixed focus lenses you may as well use a checkerboard test pattern, which is especially recommendable when calibrating a fisheye lens, as it may be difficult to find a real-word object large enough to cover its field of view.</p>
 <p>So especially when calibrating zoom lenses / zoom cameras, you should rather take a photograph of a modern building, as proposed on <a href="http://epaperpress.com/ptlens/calTargets.html">PTlens' website</a>. Follow the instructions given there. The photographs may show perspective distortion:</p>
 <div class="im-figrow">
@@ -142,7 +142,7 @@ with: r = s * sqrt(x1^2 + y1^2)</code></pre>
 <li>7 megapixel = 3072 × 2304 pixel wide angle (16&nbsp;mm in 35&nbsp;mm film)</li>
 <li>5 megapixel = 2624 × 1968 pixel medium angle (23&nbsp;mm in 35&nbsp;mm film)</li>
 </ul>
-<p>The GoPro Hero 3+ is equipped with a 1/2.3" sensor, which has a crop factor of <a href="http://en.wikipedia.org/wiki/Image_sensor_format">5.64</a>. (Which gives a focal length of only 15.62&nbsp;mm in 35&nbsp;mm film, the 16&nbsp;mm provided by the EXIF information probably being due to rounding.) The first two modes seem to use the entire photosensitive area; the reduced resolution obviously being achieved by sub-sampling. The distortion parameters are therefore the same, as can be proven in practice. The 5-megapixel mode obviously uses only part of the photosensitive area, as 3680 / 2624 × 16 ≈ 23. The lens parameters can be determined to</p>
+<p>The GoPro Hero 3+ is equipped with a 1/2.3" sensor, which has a crop factor of <a href="https://en.wikipedia.org/wiki/Image_sensor_format">5.64</a>. (Which gives a focal length of only 15.62&nbsp;mm in 35&nbsp;mm film, the 16&nbsp;mm provided by the EXIF information probably being due to rounding.) The first two modes seem to use the entire photosensitive area; the reduced resolution obviously being achieved by sub-sampling. The distortion parameters are therefore the same, as can be proven in practice. The 5-megapixel mode obviously uses only part of the photosensitive area, as 3680 / 2624 × 16 ≈ 23. The lens parameters can be determined to</p>
 <ul>
 <li>
 wide angle:
@@ -206,9 +206,9 @@ medium angle:
 &lt;/lens&gt;</code></pre>
 <p>The calibration entries give distortion values for a range of focal lengths from 17mm up to 85mm. If the focal length I needed was between two of those values, I could either choose whichever was closest or I could interpolate the values. Since the photo I'm correcting was taken at 17mm I need the information from the first line of the calibration information. That gives me the values:&nbsp; <code>a="0.021181"&nbsp; b="-0.055581"&nbsp; c="0"</code></p>
 <p>These are the three parameters which are used to correct the lens distortion.</p>
-<p>However for some older versions of IM, The barrel distortion correction requires a fourth parameter d. Fortunately, it is easy to calculate the value of d from the other three using this simple formula:&nbsp; <code>d = 1-a-b-c</code>&nbsp; That means:&nbsp; <code>d="1.0344"</code>.</p>
+<p>The barrel distortion also takes an optional fourth parameter d. If you need it, you can calculate d from the other three using this simple formula:&nbsp; <code>d = 1-a-b-c</code>&nbsp; That means:&nbsp; <code>d="1.0344"</code>.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>IM will work out the value of 'd' automatically, of it is not provided as a distortion argument, but some older versions of IM did not do this.</p>
+<p>IM will work out the value of 'd' automatically if you do not provide it.</p>
 </aside>
 <p>That makes the actual <a href="../distorts/#barrel">Barrel Distortion</a>, to correct the lens distortion:</p>
 <pre class="im-code"><code>magick keyboards.jpg \

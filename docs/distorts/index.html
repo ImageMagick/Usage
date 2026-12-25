@@ -84,7 +84,7 @@ magick -size 75x75 xc:       koala.gif  \
 <p>For example if you look the mathematics that was used to map the coordinates in the above two cases, you will find they look almost exactly the same. The reverse mapping of a 'rotate' is another 'rotate', just in the opposite direction. If you look closely you will see that the 'sin' constant is negated to the forward mapped version, and that is enough to reverse the direction of rotation. This detail is important and critical.</p>
 <p>The problem is not all forward mapping transforms, work well as a reversed transform. Some forward mappings in fact have no simple direct reverse mappings. This is not to say it can't be done, just not simply.</p>
 <p>On the other hand some image transformations work very well as a reverse mapping, but do not have simple forward mappings. So using reverse mapping method is both good and bad in mathematical terms.</p>
-<p>As an FYI here is the faster equivalent to the above using a <a href="#SRT">General Distortion, SRT</a> method that does the exact same rotation of the image as was done above, and producing the exact same result, just faster.</p>
+<p>As an FYI here is the faster equivalent to the above using a <a href="#srt">General Distortion, SRT</a> method that does the exact same rotation of the image as was done above, and producing the exact same result, just faster.</p>
 <p>Again the color lookup is restricted to just the color of the closest pixel to the mapped position by using 'point' interpolation. This means that no new colors are added to the image (other than when we 'missed' the source image), but you also get severe aliasing effects.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -130,7 +130,7 @@ magick -size 75x75 xc:       koala.gif  \
 <p>Interpolation works well for simple image distortions. But if part of the source image gets compressed into a much smaller area, each destination pixel could actually require a merging of a much larger area of the source image. Remember pixels are not really points, but represent a rectangular area of a real image.</p>
 <p>This means in some cases we really should be trying to compress a large area of the source image into a single destination pixel. When this happens a simple <a href="#lookup">Pixel Lookup</a> will fail, as it only looks up the color at a single 'point' in the source image (using the surrounding pixel neighbourhood), and does not merge and combine all the colors of the input image that may have to be compressed into that single pixel.</p>
 <p>The result of this is that a destination pixel could end up with an essentially random color from the source image, rather than an average of all the colors involved. This is not in itself bad, but when all the pixels in an area doe this you get images with seemingly random, isolated pixels, Moire effects, and aliased 'stair-casing' effects. Thin lines also start to look more like dotted and dashed lines (see examples for the <a href="../resize/#sample">Sample Operator</a>), or could disappear entirely. All these effects are known collectively as <a href="../filter/#aliasing">Aliasing Artifacts</a>.</p>
-<p>One solution to this to more color lookups from the source image, for each and every pixel in the destination, so as to try and determine a more correct color for each pixel in the destination image. The simplest solution is generally known as <strong>super-sampling</strong>, or <strong>over-sampling</strong>. See the <a href="http://en.wikipedia.org/wiki/Super-sampling">Wikipedia Entry on Super-Sampling</a>.</p>
+<p>One solution to this to more color lookups from the source image, for each and every pixel in the destination, so as to try and determine a more correct color for each pixel in the destination image. The simplest solution is generally known as <strong>super-sampling</strong>, or <strong>over-sampling</strong>. See the <a href="https://en.wikipedia.org/wiki/Super-sampling">Wikipedia Entry on Super-Sampling</a>.</p>
 <p>By taking more samples from the source image, over the area that will map onto each destination pixel, the final color of that pixel will become a more accurate representation of distorted image at that point. The more color samples you make, the more accurate the final color will be, and a smoother more realistic look will be generated, though the slower the distortion becomes.</p>
 <p>Remember this technique only really improves the general look of the destination in areas where the source image becomes compressed by more than 50%. In areas where the distortion magnifies the source image, or keeps it about the same scale, a single <a href="../misc/#interpolate">Interpolated Look Up</a> of the source image look up will generally produce a good result with just one single lookup.</p>
 <p>In the <a href="../warping/#implode">Imploding Images</a> warping examples (and many other examples throughout IM Examples), I touched briefly on the simplest method of 'super-sampling'. Basically enlarging the size of the output image (or in this case simply by enlarging the input image), and then performing the distortion. After the distortion is complete we then resize the image back to its normal size again, which merges all the extra 'samples' that was generated.</p>
@@ -148,7 +148,7 @@ magick -size 94x94 xc:red -bordercolor white -border 3 \
 <p>Of course rather than enlarging the input image, you could start with a higher quality (larger) source image, or generate one during some previous processing step. If one is available.</p>
 <p>This is especially useful when rotating text, which often has very fine detail that needs to be uniformly preserved to ensure a good high quality look in the final image. For examples of this see the <a href="../transform/#polaroid">Polaroid Transform</a>.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>As of IM v6.4.2-6, the <a href="#distort">General Distortion Operator</a>, can directly generate an enlarged output image, which you can scale (or resize) back down so as to merge and super-sample the resulting pixels. See <a href="#distort_scale">Distortion Scale Setting</a>, as well as the next example.</p>
+<p>The <a href="#distort">General Distortion Operator</a>, can directly generate an enlarged output image, which you can scale (or resize) back down so as to merge and super-sample the resulting pixels. See <a href="#distort_scale">Distortion Scale Setting</a>, as well as the next example.</p>
 </aside>
 <p>This is only one method of <em>super sampling</em> (known as the 'grid' method), there are however many other variations on this method. Eventually these methods may be implemented more directly in ImageMagick, but for now simple enlargement and scaling of images work quite well, without any additional coding need.</p>
 <p>One final word of warning. Super-sampling is limited by the number of samples that was used for each pixel in the final image, and thus the amount of scaling used in the final resize. This determines the final 'quality' of the distorted image. But by using larger scaling factors, the distorted image will of course be much slower to generate. But have even higher quality, has its limits.</p>
@@ -158,9 +158,9 @@ magick -size 94x94 xc:red -bordercolor white -border 3 \
 <p>The super-sampling technique can be expanded further. Rather than just using a fixed number of color lookups for each pixel, a check is made on either the distance between the lookups in the source image, or on how close the colors returned from a low level sampling, to see it should make more samples for that specific pixel.</p>
 <p>That is, the amount of super-sampling could be made responsive to needs of the distortion, without knowing anything about the specifics of the distortion itself. This is known as <em>Adaptive Super-Sampling</em>.</p>
 <p>This technique is actually very common in Ray Tracers, where it is next to impossible to determine just how complex the resulting image is at any specific point. In this case it is often restricted to the use of 'color differences' around the specific location, to determine when more samples are needed. If a pixel is very different to its neighbours, then more samples are used in that area to refine what is probably the edge of some 3 dimensional object.</p>
-<p>IM does not currently support adaptive super-sampling at this time. Though it is quite possible to add alternative sampling methods into the <a href="#distort">General Distortion Operator</a> (see below). It will require some functional rearrangement of the code, so may not be added anytime soon.</p>
+<p>IM does not support adaptive super-sampling.</p>
 <p><strong>Super-Sampling Summary</strong></p>
-<p>The difficulty with super-sampling is in determining just how many 'point samples' is needed, and how those samples should be arranged with the sub-pixel bounds. Also what sort of 'weighting' should be applied. See the <a href="http://en.wikipedia.org/wiki/Super-sampling">Wikipedia Entry on Super-Sampling</a>.</p>
+<p>The difficulty with super-sampling is in determining just how many 'point samples' is needed, and how those samples should be arranged with the sub-pixel bounds. Also what sort of 'weighting' should be applied. See the <a href="https://en.wikipedia.org/wiki/Super-sampling">Wikipedia Entry on Super-Sampling</a>.</p>
 
 <h3 id="area_resample">Area Resampling, for better Distortions</h3>
 <p>One of the best alternatives to super-sampling methods is <strong>Area Re-sampling</strong>.</p>
@@ -217,10 +217,10 @@ magick checks.png       -virtual-pixel tile -mattecolor DodgerBlue \
 <p>Using a simple ellipse (EWA resampling) or a rectangle (Resize), to do 'area resampling' does produce good results, as all the source pixels involved in scaled, affine or perspective distortions, will be merged to produce the final color of an individual destination pixel.</p>
 <p>In cases of very non-linear distortions, such as in <a href="#depolar">DePolar Distorts</a>, or indeterminate distortions, such as <a href="#shepards">Shepard's Distortion</a> or even ray-tracing, finding the correct 'Area' to resample all the source pixels needed, becomes prohibitive, and super-sampling is the best method to improve results.</p>
 <p>But for straight tiling, enlargements, and unscaled rotations, a very fast single 'point' interpolated lookup is probably all that is required, and may even be recommended to ensure perfect no-op (no change) distortions (see below).</p>
-<p>Remember however all resampling techniques are just methods for determining the color of each individual pixel. It is not actually part of the how an image is distorted, except with regard to the mapping of locations between destination and source (or visa-versa if possible).</p>
+<p>Remember however all resampling techniques are just methods for determining the color of each individual pixel. It is not actually part of the how an image is distorted, except with regard to the mapping of locations between destination and source (or vice versa if possible).</p>
 
 <h2 id="distort">Generalized Distortion Operator</h2>
-<p>With the generation of these examples, the ensuing discussions in the <a href="https://magick.imagemagick.org/viewforum.php?f=1">IM Forums</a>, and multiple requests from users for easier and faster ways to do perspective and other distortions, a new operator was added to IM v6.3.5-1 to allow us to more easily add image distortions, of many different types.</p>
+<p>The slow DIY methods above are useful for understanding how distortions work. For real use, ImageMagick provides one fast operator, which performs distortions of many different types.</p>
 <p>This <em>Generalized Distortion Operator</em> is called <code><a href="https://imagemagick.org/command-line-options/#distort">-distort</a></code>, and you can see what distortion methods it has available on your IM version using <code><a href="https://imagemagick.org/command-line-options/#list">-list</a> Distort</code>.</p>
 <pre class="im-code"><code>magick -list distort</code></pre>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#distort">-distort</a></code> operator takes two arguments, one of the distortion <em>methods</em> as given by the above, and a second string argument consisting of comma or space separated list of floating point values, that is used to control the specific distortion method.</p>
@@ -233,7 +233,7 @@ magick checks.png       -virtual-pixel tile -mattecolor DodgerBlue \
 
 <h3 id="distort_bestfit">Best Fit +Distort Flag</h3>
 <p>By default <code><a href="https://imagemagick.org/command-line-options/#distort">-distort</a></code> will usually distort the source image(s) into an image that is the same size as the original image. There are exceptions to this, such as the <code><a href="#arc">Arc</a></code> distortion (a polar mapping variant) where the input source image size really does not have much meaning in the distorted form of the image (see <a href="#arc">Arc Distortion</a> below for details).</p>
-<p>The other form of the operator, <code><a href="https://imagemagick.org/command-line-options/#distort">+distort</a></code> (Added to IM v6.3.5-7), will attempt resize the distorted image so it will contain the whole of the input image (if possible), much like what the older <a href="../warping/#rot_n_shear">Rotate and Shearing</a> operators do.</p>
+<p>The other form of the operator, <code><a href="https://imagemagick.org/command-line-options/#distort">+distort</a></code>, will attempt resize the distorted image so it will contain the whole of the input image (if possible), much like what the older <a href="../warping/#rot_n_shear">Rotate and Shearing</a> operators do.</p>
 <p>However this particular 'mode' of operation also goes further and also sets the <a href="../basics/#page">Virtual Canvas Offset (page)</a> of the resulting image. This way you can later <a href="../layers/#merge">Layers Merge</a> this image onto another image, at the correct position according to your control points, using the appropriate <a href="../compose/">Alpha Composition</a> (see <a href="#cube3d">3d Cubes, using Affine Layering</a> as a basic example.</p>
 <p>Also (depending on the distortion method) a <code><a href="https://imagemagick.org/command-line-options/#distort">+distort</a></code> will attempt to take into account any existing <a href="../basics/#page">Virtual Canvas Offset</a> that may be present in the source image, and use it as part of the distortion process. See the notes about the individual distortion methods.</p>
 <p>As such you may need to make judicious use of the <code><a href="https://imagemagick.org/command-line-options/#repage">+repage</a></code> attribute setting operator to clear or adjust that offset <em>before</em> using the 'best-fit' <code><a href="https://imagemagick.org/command-line-options/#distort">+distort</a></code> form of the General Distortion Operator. You also may need to use it <em>after</em> if the virtual canvas and offset is not required. See also <a href="../crop/#crop_repage">Removing Canvas/Page Geometry</a>.</p>
@@ -260,7 +260,7 @@ magick checks.png       -virtual-pixel tile -mattecolor DodgerBlue \
 <p>Normally the <a href="#distort">Distort Operator</a> will use the <a href="#area_resample">Area Resampling</a> method EWA (Elliptical Weighted Average) to average out a larger area of the source image to work out the right color of for this pixel.</p>
 <p>You can change the filter using by EWA resampling using the <code><a href="https://imagemagick.org/command-line-options/#filter">-filter</a></code> setting. See <a href="../filter/#filter">Resampling Filters</a>, and more specifically <a href="../filter/#cylindrical">Cylindrical Filters</a> for more details.</p>
 <p>Originally a <a href="../filter/#cyl_gaussian">Cylindrical Gaussian</a> filter was used for EWA resampling, as this was what was defined in the original research paper for EWA resampling. But this tends to produce very blurry result, though it also does not produce aliasing effects. This used to be the default filter, along with an implementation bug that caused extreme blurriness before that version (now fixed)</p>
-<p>From IM v6.6.5-0 after major discussions with Nicolas Robidoux, Professor of Mathematics at Laurentian University, the default filter for image distortions was replaced with the <code><strong>Robidoux</strong></code> filter, which is a very 'Mitchell-like' cubic filter, designed specifically for EWA resampling. See <a href="../filter/#cylindrical">Cylindrical Filters</a>, for information on this and other cylindrical filters.</p>
+<p>The default filter for image distortions is <code><strong>Robidoux</strong></code>, a very 'Mitchell-like' cubic filter, designed specifically for EWA resampling by Nicolas Robidoux, Professor of Mathematics at Laurentian University. See <a href="../filter/#cylindrical">Cylindrical Filters</a>, for information on this and other cylindrical filters.</p>
 <p>Note however that any underlying Windowed Sinc filter function is replaced by the more circular Windowed Jinc filter function. As such selecting a 'Lanczos' filter will return a "Jinc windowed Jinc" filter, rather than a "Sinc windowed Sinc" filter. See <a href="../filter/#jinc">Windowed Jinc Cylindrical Filters</a> for more details.</p>
 <p>Aside: <code>Sinc</code> functions are <em>not</em> really usable as a cylindrical function, as the function interaction with radial distances on a grid, causes the filter weights into form that tends to cancel itself out (zero weight sum) whenever an even number of 'lobes' are used. This in turn causes it to try and generate near infinite colors when used with a pixel-level checkerboard 'hash' pattern.</p>
 <p>Basically EWA uses resampling filters, much like the <a href="../resize/#resize">Resize Operator</a>, and as such you can also modify the filters using the special <a href="../filter/#options">Expert Filter Options</a>. The blurriness of the <code>Gaussian</code> and Gaussian-like filters for example can be controlled by the <a href="../filter/#blur">Filter Blur Setting</a>. Similarly you can use the <a href="../filter/#lobes">Lobes Support Setting</a>, to control the size and power of the Windowed Jinc Filters, such as a <code>Lanczos</code> filter.</p>
@@ -305,7 +305,7 @@ magick checks.png       -virtual-pixel tile -mattecolor DodgerBlue \
 <h4 id="distort_interpolate">Interpolated, or Direct Color Lookup</h4>
 <p><strong>You can use <code><a href="https://imagemagick.org/command-line-options/#filter">-filter</a> point</code>, to turn off filtering, and hence EWA resampling.</strong></p>
 <p>When this is done ImageMagick will switch color lookups to use fast and simpler <a href="../misc/#interpolate">Pixel Interpolation</a>. That is, it will look up a color using only a 'single point' reference to the source image without any 'resampling area'. The color of the resulting pixels will use an interpolated color based only on nearest neighbours to point.</p>
-<p class="text-center"><strong>Interpolation will generally cause sever aliasing effects<br> when any form of minification or down-sampling of the image occurs.</strong></p>
+<p class="text-center"><strong>Interpolation will generally cause severe aliasing effects<br> when any form of minification or down-sampling of the image occurs.</strong></p>
 <p>But it does work extremely well for images containing minimal distortions such as rotations, tiling, or for <em>image enlargement</em> (magnification or up-sampling).</p>
 <p>A <a href="#super_sample">Super Sampling</a> technique can be combined with interpolation, to improve the results in areas of strong compression, minification or down-sampling. See <a href="#polar_problems">Depolar-Polar Cycle Problems</a> (a distort that cannot use EWA resampling) for an example of using super-sampling to resolve interpolated aliasing.</p>
 
@@ -371,7 +371,7 @@ Affine Distort, FX Equivelent:
 <pre class="im-code"><code><a href="https://imagemagick.org/command-line-options/#define">-define</a> distort:viewport=WxH+X+Y
 <a href="https://imagemagick.org/command-line-options/#set">-set</a> option:distort:viewport WxH+X+Y</code></pre>
 </blockquote>
-<p>These were added in IM v6.3.6-1. It does not enlarge or scale the distorted image, just specify the location and area being viewed (the viewport) in the distorted image space.</p>
+<p>The viewport does not enlarge or scale the distorted image, it just specifies the location and area being viewed (the viewport) in the distorted image space.</p>
 <p>This can be used to create a destination image of a specific size, or shift the view to a specific area in the distorted image space. It is very similar to using '<a href="../crop/#crop_viewport">Viewport Crop</a>', of an infinitely sized (virtual pixel defined) distorted image.</p>
 <p>For example, here we crop the output to just the koala head (with a no-op distortion). In other words just a direct 'viewport crop' of the original un-distorted image.</p>
 <div class="im-example">
@@ -409,7 +409,7 @@ Affine Distort, FX Equivelent:
 <figure class="im-output"><a href="koala_viewport_4.gif"><img src="koala_viewport_4.gif" width="125" height="125" alt="Example output: koala_viewport_4.gif" loading="lazy"></a></figure>
 </div>
 <h4 id="centered_square">Centered Square Crop</h4>
-<p>If you use the <code><a href="https://imagemagick.org/command-line-options/#set">-set</a></code> option to set the 'viewport' of the resulting image, you can include <a href="../basics/#arg_escape">Percent Escapes</a> in the assigned value. More specifically you can include <a href="../transform/#fx_escapes">FX Percent Escapes</a> that can do mathematical calculations.</p>
+<p>If you use the <code><a href="https://imagemagick.org/command-line-options/#set">-set</a></code> option to set the 'viewport' of the resulting image, you can include <a href="../basics/#arg_percent">Percent Escapes</a> in the assigned value. More specifically you can include <a href="../transform/#fx_escapes">FX Percent Escapes</a> that can do mathematical calculations.</p>
 <p>This means the 'viewport' can be calculated, while making use of the attributes of say the size of the current image in memory, to specify the final size of the resulting image.</p>
 <p>What does that mean? Well it means the 'viewport' can be used to generate special types of <a href="../crop/#crop">Crop</a> that normally requires one or more pre-reads, of an image, (or a more advanced API programming interface), and external calculations to achieve.</p>
 <p>For example you can crop out a 'center square' of an image without needing to know the original images size or orientation, before hand. This is complex, so I placed the viewport expression in variables so as to make it easier to read, code, and debug, though it is really just a constant (fixed) expression.</p>
@@ -445,7 +445,7 @@ magick worldmap_sm.jpg  -set option:distort:viewport "$viewport" \
 <pre class="im-code"><code><a href="https://imagemagick.org/command-line-options/#define">-define</a> distort:scale=N
 <a href="https://imagemagick.org/command-line-options/#set">-set</a> option:distort:scale N</code></pre>
 </blockquote>
-<p>Was added in IM v6.4.2-6, as a general output image scaling factor. This enlarges the output image by the factor given and thus the <code><a href="https://imagemagick.org/command-line-options/#distort">-distort</a></code> will need to generate <code>N<sup>2</sup></code> more distorted lookup 'samples'. The number is usually an integer, but can be a floating point enlargement factor.</p>
+<p>A general output image scaling factor. This enlarges the output image by the factor given and thus the <code><a href="https://imagemagick.org/command-line-options/#distort">-distort</a></code> will need to generate <code>N<sup>2</sup></code> more distorted lookup 'samples'. The number is usually an integer, but can be a floating point enlargement factor.</p>
 <p>Note that many distortions also allow you to 'scale' the size of resulting distorted image, however the resulting image size would be unaffected by that scaling (unless a 'best-fit' <code><a href="https://imagemagick.org/command-line-options/#distort">+distort</a></code> was used). This 'scale' setting however does not change the contents of resulting image at all, just enlarges or shrinks the resulting output image.</p>
 <p>This can be used for example with an appropriate 'viewport' to produce an image that you can easily <code><a href="https://imagemagick.org/command-line-options/#resize">-resize</a></code> to a specific size, allowing you generate a controlled 'zoom' into the distorted image, without loss of quality.</p>
 <p>For example, we 'zoom' in on the head of the koala.</p>
@@ -567,9 +567,6 @@ magick worldmap_sm.jpg  -set option:distort:viewport "$viewport" \
 </div>
 <figure class="im-output"><a href="koala_srt_rotate2.png"><img src="koala_srt_rotate2.png" alt="Example output: koala_srt_rotate2.png" loading="lazy"></a></figure>
 </div>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>As of IM 6.7.3-4 the <a href="../warping/#rotate">Rotate Operator</a> is now using Distort SRT Distortion. Before this it was using <a href="../warping/#shear">Shear Operations</a>, which did not produce a good a result.</p>
-</aside>
 <p>Let's shrink it by 30% as well, but use a transparent background.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -673,9 +670,6 @@ magick rose: -distort SRT \
 <aside class="im-note im-note-tip" aria-label="Note">
 <p>However, as the <a href="#distort">Distort Operator</a> is actually mapping destination coordinates to source coordinates (see <a href="#mapping">Reverse Pixel Mapping</a>), the internal use of the above is to map I,J coordinates to X,Y coordinates. The result however should be the same, just a different way of thinking.</p>
 </aside>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM version 6.3.6-0 when the <a href="#distort">Distort Operator</a> operator was first introduced, the coordinate ordering for control points was defined as all the source coordinates, followed by all the destination coordinates. This however made it very hard to determine which source and destination coordinates corresponded to each other, and did not allow for the simple appending of more control points to further refine a distortion.</p>
-</aside>
 <p>It is defined in this way so that the movement of each individual control point is kept together in the comma (or space) separated list of floating point values. It also allows for the future use of external 'control point files'.</p>
 <p>The simplest distortion using control points is the <code><a href="#affine">Affine</a></code> distortion, though this as you will see later is usually defined in terms of three points, you can use just one or two control point movements. In actual fact <code><a href="#srt">SRT</a></code> is simply a two or one point sub-set of a <code><a href="#affine">Affine</a></code> distortion.</p>
 <p>For example, here we move the 'nose' of our koala image at <code>28,24</code> to the new position <code>45,40</code> (as indicated by the red arrow), which results in a simple 'translation' of the image location.</p>
@@ -701,11 +695,11 @@ magick rose: -distort SRT \
 
 <h3 id="control_coordinates">Image Coordinates vs Pixel Coordinates</h3>
 <p>The use of control points in the general case is straight forward, but becomes more difficult when you need to align a distorted image, with another image or drawn constructions.</p>
-<p>The reason is that while most operators in IM handle coordinates in terms of a '<em>Pixel Positions</em>' (for example when <a href="../crop/#crop">Cropping</a>, <a href="../draw/#draw">Drawing</a>, etc.) distortions deal with coordinates in mathematical '<em>Image Coordinates</em>'.</p>
+<p>The reason is that while most operators in IM handle coordinates in terms of a '<em>Pixel Positions</em>' (for example when <a href="../crop/#crop">Cropping</a>, <a href="../draw/#primitives">Drawing</a>, etc.) distortions deal with coordinates in mathematical '<em>Image Coordinates</em>'.</p>
 <p>What you need to remember is that pixels in an image are not a 'point' but actually an 'area', 1 pixel unit in size. That is, a pixel located at <code>10,10</code>defines a square area of color, going from <code>10</code>units down/across to <code>11</code>units down and across. In terms of <em>image coordinates</em>the 'pixel' center is actually located at <code>10.5,10.5</code>. That is, 0.5 needs to be added when you are distorting an image to move the center of a 'pixel' to a specific location.</p>
 <p>So to re-position the corner 'pixels' of an image you would thus need to move the image in terms of the pixels located at <code>0.5,0,5</code>and <code><em>Width</em>-0.5,<em>Height</em>-0.5</code>. On the other hand to reposition the image in terms of the actual 'edges' of the image you would simply use the coordinates <code>0.0,0,0</code>and <code><em>Width</em>,<em>Height</em></code>.</p>
 <p>You just need to think about what you actually wanting to position, the center of an images 'pixels' or the 'edges' of the image. Or if it actually even matters for your particular problem.</p>
-<p>Remember that if you want to <a href="../draw/#draw">draw</a>other elements onto your distorted image, you will need to give draw positions in terms of '<em>Pixel Positions</em>'. And yes the "<a href="https://imagemagick.org/command-line-options/#draw"><code>-draw</code></a>" operator can draw lines, circles, and other shapes using floating point values. Similarly the stroke width and/or radii of the objects can also be given as floating point values.</p>
+<p>Remember that if you want to <a href="../draw/#primitives">draw</a>other elements onto your distorted image, you will need to give draw positions in terms of '<em>Pixel Positions</em>'. And yes the "<a href="https://imagemagick.org/command-line-options/#draw"><code>-draw</code></a>" operator can draw lines, circles, and other shapes using floating point values. Similarly the stroke width and/or radii of the objects can also be given as floating point values.</p>
 <div class="table-responsive">
 <table class="im-figs">
 <tr>
@@ -828,7 +822,7 @@ magick koala.gif -alpha set -virtual-pixel Transparent \
 </div>
 <figure class="im-output"><a href="koala_affine_proj.png"><img src="koala_affine_proj.png" alt="Example output: koala_affine_proj.png" loading="lazy"></a></figure>
 </div>
-<p>The older way of doing this distortion in ImageMagick was to use the "<a href="https://imagemagick.org/command-line-options/#affine"><code>-affine</code></a>" and "<a href="https://imagemagick.org/command-line-options/#transform"><code>-transform</code></a>" operational pair. However as of IM v6.4.2-8 this is just a simple call to <code>AffineProjection</code> using the 'plus' or 'bestfit' form of the <a href="#distort">Distort Operator</a>. See the <a href="affine/">Affine Matrix Transforms</a> sub-page for more details.</p>
+<p>The older way of doing this distortion in ImageMagick was to use the "<a href="https://imagemagick.org/command-line-options/#affine"><code>-affine</code></a>" and "<a href="https://imagemagick.org/command-line-options/#transform"><code>-transform</code></a>" operational pair. This is just a simple call to <code>AffineProjection</code> using the 'plus' or 'bestfit' form of the <a href="#distort">Distort Operator</a>. See the <a href="affine/">Affine Matrix Transforms</a> sub-page for more details.</p>
 
 <h3 id="affine_examples">Affine Distortion Examples</h3>
 <h4 id="affine_tile">Affine Tiling</h4>
@@ -852,7 +846,7 @@ magick checks.png    -alpha set    -virtual-pixel tile \
 <p>Note that I also used a <code><a href="https://imagemagick.org/command-line-options/#filter">-filter</a> point</code> to turn off <a href="#distort_ewa">EWA Resampling</a>, so as speed up the operation, as well as ensure a perfect (unsampled) copy of the source image pixels.</p>
 <p>The <a href="#distort_viewport">Distort Viewport</a> can also specify an offset, so as to 'roll' the tiled images on the resulting image.</p>
 <h4 id="cube3d">3d Cubes, using Affine Layering</h4>
-<p>The <code><a href="#affine">Affine</a></code> distortion, with its control points is ideal for generating Orthographic, and Isometric Cubes (see Wikipedia, <a href="http://en.wikipedia.org/wiki/Orthographic_projection">Orthographic Projection</a> and <a href="http://en.wikipedia.org/wiki/Isometric_projection">Isometric Projection</a> for definitions), from three images. All that you need to do is figure out four control points on a destination image.</p>
+<p>The <code><a href="#affine">Affine</a></code> distortion, with its control points is ideal for generating Orthographic, and Isometric Cubes (see Wikipedia, <a href="https://en.wikipedia.org/wiki/Orthographic_projection">Orthographic Projection</a> and <a href="https://en.wikipedia.org/wiki/Isometric_projection">Isometric Projection</a> for definitions), from three images. All that you need to do is figure out four control points on a destination image.</p>
 <p>As we will be using a <a href="../layers/#merge">Image Layering Technique</a> the points can even have negative values, and allows IM to adjust the final image size accordingly to the generated warped images.</p>
 <p>For this example I'll choose the control points <code>0,0</code> for the center of the cube, and three points equally spaced around that central point, at <code>-87,-50</code>, <code>87,-50</code>, and <code>0,100</code>. All that I then need to is map the appropriate corners of three (preferably square) images to these control points.</p>
 <div class="im-example">
@@ -936,7 +930,7 @@ magick checks.png    -alpha set    -virtual-pixel tile \
 <p>Also as the scaling factor is constant over the whole destination image, with edges aligned to a whole pixel (integer) dimension, the algorithm can greatly simplify its processing and the caching requirements of the filter it uses. All these limitations allow for various optimizations that make it very fast in comparison to the work distort needs to do.</p>
 <p>Distort can also <a href="../resize/">Resize Images</a>, but does so in a single pass, that directly converts from the original image to the resulting new image. It does not need to align the edges to integer pixel positions, and could rotate, and scale each pixel position. In other words it is a much more general operator that requires it to do lot of extra processing for each pixel in the final result, with fewer places for optimization.</p>
 <p>To make <a href="#distort">Distort</a> generate an equivalent image as <a href="../resize/">Resize</a>, it needs to follow the exact same limitations, and use some complex image processing trickery. This was discussed on the IM forums, in <a href="https://jqmagick.imagemagick.org/discourse-server/viewtopic.php?p=68362">Correct Resize (using distorts)</a>, and resulted in an equivalent distort resize technique based on the use of the <a href="#affine">Affine Distortion Method</a>.</p>
-<p>The resulting '<strong><code>Resize</code></strong>' distortion method was added to ImageMagick version 6.6.9-2. The command line interface (CLI) version of this distortion will accept and convert the exact same <a href="../basics/#arg_geometry">Geometry Argument</a> as <a href="../resize/">Resize</a> does, including the slight discrepancy in scaling factors for the two dimensions, making this a direct resize alternative.</p>
+<p>The resulting '<strong><code>Resize</code></strong>' distortion method makes this easy. The command line interface (CLI) version of this distortion will accept and convert the exact same <a href="../basics/#arg_geometry">Geometry Argument</a> as <a href="../resize/">Resize</a> does, including the slight discrepancy in scaling factors for the two dimensions, making this a direct resize alternative.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick logo:  -distort Resize 150x  logo_resized.png</code></pre>
@@ -1238,9 +1232,6 @@ magick rose: -alpha set -virtual-pixel transparent -interpolate Spline \
 <p>Note that due to the complexity of the reverse pixel mapping needed to perform a <code>BilinearForward</code> distortion, the <a href="#area_resample">Area Resampling</a> is currently turned off.</p>
 <p>As such areas of extreme compression (more than a factor of 2) will likely show some aliasing effects (see the edges of the lines in the examples above. However using <a href="#super_sample">Super-Sampling</a>, or <code>-interpolate Spline</code> can be used to improve the quality of the final image.</p>
 </aside>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.5.7-0 the <code>BilinearForward</code> distortion was still in development and had problems with specific 'degenerate' cases, that could cause a 'black' error image in specific situations.</p>
-</aside>
 <h4 id="bilinear_reverse">Reversed Bilinear Distortion</h4>
 <p>Because only horizontal and vertical lines remain straight you cannot use a '<code>BilinearForward</code> distortion to reverse the distortion. As the grid lines in the transformed image are no longer horizontal or vertical, they will no longer remain straight in the resulting image!</p>
 <p>For example swapping coordinate pairs, and re-applying the 'forward' distortion (such as we did using the <code><a href="#perspective">Perspective</a></code> distortion above) will fail to recover the original image.</p>
@@ -1259,12 +1250,9 @@ magick rose: -alpha set -virtual-pixel transparent -interpolate Spline \
      mandrill_blin_rev.jpg</code></pre>
 <figure class="im-figure"><a href="mandrill_blin.jpg"><img src="mandrill_blin.jpg" width="128" height="128" alt="Example output: mandrill_blin.jpg" loading="lazy"></a> <span class="im-op">→</span> <a href="mandrill_blin_rev.jpg"><img src="mandrill_blin_rev.jpg" width="128" height="128" alt="Example output: mandrill_blin_rev.jpg" loading="lazy"></a></figure>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>As previously stated, due to the complexity of a <code><a href="#bilinear_forward">BilinearForward</a></code> distortion, the <a href="#area_resample">Area Resampling</a> is currently turned off, which in the above causes sever aliasing effects.</p>
+<p>As previously stated, due to the complexity of a <code><a href="#bilinear_forward">BilinearForward</a></code> distortion, the <a href="#area_resample">Area Resampling</a> is currently turned off, which in the above causes severe aliasing effects.</p>
 </aside>
-<p>The <code><a href="#bilinear_reverse">BilinearReverse</a></code>has the same distance ratio preserving features of a <code>BilinearFoward</code> but will convert any quadrilateral into an orthogonally aligned rectangle, ensuring the sides of the quadrilateral remain straight when mapped to a vertical and horizontal alignment. As you can see in the above.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.5.1-2 the <code>BilinearReverse</code> distortion was implemented simply as <code>Bilinear</code>.</p>
-</aside>
+<p>The <code><a href="#bilinear_reverse">BilinearReverse</a></code>has the same distance ratio preserving features of a <code>BilinearForward</code> but will convert any quadrilateral into an orthogonally aligned rectangle, ensuring the sides of the quadrilateral remain straight when mapped to a vertical and horizontal alignment. As you can see in the above.</p>
 <p>Some implementations of a bilinear distortion (including older versions of IM and the <a href="http://www.leptonica.com/local-sources.html">Leptonica Library</a>) only implemented the above simpler (reversed) version of Bilinear distortion. However such a distortion is not very well suited to 'forward mapping' a rectangular image.</p>
 <p>For example, here I try to use a <code><a href="#bilinear_reverse">BilinearReverse</a></code> for a distortion which should probably have used a <code><a href="#bilinear_forward">BilinearForward</a></code> distortion.</p>
 <pre class="im-code"><code>magick mandrill_grid.jpg -alpha set -virtual-pixel black \
@@ -1297,7 +1285,7 @@ magick rose: -alpha set -virtual-pixel transparent -interpolate Spline \
 <figure class="im-output"><a href="bilinear_fwd_tile.png"><img src="bilinear_fwd_tile.png" width="90" height="90" alt="Example output: bilinear_fwd_tile.png" loading="lazy"></a></figure>
 </div>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>As previously stated, due to the complexity of a <code><a href="#bilinear_forward">BilinearForward</a></code> distortion, the <a href="#area_resample">Area Resampling</a> is currently turned off, which in the above causes sever aliasing effects.</p>
+<p>As previously stated, due to the complexity of a <code><a href="#bilinear_forward">BilinearForward</a></code> distortion, the <a href="#area_resample">Area Resampling</a> is currently turned off, which in the above causes severe aliasing effects.</p>
 </aside>
 <p>As such I do not recommend using a tiled form of <code><a href="#bilinear_forward">BilinearForward</a></code>. However I do recommend you define an appropriate <code><a href="https://imagemagick.org/command-line-options/#mattecolor">-mattecolor</a></code> when using the forward distortion, to prevent the appearance of unexpected gray patches of 'sky'.</p>
 <h4 id="bilinear_internals">Bilinear Internals</h4>
@@ -1451,7 +1439,7 @@ magick grid16_polynomial.png -virtual-pixel gray \
 <p>This are distortions that involve the use of radial vectors as the major component of the distortion process.</p>
 
 <h3 id="arc">Arc Distortion (curving images into circular arcs)</h3>
-<p>The <code>Arc</code> distortion (as of IM v6.3.5-5) is a simple variation of a much more complex, <a href="#polar">polar distortion</a> (see below).</p>
+<p>The <code>Arc</code> distortion is a simple variation of a much more complex, <a href="#polar">polar distortion</a> (see below).</p>
 <p>By default it will curve the given image into a perfectly circular arc over the angle given, and without other arguments it will try to preserve the scaling of both the horizontal center-line of the image, and the image's aspect ratio, as much as possible.</p>
 <p>To do this it takes up to four arguments.</p>
 <p class="text-center"><code><em>arc_angle &nbsp; rotate_angle &nbsp; top_radius &nbsp; bottom_radius</em></code></p>
@@ -1522,7 +1510,7 @@ magick -font Candice -pointsize 20 label:' Around the World ' \
 <figure class="im-output"><a href="arc_circle_tile.jpg"><img src="arc_circle_tile.jpg" alt="Example output: arc_circle_tile.jpg" loading="lazy"></a></figure>
 </div>
 <p>Unfortunately, as you can see, this not only joins the image together properly, but also generates duplicate lines of the image into and out-of the primary ring. Not good.</p>
-<p>As of IM v6.4.2-6 a new <a href="../misc/#virtual-pixel">Virtual Pixel</a> method, <a href="../misc/#horizontal_tile">HorizontalTile</a>, solves this problem. This method tiles the image sideways only, so it creates a good join for our circled image, but fills the areas above and below the tiles with the current background color, producing a perfect circle of text.</p>
+<p>The <a href="../misc/#virtual-pixel">Virtual Pixel</a> method, <a href="../misc/#horizontal_tile">HorizontalTile</a>, solves this problem. This method tiles the image sideways only, so it creates a good join for our circled image, but fills the areas above and below the tiles with the current background color, producing a perfect circle of text.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick -font Candice -pointsize 20 label:' Around the World ' \
@@ -1649,7 +1637,7 @@ magick -font Candice -pointsize 20 label:' Around the World ' \
 <p>Unfortunately as virtual offsets are used to position the image, the exact positioning is limited to integer pixel sizes. You cannot position a <a href="#arc">Arc Distortion</a> to a sub-pixel defined location without doing a second distortion. However you can do this for a <a href="#polar">Polar Distortion</a> (see next).</p>
 
 <h3 id="polar">Polar Distortion (full circle distorts)</h3>
-<p>The <code>Polar</code> distort (Added IM v6.4.2-6) is a more low level version of the <code><a href="#arc">Arc</a></code> distortion above. But it will not automatically do 'bestfit', nor does it try to preserve the aspect ratios of images.</p>
+<p>The <code>Polar</code> distort is a more low level version of the <code><a href="#arc">Arc</a></code> distortion above. But it will not automatically do 'bestfit', nor does it try to preserve the aspect ratios of images.</p>
 <p>The 6 optional floating point arguments are...</p>
 <p class="text-center"><code>Radius_Max Radius_Min Center_X,Center_Y Start_Angle,End_Angle</code></p>
 <p>All the arguments are optional at the spaced positions.</p>
@@ -1827,8 +1815,8 @@ magick checks_depolar.png  -virtual-pixel HorizontalTile -background None \
 <p>Special thanks goes to <a href="http://www.fmwconcepts.com/fmw/fmw.html">Fred Weinhaus</a> for the special uses of a DePolar-Polar cycle, and for insisting that I ensure that these distortions were fully reversible for rectangular images. He puts this technique to good effect in a number of his <a href="http://www.fmwconcepts.com/imagemagick/index.html">ImageMagick Scripts</a>, including <code><a href="http://www.fmwconcepts.com/imagemagick/bump/index.php">bump</a></code>, <code><a href="http://www.fmwconcepts.com/imagemagick/ripples/index.php">ripples</a></code>, and <code><a href="http://www.fmwconcepts.com/imagemagick/striations/index.php">striations</a></code>.</p>
 
 <h3 id="barrel">Barrel Distortion (correcting lens distortions)</h3>
-<p>The Barrel Distortion (added to IM v6.4.2-4) is designed specifically for correcting the spherical distortions caused by camera lenses in photos. That is distortions such as barrel and pincushion effects, which are effectively the reverse of each other.</p>
-<p>For actual application of using this operator for lens distortion correction see the section, <a href="../#lens">Lens Correction</a>.</p>
+<p>The Barrel Distortion is designed specifically for correcting the spherical distortions caused by camera lenses in photos. That is distortions such as barrel and pincushion effects, which are effectively the reverse of each other.</p>
+<p>For actual application of using this operator for lens distortion correction see the section, <a href="../lens/">Lens Correction</a>.</p>
 <p>The distort is implemented based on a set of 4 coefficient values, known as <code>A</code>, <code>B</code>, <code>C</code>, and <code>D</code>, as defined by <a href="http://webuser.fh-furtwangen.de/~dersch/">Professor Helmut Dersch</a>, in a website that has since vanished. You can see a <a href="http://waybackmachine.org/web/web.php">Wayback Machine</a> archive of the site at <a href="http://replay.waybackmachine.org/20090613040829/http://www.all-in-one.ee/~dersch/barrel/barrel.html">Correcting Barrel Distortion</a>.</p>
 <p>The values basically form a distortion equation such that...</p>
 <p class="text-center"><code><em>R<sub>src</sub></em> = r * ( A*<em>r<sup>3</sup></em> + B*<em>r<sup>2</sup></em> + C*<em>r</em> + D )</code></p>
@@ -1927,7 +1915,7 @@ magick checks.png -virtual-pixel gray \
 
 <h3 id="cylinder2plane">Cylinder 2 Plane</h3>
 <p>The <code>Cylinder2Plane</code> distort is a radial projective distortion from a point in the center of a cylinder to a flat plane that is at a tangent to that cylinder.</p>
-<figure class="im-figure"><img src="cylinder2plane.png" width="383" height="275" alt="diagram: cylinder2plane.png" loading="lazy"></figure>
+<figure class="im-figure"><img src="../img_diagrams/cylinder2plane.png" width="383" height="275" alt="diagram: cylinder2plane.png" loading="lazy"></figure>
 <p>This arrangement is typical of a special pinhole camera known as a <a href="http://mottweilerstudio.com/wordpress/cameras/">P.90 camera</a>. where a photo of 90 degree arc is captured on a film that forms a cylinder in the camera.</p>
 <p>Here is an example photo from such a camera:</p>
 <figure class="im-figure"><img src="../img_photos/p90_orig.jpg" width="512" height="328" alt="p90_orig.jpg" loading="lazy"></figure>
@@ -1995,7 +1983,7 @@ magick checks.png -virtual-pixel gray \
 <li>A built-in rose image is then added and sandwiched between the two copies of these sprocket holes and appended together (with black fill) to create a single frame of the final film strip.</li>
 <li>This is duplicated to create a film strip of 4 frames, that will define the length of the final image.</li>
 <li>A 20 frame animation is created using SRT 'translation' distortions See <a href="../anim_mods/#distort">Distort Animations</a>.</li>
-<li>Then each of those 20 frames is then distorted onto a cylinder over an arc of 115 degrees, using a virtual pixel setting to generate an infinite horizontale tile of the film strip</li>
+<li>Then each of those 20 frames is then distorted onto a cylinder over an arc of 115 degrees, using a virtual pixel setting to generate an infinite horizontal tile of the film strip</li>
 <li>The angle in this case is for just for the width of the input image the width of the final image is more than 180 degrees, as I did not use a 'plus' version of the distort. So while the distorted width shrinks width wise, the output image does not.</li>
 <li>A final border is added, and animation settings applied.</li>
 </ul>
@@ -2003,7 +1991,7 @@ magick checks.png -virtual-pixel gray \
 <h2 id="freeform_distorts">Multi-Point and Freeform Distorts</h2>
 
 <h3 id="shepards">Shepard's Distortion (taffy-like distort)</h3>
-<p>Shepard's method (added to IM v6.4.2-4) uses the movement of the given control points to distort the image in terms of 'local' effects. You can think of this as equivalent to a thick block of 'taffy' representing the source image, having pins driven into it and then the pins moved around.</p>
+<p>Shepard's method uses the movement of the given control points to distort the image in terms of 'local' effects. You can think of this as equivalent to a thick block of 'taffy' representing the source image, having pins driven into it and then the pins moved around.</p>
 <p>More technically it moves points in terms of a <a href="http://www.ems-i.com/smshelp/Data_Module/Interpolation/Inverse_Distance_Weighted.htm">Inverse Squared Distance Interpolation</a>.</p>
 <p>If only one control point is used, naturally the whole image is moved (translated), just as you would get for an one point <code><a href="#affine">Affine</a></code> distortion. Not very interesting.</p>
 <p>So let's try moving two control points. For example let's torture the 'koala' by pulling on his ears (at <code>30,11</code> and <code>48,29</code>)...</p>
@@ -2130,7 +2118,7 @@ magick mandrill_grid.jpg -alpha set -virtual-pixel black -interpolate Spline \
         koala_ear_push.png</code></pre>
 <figure class="im-figure"><a href="koala_push.png"><img src="koala_push.png" width="75" height="75" alt="Example output: koala_push.png" loading="lazy"></a> <span class="im-op">→</span> <a href="koala_ear_push.png"><img src="koala_ear_push.png" width="75" height="75" alt="Example output: koala_ear_push.png" loading="lazy"></a></figure>
 <h4 id="shepards_power">Shepard's Power Factor</h4>
-<p>Normally the distance weights of a shepard's IDW (Inverse Weighted Distance) follows an inverse square law (<sup>1</sup>/<sub>r<sup>2</sup></sub>), however as of IM v6.8.0-10 you can now use the expert <a href="../basics/#define">define</a> <code>shepards:power</code> to control the 'power-level' of the global weights.</p>
+<p>Normally the distance weights of a shepard's IDW (Inverse Weighted Distance) follow an inverse square law (<sup>1</sup>/<sub>r<sup>2</sup></sub>), however you can use the expert <a href="../basics/#define">define</a> <code>shepards:power</code> to control the 'power-level' of the global weights.</p>
 <p>If not defined it has a value of 2.0, but by defining it smaller you can general more localized distortions around the moved control points from the overall average displacement of the distorted image. Using a larger value will generate a larger area of effect around the control points.</p>
 <p>For example, here is a repeat of the 'koala ear pulling' example, with different power levels applied to distortion weights.</p>
 <pre class="im-code"><code>magick koala.gif -virtual-pixel Black -define shepards:power=0.5 \

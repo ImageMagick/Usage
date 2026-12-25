@@ -18,7 +18,7 @@ sample: |
 <p class="text-center"><strong>Do not use GIF as an intermediate file format, use MIFF, or PNG images.</strong></p>
 
 <h3 id="annotating">Annotating - add a copyright notice over <em>all</em> frames</h3>
-<p>As of IM version 6.2.6, you can <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code> an animation, in similar way to that detailed in <a href="../annotating/#anno_on">Annotating on top of Images</a>, simply by doing so.</p>
+<p>You can <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code> an animation, in similar way to that detailed in <a href="../annotating/#anno_on">Annotating on top of Images</a>, simply by doing so.</p>
 <p>For example, here we annotate the <a href="../anim_basics/#previous">previous dispose animation</a> created in <a href="../anim_basics/">Animation Basics</a>.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -32,7 +32,7 @@ gif_anim_montage annotate.gif annotate_frames.gif</code></pre>
 </div>
 <figure class="im-figure"><a href="annotate_frames.gif"><img src="annotate_frames.gif" alt="Example output: annotate_frames.gif" loading="lazy"></a></figure>
 <p>The reason this works, is that <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code> will position text relative to the virtual canvas of an image, and not relative to the actual image data. As such the position of the text on each frame is correct for an animated image.</p>
-<p>Before version 6.2.6 however <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code>, like many other image operators, positioned information, and overlays, relative to the actual image, and ignored any page or virtual canvas offset a sub-frame may have.</p>
+
 <p>One word of warning, drawing on an animation like this, without first <a href="../anim_basics/#coalesce">Coalescing</a> the animation, can cause some unusual effects, due to an animations existing optimization scheme (see next set of examples). As such (and as you will see) removing any existing frame and transparency optimizations by <a href="../anim_basics/#coalesce">Coalescing</a> it first is recommended.</p>
 
 <h3 id="draw">Drawing - modify a coalesced animation</h3>
@@ -68,7 +68,7 @@ gif_anim_montage draw_circle.gif draw_circle_frames.gif</code></pre>
 </aside>
 
 <h3 id="frame_mod">Frame by Frame - modifying one frame at a time</h3>
-<p>By using the IM <a href="../basics/#image_seq">Image List or Sequence Operators</a> you can modify each frame of the animation separately. The trick is to extract each frame in parenthesis, modify it, then replace the original image with the modified version.</p>
+<p>By using the IM <a href="../basics/#image_lists">Image List or Sequence Operators</a> you can modify each frame of the animation separately. The trick is to extract each frame in parenthesis, modify it, then replace the original image with the modified version.</p>
 <p>For example, here we add text as a copyright watermark into the animation, as an animation itself, making it even harder to remove. So as not to completely destroy the animation, I also used semi-transparent colors.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -86,9 +86,6 @@ gif_anim_montage frame_mod.gif frame_mod_frames.gif</code></pre>
 </div>
 <figure class="im-figure"><a href="frame_mod_frames.gif"><img src="frame_mod_frames.gif" alt="Example output: frame_mod_frames.gif" loading="lazy"></a></figure>
 <p>Note the use of <a href="../basics/#parenthesis">Parenthesis</a>, to limit the effect of the <code><a href="https://imagemagick.org/command-line-options/#annotate">-annotate</a></code> operation to just a simple 'clone' of one frame of the animation. The modified image is then returned to its proper position in the image sequence using the <a href="../basics#swap">Swap</a> and <a href="../basics#delete">Delete</a> operators.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>The single number usage in the <code><a href="https://imagemagick.org/command-line-options/#swap">-swap</a></code> operator was added in IM v6.3.4-3. before this you would need to specify <code>-swap 3</code> as <code>-swap -1,3</code>, for it to work properly.</p>
-</aside>
 <p>This technique of modifying individual frames will probably be one of the most important techniques in manipulating image animations you will encounter.</p>
 <p>You will also notice that I actually added the same text to both the first and second image. The first image in the above animation is a <a href="../anim_basics/#zero">Zero Delay Intermediate Frame</a>, which is used to define the background for the rest of this animation. That is, it flashes by so fast, it is not usually visible to the users, nor is it meant to be visible.</p>
 <p>Thus the first two actual frames in the above animation should be regarded as a single visible frame, rather than two separate frames. The frame with a non-zero time delay is the last frame of a 'display' frame sequence.</p>
@@ -97,7 +94,7 @@ gif_anim_montage frame_mod.gif frame_mod_frames.gif</code></pre>
 <p class="text-center"><strong>Study an animation before attempting to modifying it.<br> It can make a BIG difference to the final result.</strong></p>
 
 <h3 id="crop">Cropping - limit the area of animation</h3>
-<p>IM has endeavored to make the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> image operation work correctly relative to an images virtual canvas rather than to the actual image (IM version 6.1.1 onward). This in turn allows you to do things previously not directly possible.</p>
+<p>IM has endeavored to make the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> image operation work correctly relative to an images virtual canvas rather than to the actual image. This in turn allows you to do things previously not directly possible.</p>
 <p>For example crop the images of a GIF animation and still have it work as expected for all animations.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -121,7 +118,7 @@ gif_anim_montage cropped.gif cropped_frames.gif</code></pre>
 
 <h3 id="crop_viewport">Crop the Canvas Too - viewport crop of the animation</h3>
 <p>Just as a normal crop, preserved the virtual canvas of the original images, so did a crop of an animation. This is probably not the intent in this case.</p>
-<p>Because of this, in IM version 6.2.4-5, a special flag <code>!</code> was added to the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> argument. This flag will cause crop to not only crop the individual image frames, but also adjust the page or canvas information about the image to that same area.</p>
+<p>For this purpose you can add the special flag <code>!</code> to the <code><a href="https://imagemagick.org/command-line-options/#crop">-crop</a></code> argument. This flag will cause crop to not only crop the individual image frames, but also adjust the page or canvas information about the image to that same area.</p>
 <p>This is known as a 'viewport crop', as the result will be as if you are looking at the image though a 'window' or 'viewport' of the size and position of the crop argument.</p>
 <p>Not only is the size of the virtual canvas set to the size of the crop area, but the offset of each frame in the animation is adjusted to keep things correct. (See <a href="../crop/#crop_viewport">Viewport Crop with Canvas/Page Adjustments</a>).</p>
 <p>For example let's repeat the previous crop, but also crop the canvas information using the <code>!</code> flag:</p>
@@ -143,7 +140,7 @@ gif_anim_montage crop_viewport.gif crop_viewport_frames.gif</code></pre>
 
 <h3 id="trim">Bounds Trimming - automatic canvas size correction</h3>
 <p>As with the previous operations trimming an animation can be tricky. If the animation consists of a simple <a href="../anim_basics/#cleared">Cleared Frame Animation</a>, then you can trim an animation simply by working out the maximum bounds of all the individual frames within the animation.</p>
-<p>As of IM v6.3.4-8 you can do this very easily using a <code>TrimBounds</code> layer method.</p>
+<p>You can do this very easily using a <code>TrimBounds</code> layer method.</p>
 <pre class="im-code"><code>magick anim_bgnd.gif -layers TrimBounds anim_trim_bounds.gif</code></pre>
 <figure class="im-figure"><a href="../anim_basics/anim_bgnd.gif"><img src="../anim_basics/anim_bgnd.gif" width="100" height="100" alt="Example output: anim_bgnd.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="anim_trim_bounds.gif"><img src="anim_trim_bounds.gif" alt="Example output: anim_trim_bounds.gif" loading="lazy"></a></figure>
 <p>For users before this version of IM you can still do the same thing, but only in a two step process (which also performs other unwanted processing). To do this you would use a <a href="../layers/#merge">Layers Merge</a> to merge all the frames of an animation down to a single layer, and then have IM report the size and offset of that layer:</p>
@@ -197,7 +194,7 @@ repage_offset.gif[4] GIF 32x32 100x100+40+85 8-bit PseudoClass 4c 1.42KiB 0.000u
 </aside>
 
 <h3 id="reverse">Reversing Animations - making animations run backward, or cycle</h3>
-<p>As of IM v6.3.3, the <code><a href="https://imagemagick.org/command-line-options/#reverse">-reverse</a></code> image sequence operator was added (see <a href="../basics/#reverse">Reverse Operator</a> for more details). This allows you very simply reverse the order of a coalesced animation sequence.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#reverse">-reverse</a></code> image sequence operator does this for you (see <a href="../basics/#reverse">Reverse Operator</a> for more details). It simply reverses the order of a coalesced animation sequence.</p>
 <p>For example, here I make a 'hand draw k' animation become undrawn!</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -211,7 +208,7 @@ repage_offset.gif[4] GIF 32x32 100x100+40+85 8-bit PseudoClass 4c 1.42KiB 0.000u
 
 <h3 id="patrol">Patrol Cycles - cycle back and forth between two ends</h3>
 <p>A similar technique is to add a reversed order of frames to the end of the animation, so the resulting animation cycles between the first and last frames of the original animation. It's a bit like a guard walking a patrol between two points, and is called a 'Patrol Cycle'.</p>
-<p>Here I use the image <a href="../basics/#duplicate">Duplicate Operator</a> (added to IM v6.6.8-7) to generate the extra frames (reversed).</p>
+<p>Here I use the image <a href="../basics/#duplicate">Duplicate Operator</a> to generate the extra frames (reversed).</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick script_k.gif -coalesce   -duplicate 1,-2-1 \
@@ -254,7 +251,7 @@ repage_offset.gif[4] GIF 32x32 100x100+40+85 8-bit PseudoClass 4c 1.42KiB 0.000u
 <figure class="im-output"><a href="rose_flip_pause.gif"><img src="rose_flip_pause.gif" width="70" height="46" alt="Example output: rose_flip_pause.gif" loading="lazy"></a></figure>
 </div>
 <p>As you can see the timing delays can become very important for generating a good animations, allowing the animation to 'rest' at just the right points.</p>
-<p>As of IM v6.6.9 you can set the delay using a <a href="../transform/#fx_escapes">FX Percent Escapes</a> calculating based on the index of the image. Here the FX expression says use a delay of 10 if the image ingex is not the first (t=0) or the last (t=n-1), otherwise use larger value.</p>
+<p>You can set the delay with a <a href="../transform/#fx_escapes">FX Percent Escape</a> calculation based on the index of the image. Here the FX expression says use a delay of 10 if the image ingex is not the first (t=0) or the last (t=n-1), otherwise use larger value.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick rose: \( +clone -flip \)  -morph 5 \
@@ -345,9 +342,6 @@ repage_offset.gif[4] GIF 32x32 100x100+40+85 8-bit PseudoClass 4c 1.42KiB 0.000u
 <p>This is perfect for a repeating or cyclic animation such as above, but may not be very good for generating transitions from one image to a new image. In that case you want the final frame to have a multiplier of <code>1.0</code> for the final frame, use the formula <code>%[fx:t/(n-1)]</code>.</p>
 <p>This is only a sample of what can now be done easily using image indexes in <code>%[fx:...]</code> calculations. Imagine what is possible with a more complex distortions.</p>
 <p>Without the use of image index calculations, the above would have required an external shell loop, to generate each frame individually, and a separate step to collect the frames to form the final animation. Examples of such looped shell scripts are given in <a href="../warping/#animations">Simple Warped Image Animations</a> as these operators do not allow the use of <a href="../basics/#arg_percent">Percent Escapes</a> in their arguments.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.6.9-0 <a href="../basics/#arg_percent">Percent Escapes</a> and <a href="../transform/#fx_escapes">FX Percent Escapes</a> involving image indexes, such as <code>%p</code>, <code>%n</code>, <code>%[fx:t]</code> and <code>%[fx:n]</code> were broken. Typically they would only return unhelpful values of either <code>0</code> or <code>1</code>, and not the actual index and number of images in the current image sequence.</p>
-</aside>
 
 <h3 id="label">Append a Label - add a label to whole animation</h3>
 <p>As always there are a number of ways to actually append a label to an image.</p>
@@ -403,19 +397,16 @@ repage_offset.gif[4] GIF 32x32 100x100+40+85 8-bit PseudoClass 4c 1.42KiB 0.000u
 <figure class="im-output"><a href="script_k_alpha_rm.gif"><img src="script_k_alpha_rm.gif" width="53" height="54" alt="Example output: script_k_alpha_rm.gif" loading="lazy"></a></figure>
 </div>
 <p>Of course the resulting optimization may not be the as optimal as the original, but the animation no longer has any transparency in it. As an additional side-effect, any <code><a href="../anim_basics/#background">Background</a></code> dispose settings in the animation will have been converted to either <code><a href="../anim_basics/#none">None</a></code> or <code><a href="../anim_basics/#previous">Previous</a></code>, by the <a href="../anim_opt/#frame_opt">Frame Optimization</a> process, as transparency is no longer an issue.</p>
-<aside class="im-note im-note-warning" aria-label="Version note">
-<p><a href="../masking/#alpha_remove">Alpha Remove</a> was added to IM v6.7.5. If your IM version is older you will need to use an alternative method such as using a side effect of the <a href="../crop/#border">Border Operator</a>. See <a href="../masking/#remove">Remove Transparency</a> for details of this and other methods.</p>
-</aside>
 <p>A more complex background handling such as underlaying a background image or pattern, requires a much more complex handling of animations, than the simple modifications we have looked at so far. This is what we will look at next.</p>
 
 <h2 id="compose">Multi-Image Alpha Composition</h2>
 <p>The next level of animation handling requires you to be able to compose single static images either over, or under an existing animation. That is, general <a href="../compose/#compose">Alpha Composition</a>. This gets even trickier when two separate sets of images are being merged.</p>
-<p>Before IM v6.3.3-7 multi-list composition was only possible using specially designed API scripts, or shell scripts that saved and merged individual frames of the animation. Neither was very nice techniques, but that was all that was possible. That is, now changed.</p>
+<p>ImageMagick provides two ways to do this from the command line: drawing a single image onto every frame, and compositing two complete image lists together.</p>
 
 <h3 id="compose_draw">Draw Images - draw an image onto a list of images</h3>
-<p>The <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> operator has the ability to compose a <em>source</em> image on top of a list of images. It is also the only multi-image alpha composition method that you could use in the <code><a href="../basics/#mogrify">mogrify</a></code> command, or against multiple images, before IM v6.3.3-7.</p>
-<p>The reason this Alpha Composition technique was so important was because it allowed you to specify an image as a separate argument to the current image list. That is, within the quoted <a href="../draw/#mvg">Magick Vector Graphic</a> language of <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code>.</p>
-<p>Because of its historical importance, I will show its use in detail, especially for users which still have older versions of IM.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code> operator has the ability to compose a <em>source</em> image on top of a list of images. It is also the only alpha composition method that you can use in the <code><a href="../basics/#mogrify">mogrify</a></code> command.</p>
+<p>This Alpha Composition technique is useful because it allows you to specify an image as a separate argument to the current image list. That is, within the quoted <a href="../draw/#mvg">Magick Vector Graphic</a> language of <code><a href="https://imagemagick.org/command-line-options/#draw">-draw</a></code>.</p>
+<p>For most other work the <a href="#composite_single">Layers Composite</a> method below is simpler and more flexible.</p>
 <p>For example, here I overlay rose image over the whole animation.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -427,11 +418,12 @@ repage_offset.gif[4] GIF 32x32 100x100+40+85 8-bit PseudoClass 4c 1.42KiB 0.000u
 </div>
 <p>This allows you to <a href="../compose/#compose">Compose</a> an external <em>source</em> image over every image in the current image sequence.</p>
 <p>This is good enough for most purposes. For example by using the <code><a href="../compose/#dstover">Dst_Over</a></code> composition method you could also place an image 'under' the animation as a static background.</p>
-<p>For example, here we 'underlay' a <code>netscape:</code> built-in image, though it could have been any external image file:</p>
+<p>For example, here we 'underlay' a <code>netscape:</code> built-in image, though it could have been any external image file. The built-in image is first saved to a file, as current versions of ImageMagick do not allow a coder prefix such as <code>netscape:</code> inside a <code>-draw</code> argument:</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick script_k.gif -coalesce \
-            -draw 'image DstOver 0,0 0,0 "netscape:"' \
+<pre class="im-code"><code>magick netscape: netscape.gif
+magick script_k.gif -coalesce \
+            -draw 'image DstOver 0,0 0,0 "netscape.gif"' \
         -layers Optimize   script_k_netscape.gif</code></pre>
 </div>
 <figure class="im-output"><a href="script_k_netscape.gif"><img src="script_k_netscape.gif" width="53" height="54" alt="Example output: script_k_netscape.gif" loading="lazy"></a></figure>
@@ -440,8 +432,9 @@ repage_offset.gif[4] GIF 32x32 100x100+40+85 8-bit PseudoClass 4c 1.42KiB 0.000u
 <p>If you did want to create a larger canvas, you had to adjust the size and offsets of the animation appropriately to accommodate the background. For example using a <a href="#repage_relative">Relative Repage</a> of the animation before coalescing.</p>
 <div class="im-example">
 <div class="im-example-main">
-<pre class="im-code"><code>magick script_k.gif  -repage 100x100+20+20\!   -coalesce \
-            -draw 'image DstOver 0,0 0,0 "granite:"' \
+<pre class="im-code"><code>magick granite: granite.gif
+magick script_k.gif  -repage 100x100+20+20\!   -coalesce \
+            -draw 'image DstOver 0,0 0,0 "granite.gif"' \
         -layers Optimize   script_k_granite.gif</code></pre>
 </div>
 <figure class="im-output"><a href="script_k_granite.gif"><img src="script_k_granite.gif" width="100" height="100" alt="Example output: script_k_granite.gif" loading="lazy"></a></figure>
@@ -462,7 +455,7 @@ repage_offset.gif[4] GIF 32x32 100x100+40+85 8-bit PseudoClass 4c 1.42KiB 0.000u
 <p>That was until...</p>
 
 <h3 id="composite"><span id="shadow"></span>Layers Composition - alpha composition for image lists</h3>
-<p>With IM v6.3.3-7 the <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method, <code><strong>Composite</strong></code> was added allowing you compose two completely separate sets of images together. (For a short summary see <a href="../layers/#layer_composite">Layering Images, Layer Composite</a>)</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#layers">-layers</a></code> method, <code><strong>Composite</strong></code> allows you to compose two completely separate sets of images together. (For a short summary see <a href="../layers/#layer_composite">Layering Images, Layer Composite</a>)</p>
 <p>To do this on the command line, a special <code><a href="../files/#null">null:</a></code> marker image is needed to define where the first <em>destination</em> list of images ends and the overlaid <em>source</em> image list begins. But that is the only real complication of this method.</p>
 <p>So let's try it out by creating a set of shadows from set of images, then overlaying the original image over those shadow images:</p>
 <div class="im-example">
@@ -494,7 +487,7 @@ gif_anim_montage compose_shadow.gif compose_shadow_frames.gif</code></pre>
         -background black  -shadow 100x3+2+5 \
         -bordercolor Wheat -border 0 \
         null:    mpr:images    -layers Composite \
-        magick composite_shadow.gif</code></pre>
+        composite_shadow.gif</code></pre>
 </div>
 <figure class="im-output"><a href="composite_shadow.gif"><img src="composite_shadow.gif" alt="Example output: composite_shadow.gif" loading="lazy"></a></figure>
 </div>
@@ -506,13 +499,13 @@ gif_anim_montage compose_shadow.gif compose_shadow_frames.gif</code></pre>
 <div class="im-example-main">
 <pre class="im-code"><code>magick shadows_k.gif  null:  coalesced_k.gif  \
         -geometry +0-10 -gravity South  -layers Composite \
-        magick composite_south.gif</code></pre>
+        composite_south.gif</code></pre>
 </div>
 <figure class="im-output"><a href="composite_south.gif"><img src="composite_south.gif" alt="Example output: composite_south.gif" loading="lazy"></a></figure>
 </div>
 <p>The above also shows that just like normal two image <a href="../compose/#compose">Alpha Composition</a>, it is the destination image sequence that controls the final output image size, and any composition overlay will be clipped to the destination canvas image. As such you should ensure all the destination images are large enough to contain your final results.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>The resize capability of <code><a href="https://imagemagick.org/command-line-options/#geometry">-geometry</a></code> is not strictly part of the composite operation, it only resizes the last image of the current image sequence. As such it will not do what you expect if used with multi-image <a href="../#composite">Layers Composition</a>. See <a href="../resize/#geometry">Resize Geometry</a> for details.</p>
+<p>The resize capability of <code><a href="https://imagemagick.org/command-line-options/#geometry">-geometry</a></code> is not strictly part of the composite operation, it only resizes the last image of the current image sequence. As such it will not do what you expect if used with multi-image <a href="../layers/#layer_composite">Layers Composition</a>. See <a href="../resize/#geometry">Resize Geometry</a> for details.</p>
 </aside>
 <p>Basically Layers Composition is very much like normal composition.<br> Quite simple really. <em>Did I say simple?</em></p>
 <p><strong>Layers Composition details...</strong>...</p>
@@ -526,7 +519,7 @@ gif_anim_montage compose_shadow.gif compose_shadow_frames.gif</code></pre>
 <p>You do however still need to be careful with image lists you are overlaying.</p>
 <p>If for example if the <em>destination</em> list images are not large enough, or positioned incorrectly to contain the overlaid <em>source</em> image, the overlaid image will be clipped, or miss the destination image completely. For this reason it is a good idea to <a href="../anim_basics/#coalesce">Coalesce</a> the <em>destination</em> images to the full canvas size, before overlaying smaller <em>source</em> images. For example see <a href="#append">Side-by-Size Animation Append</a> examples below where canvas size needed to be expanded to provide space for the appended images.</p>
 <p>Also if the <em>source</em> image list is a GIF animation, then you may need to be sure that the sub-frames are clean of things like: <a href="../anim_opt/#compress_opt">Compression Optimizations</a>, and fancy <a href="../anim_opt/#frame_opt">Frame Optimizations</a>; or you may have problems. On the other hand a <a href="../anim_basics/#cleared">Cleared Frame Animation</a> or <a href="../anim_basics/#coalesced">Coalesced Animation</a> can be directly <code><a href="#composite">Composite</a></code> without any problems.</p>
-<p>Just remember that <a href="#composite">Layers Composition</a> does not understand any existing <a href="../anim_basics/#dispose">GIF Disposal Methods</a> that may be present in the images, though it preserves the <em>destination</em> GIF animation meta-data, such as: <a href="../anim_basics/#dispose">Dispose Method</a>, <a href="../anim_basics/#delay">Frame Delay</a>, and <a href="../anim_basics/#loop">Iteration Loop Limits</a>.</p>
+<p>Just remember that <a href="#composite">Layers Composition</a> does not understand any existing <a href="../anim_basics/#dispose">GIF Disposal Methods</a> that may be present in the images, though it preserves the <em>destination</em> GIF animation meta-data, such as: <a href="../anim_basics/#dispose">Dispose Method</a>, <a href="../anim_basics/#gif_anim">Frame Delay</a>, and <a href="../anim_basics/#loop">Iteration Loop Limits</a>.</p>
 <p>The one exception to this is given in a special case below.</p>
 
 <h3 id="composite_single">Single Image Composition - compose images with a single image</h3>
@@ -543,13 +536,13 @@ gif_anim_montage compose_shadow.gif compose_shadow_frames.gif</code></pre>
 <div class="im-example-main">
 <pre class="im-code"><code>magick -size 100x100 plasma:fractal null: \( script_k.gif -coalesce \) \
             -gravity Center   -layers Composite \
-        -layers Optimize   magick composite_background.gif</code></pre>
+        -layers Optimize   composite_background.gif</code></pre>
 </div>
 <figure class="im-output"><a href="composite_background.gif"><img src="composite_background.gif" width="100" height="100" alt="Example output: composite_background.gif" loading="lazy"></a></figure>
 </div>
 <p>As the background image is the <em>destination</em>, it defines the final size of the animation, but all the meta-data (delays, labels, comments, etc.) will come from the source image list. Normally that information comes from the destination image list. This is only time the source image provides the meta-data information during an image composition.</p>
 <p>Also note that as <a href="#composite">Layers Composition</a> understands <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code>, the image is properly centered, without you needing to do the calculations yourself. However if the source frames contained offsets, these will also be added to the gravity defined position, so that the relative position of all the sub-frames remains correct.</p>
-<p>Note that as the animation <code><a href="../images/script_k.gif">script_k.gif</a></code> is actually a type of <a href="../anim_basics/#overlay">Overlay Animation</a> there are alternative methods of adding a static background to the animation. See the section above on <a href="../anim_basics/#remove_transparency">Remove Transparency</a> for an example (onto a solid color, but can be any image).</p>
+<p>Note that as the animation <code><a href="../images/script_k.gif">script_k.gif</a></code> is actually a type of <a href="../anim_basics/#overlay">Overlay Animation</a> there are alternative methods of adding a static background to the animation. See the section above on <a href="../anim_mods/#remove_trans">Remove Transparency</a> for an example (onto a solid color, but can be any image).</p>
 <p>The same is true for the even simpler <a href="../anim_basics/#cleared">Cleared Frame Animation</a>. In that case you don't even need to <a href="../anim_basics/#coalesce">Coalesce</a> the animation first, but can directly compose it onto a background image. However you may need to <code><a href="https://imagemagick.org/command-line-options/#set">-set</a></code> the <code>dispose</code> method being used afterward or better still <a href="../anim_opt/#optimize">Optimize</a> the <a href="../anim_basics/#coalesced">Fully Coalesced Animation</a>.</p>
 <p>However any other type of optimized animation, will require that <code><a href="https://imagemagick.org/command-line-options/#coalesce">-coalesce</a></code> operation, and full composition with all the animation frames. As such it is probably better to use the above method, just to be sure all GIF animations are handled correctly.</p>
 
@@ -647,7 +640,7 @@ magick glitter_plasma.gif null: glitter_mask.gif -alpha off \
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick logo.gif -alpha set -fuzz 10% -fill none \
-        -draw 'matte 120,150 floodfill  matte 150,120 floodfill' \
+        -draw 'alpha 120,150 floodfill  alpha 150,120 floodfill' \
         null: \( glitter_blue.gif -virtual-pixel tile \
           -set option:distort:viewport 300x300 -distort SRT 0 \) \
         -compose DstOver -layers composite \
@@ -655,10 +648,10 @@ magick glitter_plasma.gif null: glitter_mask.gif -alpha off \
 </div>
 <figure class="im-output"><a href="logo_glitter_cloak.gif"><img src="logo_glitter_cloak.gif" width="180" height="180" alt="Example output: logo_glitter_cloak.gif" loading="lazy"></a></figure>
 </div>
-<p>The holes in the above were created using <a href="../draw/#matte">Matte Fill Draw primitives</a> to select an actual point and color from the image for the color replacement. This means I don't need to use such a high <a href="../color_basics/#fuzz">Fuzz Factor</a> as I did originally, as my comparison color came from the specific areas selected.</p>
+<p>The holes in the above were created using <a href="../draw/#alpha">Alpha Fill Draw primitives</a> to select an actual point and color from the image for the color replacement. This means I don't need to use such a high <a href="../color_basics/#fuzz">Fuzz Factor</a> as I did originally, as my comparison color came from the specific areas selected.</p>
 <p>Also I used a larger tiling 'viewport' so as to ensure I completely cover the image being tiled, without needing to know its exact dimensions.</p>
 <aside class="im-note im-note-tip" aria-label="Note">
-<p>The use of the <a href="../distorts/#distort">General Distortion Operator</a> and its special "<code>viewport</code>' option (added to IM 6.3.6-0), also gives you the opportunity to modify the distortion pattern in other special ways. Such as give it a 'perspective' look or rotate the pattern into a non-rectangular angles. Doing this can enhance the tiling so it does not have such a uniform look about it.</p>
+<p>The use of the <a href="../distorts/#distort">General Distortion Operator</a> and its special "<code>viewport</code>' option, also gives you the opportunity to modify the distortion pattern in other special ways. Such as give it a 'perspective' look or rotate the pattern into a non-rectangular angles. Doing this can enhance the tiling so it does not have such a uniform look about it.</p>
 <p>For some example see <a href="../distorts/#affine_tile">Affine Tiling</a>.</p>
 </aside>
 

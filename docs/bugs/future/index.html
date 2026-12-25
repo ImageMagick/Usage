@@ -3,21 +3,32 @@ title: "Future Development"
 description: "Known problems, planned enhancements, and suggested development within ImageMagick."
 parent_path: "/bugs/"
 ---
-<p>This page known problems in areas of IM currently under development, so are not true bugs, but works in progress. Also listed below are new enhancements and suggested development within ImageMagick itself.</p>
+<p>This page lists known problems, and suggested developments, within ImageMagick itself.</p>
+<aside class="im-note im-note-tip" aria-label="Note">
+<p>This is an archive of proposals, last revised in 2012, and mostly written for ImageMagick 6. ImageMagick 7 has since implemented a number of them:</p>
+<ul>
+<li>Options can be read from a file, using <a href="https://imagemagick.org/magick-script/"><code>magick -script</code></a>.</li>
+<li>Percent escapes, including FX expressions, work in most arguments.</li>
+<li>Gradients can use any angle or direction. See <a href="../../canvas/#gradient_controls">Gradient Controls</a>.</li>
+<li>The badly named <code>-radial-blur</code> is now <code><a href="https://imagemagick.org/command-line-options/#rotational-blur">-rotational-blur</a></code>.</li>
+<li>Trimming can be limited to specific edges, using the define <code>trim:edges</code>.</li>
+<li>Images use the sRGB colorspace by default, and the names <code>RGB</code> and <code>sRGB</code> have their proper meaning.</li>
+</ul>
+</aside>
 
 <h2 id="future-development-proposals">Future Development Proposals</h2>
 <p>This is a list of existing problems, and wants in ImageMagick. It is also a sort of un-official guide for things I may try to implement in IM.</p>
 <p>Anything listed here is open for review, comment or suggestion, but should be taken with a grain of salt as they may never actually be implemented, though the more comments people make on the <a href="https://magick.imagemagick.org/viewforum.php?f=1">ImageMagick Discussion Forum</a> and in emails to me, the more likely it will get implemented!</p>
 
 <h3 id="gradients">MVG expansion to allow full use of SVG gradients</h3>
-<p>SVG gradients which are overlaid as a 'fill tile', can be defined using multiple colors (not just two), linearly from one point to another (any angle), radially, or using path shapes. The how range is defined in the <a href="http://www.w3.org/TR/SVG/">SVG -- Scalable Vector Graphics</a> manual.</p>
+<p>SVG gradients which are overlaid as a 'fill tile', can be defined using multiple colors (not just two), linearly from one point to another (any angle), radially, or using path shapes. The full range is defined in the <a href="http://www.w3.org/TR/SVG/">SVG -- Scalable Vector Graphics</a> manual.</p>
 <p>Currently IM only supports vertical linear gradients across the whole canvas of the image.</p>
-<p>This lack is becoming important as just about every SVG image I have looked at relies of gradients of various forms for shading images. Without it the SVG image conversion are basically yuck!.</p>
+<p>This lack is becoming important as just about every SVG image I have looked at relies on gradients of various forms for shading images. Without it the SVG image conversion are basically yuck!.</p>
 <p>An expansion of the <code>gradient:</code> syntax to provide extra options would also be good. For example (possibility only)</p>
 <pre class="im-code"><code>gradient:'red=.1-green=.3-blue=.9, 1,1, 50,90'</code></pre>
-<p>These are suggestions for the future development for IM. They are currently not being developed but have been requested my myself and other users on the IM mail lists and web forum.</p>
+<p>These are suggestions for the future development for IM. They are currently not being developed but have been requested by myself and other users on the IM mail lists and web forum.</p>
 <p>Some of these may never be developed, others may not be provided until a new major version number release of IM. Some may appear next week!</p>
-<p>If you feel you can help, you can attempt to program these into IM and send the patches to Cristy. I am sure he wold welcome them.</p>
+<p>If you feel you can help, you can attempt to program these into IM and send the patches to Cristy. I am sure he would welcome them.</p>
 
 <h3 id="scripted-form-of-convert-command">Scripted form of Convert Command</h3>
 <p><strong>This is now being implemented in IMv7</strong><br> For details see <a href="../IMv7_Scripting.txt">IMv7_Scripting.txt</a>.</p>
@@ -135,7 +146,7 @@ unless HDRI is actually used.</code></pre>
 <p>The offset positions can be kept or junked as per crop.</p>
 <p>Two operators may be needed, -divide-vert and -divide-horiz. <br> e.g. divide-horizontally +{bw}+{nbw}</p>
 <p>Complementary operators such as -layers 'remove-blank' and -layers 'remove-null' may be needed to allow user to also delete 'blank' images if these are unwanted.</p>
-<p><strong>ADDUMDUM</strong> I wrote a script <a href="../../scripts/divide_vert">divide-vert</a> which does basically what I am suggesting gets built into IM.</p>
+<p><strong>Addendum:</strong> I wrote a script <a href="../../scripts/divide_vert">divide-vert</a> which does basically what I am suggesting gets built into IM.</p>
 <p>Another similar script is <a href="../../scripts/de-pixelate">de-pixelate</a> which removes 'doubled' rows and columns of pixels from an image.</p>
 <p>This really should be part of a larger compound operator for -segmentation</p>
 
@@ -146,8 +157,8 @@ unless HDRI is actually used.</code></pre>
 </ul>
 
 <h3 id="blur">Consolidation of Specialized Blur Options</h3>
-<p>Currently we have two specialised blur operations... <code><a href="https://imagemagick.org/command-line-options/#radial-blur">-radial-blur</a></code> and <code><a href="https://imagemagick.org/command-line-options/#motion-blur">-motion-blur</a></code> as generic blur operations.</p>
-<p>First of all <code><a href="https://imagemagick.org/command-line-options/#radial-blur">-radial-blur</a></code> is miss-named, as it is really a rotational blur. A radial blur would blur out from the center point of the image or region, not in a circle around that point.</p>
+<p>ImageMagick 6 had two specialised blur operations... <code><a href="https://imagemagick.org/command-line-options/#radial-blur">-radial-blur</a></code> and <code><a href="https://imagemagick.org/command-line-options/#motion-blur">-motion-blur</a></code> as generic blur operations.</p>
+<p>First of all <code><a href="https://imagemagick.org/command-line-options/#radial-blur">-radial-blur</a></code> was misnamed, as it is really a rotational blur. A radial blur would blur out from the center point of the image or region, not in a circle around that point.</p>
 <p>Secondly these specialised blurs are only the start of a whole set of blur type operations that should be made available. And implementing as a single option per blur type would produce far too many options. It needs to be consolidated before new types of blurs are introduced.</p>
 <p>I can see 7 types of special blurs:</p>
 <div class="table-responsive">
@@ -205,7 +216,7 @@ unless HDRI is actually used.</code></pre>
 <p>I do not want to separate these into separate settings as they are linked too closely to the specific operation being performed.</p>
 
 <h3 id="quality">Specify the exact "Quantum Range" for specific output formats</h3>
-<p>At this time depth is generally restricted to 8 or 16 depending on the compile time Q-level of your IM installation. That is, setting of <code>-depth 4</code> only results in 8 bit images, not 4 bit images. Of course that is only valid if the image format and IM even allows the use of 'depths' for that image format. These depth/quantium restriction is becoming a problem for many image formats such as NetPBM, TXT (IM pixel enumeration), BMP, TIFF... etc.</p>
+<p>At this time depth is generally restricted to 8 or 16 depending on the compile time Q-level of your IM installation. That is, setting of <code>-depth 4</code> only results in 8 bit images, not 4 bit images. Of course that is only valid if the image format and IM even allows the use of 'depths' for that image format. These depth/quantum restriction is becoming a problem for many image formats such as NetPBM, TXT (IM pixel enumeration), BMP, TIFF... etc.</p>
 <pre class="im-code"><code>magick -size 1x1000 gradient:  -define pbmplus:quantum=1000  t.pgm
 
  P2
@@ -222,7 +233,7 @@ unless HDRI is actually used.</code></pre>
 <p>Another possible layout method is 'lines', which appends images horizontally (with given spacings), with the appropriate vertical <code><a href="https://imagemagick.org/command-line-options/#gravity">-gravity</a></code> alignment, until <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> width, is reached. The line is then horizontally -gravity justified, and padded to the <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> width. When the height of all the lines exceeds an optionally given <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> height, a new 'page' image is started, but pages are not padded, which will allow vertical justification using <code><a href="https://imagemagick.org/command-line-options/#extent">-extent</a></code> using a different gravity setting.</p>
 <p>Similarly for a 'columns' layout method but vertically, down the 'page' images, being generated.</p>
 <p>The <code><a href="https://imagemagick.org/command-line-options/#append">+/-append</a></code> operator could be classed as a special type of layout method. One in which <code><a href="https://imagemagick.org/command-line-options/#size">-size</a></code> is not used.</p>
-<p>Other possible layout methods could include 'best fit into page' using various 2D 'napsack packing' algorithms, though that may mix up the order of the images so as to produce the smallest number of 'pages'.</p>
+<p>Other possible layout methods could include 'best fit into page' using various 2D 'knapsack packing' algorithms, though that may mix up the order of the images so as to produce the smallest number of 'pages'.</p>
 <p>See topic <a href="https://magick.imagemagick.org/viewforum.php?f=1&amp;t=21354">Re: Informal but coherent montage</a> for a 'randomized layout' idea.</p>
 <p>All methods however should record and keep track of the location each image ended up, for the purpose of 'HTML' image map generation, though it may be implemented as part of the image 'layering' rather than the specific layout method. Something that "montage" currently does but which goes wrong in its 'concatenate' mode.</p>
 <p>The above does <em>not</em> need to deal with frames, borders, captions, labels as these should be taken care of by pre-layout operations.</p>
@@ -253,10 +264,10 @@ unless HDRI is actually used.</code></pre>
 <p>Often it is impossible for a user to know how big a <code>magick montage</code> will be, and it has, many times, been suggested that some sort of output size control added.</p>
 <p>That is, specify a final size and geometry size, and let montage work out the tiling, (and perhaps geometry spacing) to produce however many pages are necessary. Of course if the width of the individual tiles (as determined by -geometry is more than the final output size, then all bets are off, and a warning probably should be issued.</p>
 <p>Or, specify the final size and number of tiles, then let montage work out the geometry needed. What algorithm should be used for figuring out tile size verses tile spacing is another matter, particularly when labels and framing also needs to taken into account.</p>
-<p>It may be that in both cases some extra boarder space will be required to 'pad out' the image to the exact image size requested, as a variable geometry or tile setting may not generate an exact fit.</p>
+<p>It may be that in both cases some extra border space will be required to 'pad out' the image to the exact image size requested, as a variable geometry or tile setting may not generate an exact fit.</p>
 <p>At the moment there is no defined method of setting a final output image size. Also what should <code>magick montage</code> do if all three (size, tile, geometry) is given.</p>
 <hr>
-<p>One suggestion is to allow the use of a '!' flag to <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> as meaning a 'fit to this size if possible' setting. Of course the -tile setting (and extra boarder space) would then be the variable part of the montage generator.</p>
+<p>One suggestion is to allow the use of a '!' flag to <code><a href="https://imagemagick.org/command-line-options/#tile">-tile</a></code> as meaning a 'fit to this size if possible' setting. Of course the -tile setting (and extra border space) would then be the variable part of the montage generator.</p>
 <p>For example, <code>-tile 800x600\!</code> would mean that montage will try to adjust the tile counts to form pages that fit into a final image of this size.</p>
 <p>OR: <code>-tile 800x\!</code> will only adjust the number of columns to fit into 800 pixels, in a single page of appropriate length.</p>
 <p>Some extra spacing may have to be added to the edges to handle any remaining space that can't be absorbed by the tile geometry size or spacing.</p>
@@ -343,7 +354,7 @@ white[4,4].red: u=1</samp></pre></div>
 <p>Named colors are actually defined as an SRGB color (it isn't actually an RGB!) and needs to be converted to the colorspace in which the color is being applied. This is closely related to the problem reported by the user!</p>
 <p>That is, when the color gets recorded for future use, the colorspace of that color should also be recorded so the color can be converted appropriately when applied to, or compared against, some specific image. That is, colors must be saved, not only with the 'values' but also the 'colorspace' of those values (unless undefined)</p>
 <p>This is also related to the fact that IM currently (IMv7 that is) stores image by default as RGB colorspace when it is in fact really SRGB colorspace. Most image formats should actually read/save images by default to SRGB, unless specifically declared otherwise. GIF images especially should only save and load as SRGB! While NetPBM/PbmPlus images are sometimes SRGB (real images) and sometimes RGB (mathematical images and gradients).</p>
-<p>Continuing this problem... is that -colorspace SRGB of an image (currently marked as RGB) actually converts from SRGB to linear RGB for processing (marked as SRGB internally). For example, the colorspace definitions of RGB and SRGB in IMv7 is reversed! This should not be changed in IMv7, as it too thoroughly embedded, but it should only be fixed in IMv7.</p>
+<p>Continuing this problem... is that -colorspace SRGB of an image (currently marked as RGB) actually converts from SRGB to linear RGB for processing (marked as SRGB internally). For example, the colorspace definitions of RGB and SRGB in IMv6 were reversed! This was fixed in later versions.</p>
 <p>The problem with this is that 'draw' functions is designed to do its anti-aliasing of lines and circles in linear RGB space. At least that is what my tests are showing! However images which are loaded are using SRGB colorspace. If you (correctly) convert images to linear RGB (using -colorspace SRGB) before drawing on them, then convert back before saving the draw anti-aliasing works perfectly, producing nice smooth edge results. See <a href="https://usage.imagemagick.org/draw/#colorspace">Drawing with Gamma and Colorspace Correction</a> for examples and details of this.</p>
 <p>However, as the 'SRGB named colors' are applied by draw without regard to colorspace, an image converted to linear RGB colorspace and drawn to will have the applied named colors become out 'wrong', when the drawn image gets converted back to SRGB (using -colorspace RGB) for saving!</p>
 <p>In IMv7 direct drawing with named colors works, but only because draw is drawing directly to an SRGB colorspace image, and thus getting incorrect anti-aliased results. Drawing correctly in linear RGB gets the anti-aliasing right but the colors wrong. A lose-lose situation at present.</p>
@@ -352,6 +363,6 @@ white[4,4].red: u=1</samp></pre></div>
 <h3 id="fill">Fill enlarges drawn areas by 1/2 pixel</h3>
 <p>Fill enlarges the fill area by 1/2 pixel. This is done to allow drawing of lines to work (or by default you never see any line drawn) but really it is wrong. It becomes a problem only when no stroke is used, and you want to 'join' adjacent polygonal areas.</p>
 <p>For examples see <a href="../../draw/#bounds">Draw Fill Bounds</a></p>
-<p>One solution is to have 'stoke' default to 'fill' when unset, and fill not 'enlarge' drawn areas. That way if you specific set stroke to 'none' areas will not become 'enlarged'. The problem is that at this time the stoke color cannot be 'unset', or fall back to 'fill'.</p>
+<p>One solution is to have 'stroke' default to 'fill' when unset, and fill not 'enlarge' drawn areas. That way if you specific set stroke to 'none' areas will not become 'enlarged'. The problem is that at this time the stroke color cannot be 'unset', or fall back to 'fill'.</p>
 <hr>
 <p>Created: 1 November 2005 <br> Updated: 28 August 2012 <br> Author: <a href="https://antofthy.gitlab.io/anthony.html">Anthony Thyssen</a>, &lt;Anthony.Thyssen@gmail.com&gt;<br> Examples Generated with: <img src="version.gif" alt="version image: version.gif" loading="lazy"><br> URL: <code>https://usage.imagemagick.org/bugs/future/</code></p>

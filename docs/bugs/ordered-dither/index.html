@@ -72,7 +72,7 @@ magick gradient.png   -ordered-dither h16x16o    od_h16x16o.gif</code></pre>
 <p>That is, a total of 13 different types of threshold maps. Internally the code was designed to allow simple addition of more such maps in the future, and the development of the use of XML data file to read in such maps in a later stage.</p>
 <p>Note the <code>checks</code> used to be called <code>2x1</code>, as a halftone 2x2 pattern, however it is more than that. It represents the most minimal dither pattern possible, for all ordered dither patterns, one that only adds a single dither pattern between any two colors.</p>
 <p>The <code>threshold</code> pattern is supplied as an equivalent to using an undithered <code><a href="https://imagemagick.org/command-line-options/#posterize">-posterize</a></code> operator, as well as a test map on the posterization aspects of the new <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> function. (See next section)</p>
-<p>As part of backward compatibility, all the old <code><em>{number}</em>x<em>{number}</em></code> arguments have been made aliases to the appropriate 'named' threshold map above. They are now depreciated, but will always remain.</p>
+<p>As part of backward compatibility, all the old <code><em>{number}</em>x<em>{number}</em></code> arguments have been made aliases to the appropriate 'named' threshold map above. They are now deprecated, but will always remain.</p>
 
 <h2 id="posterize">Posterized Ordered Dither Expansion</h2>
 <p>The above consolidation of <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> code and the addition of the extra threshold mappings was not the primary purpose of the re-development of the operator.</p>
@@ -80,7 +80,7 @@ magick gradient.png   -ordered-dither h16x16o    od_h16x16o.gif</code></pre>
 <p>WHY? Because then you can generate a more deterministic dithering of images than you can achieve with 'error correction dithering'. This is especially important for color reductions involving animations as you will not get problems from color differences between frames.</p>
 <p>The posterization level is added to <code><a href="https://imagemagick.org/command-line-options/#ordered-dither">-ordered-dither</a></code> argument using commas, making this addition backward compatible with previous usage of the operator.</p>
 <p>For example 'checks,6' will use a classic "web-safe" color map (see the "Netscape:" built-in), but add one extra pseudo-level of color dithering the 'checks' dither map between each level. In other words even though only 6 levels of color per channel is being used (producing 6^3 or 216 colors) the single dither pattern between levels increases the dither to and effective 11 levels (producing and effective 11^3 or 1331 colors).</p>
-<p>In this I plan to implement the extra levels with the following proprieties.</p>
+<p>In this I plan to implement the extra levels with the following properties.</p>
 <ul>
 <li>What channels are operated on is controlled by the "-channels" setting.</li>
 <li>A single number is for all channels. For example, '6' for the "web-safe colormap".</li>
@@ -131,7 +131,7 @@ magick logo.png   -ordered-dither o8x8,6   logo_o8x8_6.gif</code></pre>
 <h2 id="diy">DIY New Othered-Dither Replacement</h2>
 <p><em>This is provided as a reference to the source and prototyping of the new posterized form of ordered dither functionality that was shown above.</em></p>
 <p>As part of using ImageMagick for my own images, I wanted to be able to design and use my own ordered dither patterns. As such I figured out an equivalent ordered dither method using the extremely slow <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code> operator.</p>
-<p>For example (repeat of <a href="../../quantize/#diy_horizontal">DIY Horizontal Dither</a>)...</p>
+<p>For example (repeat of <a href="../../quantize/#diy_hlines">DIY Horizontal Dither</a>)...</p>
 <p>Here I created another set of dither pattern images, specifically to produce an interesting shadow shading effect.</p>
 <pre class="im-code"><code>montage dpat_hlines.gif   -filter box   -geometry 30x20+5+0 \
         -tile x1 -background none  -frame 3   dpat_hlines_images.gif
@@ -157,7 +157,7 @@ magick dpat_o2x2.gif  -delete 0 +append \
         -background none -crop 2x2 +repage -compose DstOver -flatten \
         +matte dmap_o2x2.png
 montage dmap_o2x2.png -filter box -geometry 30x30 -frame 3 dmap_o2x2_mag.png</code></pre>
-<figure class="im-figure"><a href="dpat_o2x2.gif"><img src="dpat_o2x2_images.gif" alt="Example output: dpat_o2x2_images.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="dmap_o2x2.png"><img src="dmap_o2x2_mag.png" alt="Example output: dmap_o2x2_mag.png" loading="lazy"></a></figure>
+<figure class="im-figure"><a href="dpat_o2x2_images.gif"><img src="dpat_o2x2_images.gif" alt="Example output: dpat_o2x2_images.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="dmap_o2x2.png"><img src="dmap_o2x2_mag.png" alt="Example output: dmap_o2x2_mag.png" loading="lazy"></a></figure>
 <p>Which can be applied using <code><a href="https://imagemagick.org/command-line-options/#fx">-fx</a></code>.</p>
 <p>Now we can dither our images using, just a single image, and a much simpler threshold comparison for each pixel rather than multiple images.</p>
 <pre class="im-code"><code>magick gradient:'[600x1]' -scale 600x24\! -negate \
@@ -179,7 +179,7 @@ montage dmap_o2x2.png -filter box -geometry 30x30 -frame 3 dmap_o2x2_mag.png</co
 magick gradient:'[600x1]' -scale 600x20\! -negate \
         dpat_o2x2x6.gif   -virtual-pixel tile  -fx 'u[floor(21*u)+1]' \
         dpat_o2x2x6_gradient.gif</code></pre>
-<figure class="im-figure"><a href="dpat_o2x2x6.gif"><img src="dpat_o2x2x6_images.gif" alt="Example output: dpat_o2x2x6_images.gif" loading="lazy"></a> <br><a href="dpat_o2x2x6_gradient.gif"><img src="dpat_o2x2x6_gradient.gif" alt="Example output: dpat_o2x2x6_gradient.gif" loading="lazy"></a></figure>
+<figure class="im-figure"><a href="dpat_o2x2x6_images.gif"><img src="dpat_o2x2x6_images.gif" alt="Example output: dpat_o2x2x6_images.gif" loading="lazy"></a> <br><a href="dpat_o2x2x6_gradient.gif"><img src="dpat_o2x2x6_gradient.gif" alt="Example output: dpat_o2x2x6_gradient.gif" loading="lazy"></a></figure>
 <p>And here I apply it to each color channel of IM logo test image.</p>
 <div class="im-example">
 <div class="im-example-main">

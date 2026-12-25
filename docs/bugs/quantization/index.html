@@ -39,7 +39,7 @@ magick gradient_color.png  +dither  -colors 9   color_9.png</code></pre>
 <h2 id="quantization-and-transparent-colors">Quantization and Transparent Colors</h2>
 <p><code><code><code><code> This is a continuation of the previous bug report on <a href="../fuzz_distance/">Fuzz Color Distance Bug</a> now (IM 6.6.8) fixed. but this time looking at quantization issues with transparency. </code></code></code></code></p>
 <p><code><code><code><code> In summery all fully-transparent colors should be classed as being equal, but also equi-distant from all fully-opaque colors. </code></code></code></code></p>
-<p><code><code><code><code> As a result color quantizatation should concern itself more with opaque colors it should still generate equal amounts of semi-transparent colors accross a range. </code></code></code></code></p>
+<p><code><code><code><code> As a result color quantization should concern itself more with opaque colors it should still generate equal amounts of semi-transparent colors across a range. </code></code></code></code></p>
 <p><code><code><code><code> In this example a linear greyscale and transparency gradient is generated, and then replaces 'similar colors' to full-transparency. </code></code></code></code></p>
 <pre class="im-code"><code>magick -size 100x100 gradient: \( +clone -rotate 90 \) +swap \
         -compose CopyOpacity -composite  gradient_trans.png
@@ -61,6 +61,6 @@ magick gradient_trans.png +dither -colors 16 trans_16.png</code></pre>
 </div>
 </div>
 </div>
-<p><code><code><code><code> The major problem with dithering involving semi-transparency is that color selection needs to actually prefer fully-opaque, and at least one fully-transparent color. Normal quantization however has a tendancy to generate almost-fully-transparent, and near-opaque colors, which is generally not acceptable in this type of image work. </code></code></code></code></p>
+<p><code><code><code><code> The major problem with dithering involving semi-transparency is that color selection needs to actually prefer fully-opaque, and at least one fully-transparent color. Normal quantization however has a tendency to generate almost-fully-transparent, and near-opaque colors, which is generally not acceptable in this type of image work. </code></code></code></code></p>
 <hr>
 <p><code><code><code><code>Created: 3 May 2011 <br> Updated: 3 May 2011 <br> Author: <a href="https://antofthy.gitlab.io/anthony.html">Anthony Thyssen</a>, &lt;Anthony.Thyssen@gmail.com&gt;<br> Examples Generated with: <img src="version.gif" alt="version image: version.gif" loading="lazy"><br> URL: <code>https://usage.imagemagick.org/bugs/quantization/</code></code></code></code></code></p>

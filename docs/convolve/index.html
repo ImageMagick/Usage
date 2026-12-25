@@ -51,7 +51,7 @@ Forming a output range from 0 to 3 (Sum 3)
   -convolve {<em>convolution_kernel</em>}
 </strong></code></pre>
 <aside class="im-note im-note-warning" aria-label="Version note">
-<p>Before IM v6.5.9 the older <code><a href="https://imagemagick.org/command-line-options/#convolve">-convolve</a></code> did not understand morphology kernel definitions. It would only accept the 'old style' of user defined kernels, consisting of just a string of comma separated values to produce to some odd-sized square kernel. It will now accept the 'new' style' convolution kernels definitions.</p>
+<p>The <code><a href="https://imagemagick.org/command-line-options/#convolve">-convolve</a></code> operator accepts any morphology kernel definition. It also understands the 'old style' of user defined kernel, which is just a string of comma separated values that form an odd-sized square kernel.</p>
 <p>However it is still restricted to 'odd sized' square kernels. And will remain that way until it starts to make use of the new 'morphology' convolution method.</p>
 </aside>
 <aside class="im-note im-note-expert" aria-label="Expert">
@@ -62,7 +62,7 @@ Forming a output range from 0 to 3 (Sum 3)
 <li>The old operator will always <a href="#kernel_scaling">Normalize Kernels</a> without any user control over kernel <a href="#kernel_scaling">Kernel Scaling</a> of the kernel. The new one does not automatically normalize, you need to request it. However most generated kernels are pre-normalized for you.</li>
 <li>You cannot use any form of <a href="#identity_addition">Blending with the Identity Kernel</a>, though output <a href="#bias">Output Bias</a> is performed as normal.</li>
 <li>It will however make use of fast 'GPU' code, if the host computer has such facilities. Morphology does not have this enabled yet.</li>
-<li>Currently other convolution related operators, such as <code><a href="https://imagemagick.org/command-line-options/#gaussian-blur">-gaussian_blur</a></code>, <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code>, <code><a href="https://imagemagick.org/command-line-options/#sharpen">-sharpen</a></code>, <code><a href="https://imagemagick.org/command-line-options/#unsharp">-unsharp</a></code>, use the old version of the operator.</li>
+<li>Currently other convolution related operators, such as <code><a href="https://imagemagick.org/command-line-options/#gaussian-blur">-gaussian_blur</a></code>, <code><a href="https://imagemagick.org/command-line-options/#blur">-blur</a></code>, <code><a href="https://imagemagick.org/command-line-options/#sharpen">-sharpen</a></code>, <code><a href="https://imagemagick.org/command-line-options/#unsharp">-unsharp</a></code>, use their own dedicated code.</li>
 <li>
 <p>By default the old command will only convolve against the color channels (as defined by the <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a></code> setting. If you convolve with a <code><a href="https://imagemagick.org/command-line-options/#channel">-channel</a> RGBA</code> setting it will also weigh the kernel values by the alpha channel to ensure correct blurring with regards to transparency.</p>
 <p>The Morphology <code>convolve</code> method will automatically handle transparency weighting of the color channels by default. That is image blurring using it will treat transparent colors as transparent, and thus avoid the <a href="../bugs/blur_trans/">Blur Transparency Bug</a>, by default.</p>
@@ -73,7 +73,7 @@ Forming a output range from 0 to 3 (Sum 3)
 <p>Eventually most of the above differences will change as it things merge with the newer morphology <code><a href="#convolve">Convolve</a></code> method.</p>
 </aside>
 <p>If you like to see some great examples of how <code><a href="#convolve">Convolve</a></code> actually does works, I recommend you also have a look at <a href="http://www.archive.org/details/Lectures_on_Image_Processing/EECE253_07_Convolution.pdf">EECE \ CS 253 Image Processing, Lecture 7, Spatial Convolution</a>.</p>
-<p>The <a href="http://en.wikipedia.org/wiki/Convolve">Wikipedia, Convolve</a> article has some nice 1-D animations of the convolution process.</p>
+<p>The <a href="https://en.wikipedia.org/wiki/Convolve">Wikipedia, Convolve</a> article has some nice 1-D animations of the convolution process.</p>
 
 <h3 id="kernel_scaling">Convolve Kernel Scaling</h3>
 <p>The above example works well for a mostly black image such as a single pixel, but if you were to apply this to a real image, you will have a problem:</p>
@@ -108,7 +108,7 @@ Forming a output range from 0 to 1.0001 (Sum 1.0001)
 <p>From this point on all convolution kernel images shown will always be adjusted so the maximum value is set to white, otherwise all you will generally see is a dark, and basically useless, 'Kernel Image'.</p>
 </aside>
 <p>Normalizing the kernel yourself is not pleasant, and as you saw it makes the resulting kernel definition a lot harder to understand. As such, alternative ways are provided.</p>
-<p>As of IM v6.5.9-2 the special expert option "<code><a href="https://imagemagick.org/command-line-options/#define">-define</a> convolve:scale={<em>kernel_scale</em>}</code>' allows you to specify a global scaling factor for the kernel, and thus adjust the brightness of the overall result.</p>
+<p>The special expert option "<code><a href="https://imagemagick.org/command-line-options/#define">-define</a> convolve:scale={<em>kernel_scale</em>}</code>' allows you to specify a global scaling factor for the kernel, and thus adjust the brightness of the overall result.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick face.png -define convolve:scale=0.33333 \
@@ -299,7 +299,7 @@ Forming a output range from 0 to 1.0001 (Sum 1.0001)
 <p>For example, here is a no-op <a href="#convolve">Convolution</a>:</p>
 <pre class="im-code"><code>magick face.png -morphology Convolve Unity face_unity.png</code></pre>
 <figure class="im-figure"><a href="../images/face.png"><img src="../images/face.png" width="80" height="80" alt="Example output: face.png" loading="lazy"></a> <span class="im-op">∗</span> <a href="kernel_unity.gif"><img src="kernel_unity.gif" alt="Example output: kernel_unity.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="face_unity.png"><img src="face_unity.png" width="80" height="80" alt="Example output: face_unity.png" loading="lazy"></a></figure>
-<p>As of IM v 6.6.9-4, the kernel can take a single argument, as a kernel specific scale argument. This allows you to use it to multiply the values of an image, such as make an image brighter or darker.</p>
+<p>The kernel can take a single argument, as a kernel specific scale argument. This allows you to use it to multiply the values of an image, such as make an image brighter or darker.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick face.png -morphology Convolve Unity:0.5 face_dimmed.png</code></pre>
@@ -314,14 +314,14 @@ Forming a output range from 0 to 1.0001 (Sum 1.0001)
 </CODE>-->
 <figure class="im-figure"><a href="kernel_shape.gif"><img src="kernel_shape.gif" alt="Example output: kernel_shape.gif" loading="lazy"></a></figure>
 <h4 id="mean">Mean or Average Filtering using Shape Kernels</h4>
-<p>While most convolution kernels defined below generally involve the use of a Gaussian Curve in some way, you can still use one of the previous <a href="../morphology/#shape_kernels">Morphology Shape Kernels</a> to simply average the pixels over a given (large) area. Of course you will need to <a href="#normalize">Normalize</a> the kernel so as to actually generate an average, rather than just a sum of the neighbourhood.</p>
+<p>While most convolution kernels defined below generally involve the use of a Gaussian Curve in some way, you can still use one of the previous <a href="../morphology/#kernel">Morphology Shape Kernels</a> to simply average the pixels over a given (large) area. Of course you will need to <a href="#normalize">Normalize</a> the kernel so as to actually generate an average, rather than just a sum of the neighbourhood.</p>
 <p>For example, here I use a smaller <code><a href="../morphology/#octagonal">Octagon</a></code> shaped kernel, to average all the pixel values found within a circular areas surrounding each pixel.</p>
 <pre class="im-code"><code>magick face.png -define convolve:scale=! \
        -morphology Convolve Octagon:2 face_mean.png</code></pre>
 <figure class="im-figure"><a href="../images/face.png"><img src="../images/face.png" width="80" height="80" alt="Example output: face.png" loading="lazy"></a> <span class="im-op">∗</span> <a href="kernel_shape.gif"><img src="kernel_shape.gif" alt="Example output: kernel_shape.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="face_mean.png"><img src="face_mean.png" width="80" height="80" alt="Example output: face_mean.png" loading="lazy"></a></figure>
 <p>The result is that the value of each pixel is spread out equally over all 25 pixels in the defined neighbourhood. That is, it is equivalent to a 'mean' or 'averaging' filter over the given shape.</p>
 <p>If you want to exclude the original pixel from that average, only using the surrounding pixels, then you can use a <code><a href="../morphology/#ring">Ring</a></code> kernel (supplying only one radii).</p>
-<p>The other <a href="#shape_kernels">Shape Kernels</a> can also be used in the same way to, say, average the pixel values over a <code><a href="../morphology/#diamond">Diamond</a></code>, <code><a href="../morphology/#square">Square</a></code> or large <code><a href="../morphology/#disk">Disk</a></code> shape and to whatever size you want.</p>
+<p>The other <a href="../morphology/#kernel">Shape Kernels</a> can also be used in the same way to, say, average the pixel values over a <code><a href="../morphology/#diamond">Diamond</a></code>, <code><a href="../morphology/#square">Square</a></code> or large <code><a href="../morphology/#disk">Disk</a></code> shape and to whatever size you want.</p>
 <p>However while a constant averaging over a shaped area does blur images, it has a tendency to produce unusual effects (specifically <a href="../filter/#aliasing">Aliasing Artifacts</a>) in the resulting image.</p>
 <p>More specifically, by using a 'flat' averaging kernel tends to convert sharp edges into a thicker linear slope with sudden change in the slope at the thickened edges</p>
 <p>The thickness of the result is kernel <code>radius*2-1</code>. How different edge angles effect the slope thickness and linearity of the slope depends on the shape of the 'flat' or averaging kernel.</p>
@@ -405,7 +405,7 @@ Forming a output range from 0 to 1 (Normalized)
 </div>
 <figure class="im-output"><a href="face_blur_vert.png"><img src="face_blur_vert.png" width="80" height="80" alt="Example output: face_blur_vert.png" loading="lazy"></a></figure>
 </div>
-<p>At this time only a 90 degree rotation is possible. This may change in a later version of ImageMagick.</p>
+<p>Only a 90 degree rotation is possible.</p>
 <p>The purpose of this kernel is actually to create a faster form of 2-dimensional image blurring that the <code><a href="#gaussian">Gaussian</a></code> kernel produces. See <a href="#gaussian_vs_blur">Gaussian vs Blur Kernels</a> below for details of how this is done.</p>
 <!--<CODE EXECUTE>
   kernel2image -10.1 -mn -n -ml "Comet:0x3"  "Comet:9x3"  kernel_comet.gif
@@ -435,7 +435,7 @@ Forming a output range from 0 to 1 (Normalized)
 <figure class="im-output"><a href="face_comet_vert.png"><img src="face_comet_vert.png" width="80" height="80" alt="Example output: face_comet_vert.png" loading="lazy"></a></figure>
 </div>
 <p>This kernel is actually the same kernel that is used by the specialized <a href="../blur/#motion-blur">Motion Blur</a> operator, though that operator also does some very fancy coordinate look-up handling to allow the blur to work at any angle. Though it does so poorly, producing 'clumps' of color at large angles, such as 45 degrees.</p>
-<p>Hopefully proper kernel rotation will be implemented to create better motion blur type effects at angles outside of 90 degree increments.</p>
+<p>For motion blurs at any other angle use <code><a href="https://imagemagick.org/command-line-options/#motion-blur">-motion-blur</a></code> instead.</p>
 <figure class="im-figure"><a href="kernel_blur_profile.gif"><img src="kernel_blur_profile.gif" alt="Example output: kernel_blur_profile.gif" loading="lazy"></a></figure>
 
 <h3 id="gaussian_vs_blur">Gaussian vs Blur Kernels</h3>
@@ -504,7 +504,7 @@ magick face.png face_strong_blur.png \
 </aside>
 
 <h3 id="unsharpen">'Un-sharpen' Images using Blurs (subtracting from the original image)</h3>
-<p>By taking this blending of kernels further, so that you start to use a negative scaling, you can subtract the blurring effects from the original image. The result is a technique called 'unsharp'. See <a href="http://en.wikipedia.org/wiki/Unsharp_mask">Unsharp, Wikipedia</a> for how it came to get such an unfortunate name.</p>
+<p>By taking this blending of kernels further, so that you start to use a negative scaling, you can subtract the blurring effects from the original image. The result is a technique called 'unsharp'. See <a href="https://en.wikipedia.org/wiki/Unsharp_mask">Unsharp, Wikipedia</a> for how it came to get such an unfortunate name.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick face.png -define convolve:scale=-100,200% \
@@ -598,7 +598,7 @@ magick shapes.gif -define convolve:scale='!' \
 <p>And here is its effect. showing how it highlights the edges of the image.</p>
 <pre class="im-code"><code>magick face.png -bias 50% -morphology Convolve LoG:0x2 face_log.png</code></pre>
 <figure class="im-figure"><a href="../images/face.png"><img src="../images/face.png" width="80" height="80" alt="Example output: face.png" loading="lazy"></a> <span class="im-op">∗</span> <a href="kernel_log.gif"><img src="kernel_log.gif" alt="Example output: kernel_log.gif" loading="lazy"></a> <span class="im-op">→</span> <a href="face_log.png"><img src="face_log.png" width="80" height="80" alt="Example output: face_log.png" loading="lazy"></a></figure>
-<p>A Laplacian kernel is direction-less, but produces both a positive and negative ridge of values on either size of an edge. To locate the edge you would look for the points of zero-crossing, between the positive and negative ridges, a technique known as <a href="http://en.wikipedia.org/wiki/Marr-Hildreth_algorithm">Marr and Hildreth Edge Detection</a>.</p>
+<p>A Laplacian kernel is direction-less, but produces both a positive and negative ridge of values on either size of an edge. To locate the edge you would look for the points of zero-crossing, between the positive and negative ridges, a technique known as <a href="https://en.wikipedia.org/wiki/Marr-Hildreth_algorithm">Marr and Hildreth Edge Detection</a>.</p>
 <p>This kernel is also ideal for <a href="../blur/#sharpen">Sharpening Images</a>.</p>
 <!--<CODE EXECUTE>
   kernel2image -8.1 -mn -n -ml "DoG:0,1.8,2.4" "DoG:5,1.8,2.4" kernel_dog.gif
@@ -612,7 +612,7 @@ magick shapes.gif -define convolve:scale='!' \
 <p>The result is that a <code><a href="#dog">DoG</a></code> is much more easily generated in hardware, than a <code><a href="#log">LoG</a></code> kernel.</p>
 <p>For example, here I have placed the <a href="../morphology/#kernel2image">Kernel Images</a> of a <code><a href="#log">LoG</a></code>, and a <code><a href="#dog">DoG</a></code> kernel side-by-side for comparison.</p>
 <figure class="im-figure"><a href="kernel_dog.gif"><img src="kernel_dog.gif" alt="Example output: kernel_dog.gif" loading="lazy"></a> <a href="kernel_log.gif"><img src="kernel_log.gif" alt="Example output: kernel_log.gif" loading="lazy"></a></figure>
-<p>If you look on the <a href="http://en.wikipedia.org/wiki/Difference_of_Gaussians">Difference of Gaussian, Wikipedia</a> web page you will see some graphs where they also compare the profile of a <code><a href="#log">LoG</a></code> (or "Mexican Hat"), with a <code><a href="#dog">DoG</a></code>, showing the very slight difference between matching curves.</p>
+<p>If you look on the <a href="https://en.wikipedia.org/wiki/Difference_of_Gaussians">Difference of Gaussian, Wikipedia</a> web page you will see some graphs where they also compare the profile of a <code><a href="#log">LoG</a></code> (or "Mexican Hat"), with a <code><a href="#dog">DoG</a></code>, showing the very slight difference between matching curves.</p>
 <p><em>More information wanted on how to map a sigma of a LoG to generate a near equivalent 'DoG'. If you know please Mail Me at the address in the footer.</em></p>
 <p>The applied results are also the very similar.</p>
 <div class="im-example">
@@ -655,7 +655,7 @@ Forming a output range from -1 to 1 (Zero-Summing)
        -compose Mathematics -define compose:args=0,-4,4,0.5 -composite \
        face_diff_of_blurs.png</code></pre>
 </div>
-<figure class="im-output"><a href="face_diff_blurs.png"><img src="face_diff_of_blurs.png" width="80" height="80" alt="Example output: face_diff_of_blurs.png" loading="lazy"></a></figure>
+<figure class="im-output"><a href="face_diff_of_blurs.png"><img src="face_diff_of_blurs.png" width="80" height="80" alt="Example output: face_diff_of_blurs.png" loading="lazy"></a></figure>
 </div>
 <p>The above uses the special <a href="../compose/#mathematics">Mathematics Composition Method</a> to avoid problems with 'clipping' during the subtraction of the images in a non-<a href="../basics/#hdri">HDRI</a> version of IM. For more details see <a href="../transform/#math_addition">Adding Biased Gradients</a>.</p>
 <p>The only other factor is the use of a larger scaling factor during the subtraction (the two <code>4</code>s in the <a href="../compose/#mathematics">Mathematics Compose</a> argument). This is because subtracting two normalized blurs, does not produce the same (increased) magnitude of results that you from normalizing the two subtracted Gaussian curves together in a <code><a href="#dog">DoG</a></code> kernel.</p>
@@ -669,7 +669,7 @@ Forming a output range from -1 to 1 (Zero-Summing)
 <p>Note that not all '<em>type</em>' numbers have been defined, leaving spaces for more discrete kernels to be defined in the future. The numbers used were selected to better match the kernel defined by that number.</p>
 <h4 id="laplacian_0"><code>Laplacian:0</code> (default)</h4>
 <p>The 8 neighbour Laplacian. Probably the most common discrete Laplacian edge detection kernel.</p>
-<p>Here I use <a href="../morphology/#showkernel">Show Kernel</a> to extract the 'discrete' and 'unnormalized' kernel, before showing you the result of the normalized kernel with a <a href="#kernel_bias">Output Bias</a>.</p>
+<p>Here I use <a href="../morphology/#showkernel">Show Kernel</a> to extract the 'discrete' and 'unnormalized' kernel, before showing you the result of the normalized kernel with a <a href="#bias">Output Bias</a>.</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick xc: -define morphology:showKernel=1 -precision 2 \
@@ -684,7 +684,7 @@ Forming a output range from -8 to 8 (Zero-Summing)
  0:    -1    -1    -1
  1:    -1     8    -1
  2:    -1    -1    -1</samp></pre></div>
-<p>Sometimes a Laplacian, whether it is a discrete Laplacian, as in the last example, or a generated <code><a href="#log">LoG</a></code> or <code><a href="#dog">DoG</a></code> produces a result that is more complex than is desired. In such cases, generating an unbiased image, (without any <a href="#kernel_bias">Output Bias</a>) will work better.</p>
+<p>Sometimes a Laplacian, whether it is a discrete Laplacian, as in the last example, or a generated <code><a href="#log">LoG</a></code> or <code><a href="#dog">DoG</a></code> produces a result that is more complex than is desired. In such cases, generating an unbiased image, (without any <a href="#bias">Output Bias</a>) will work better.</p>
 <p>So let's repeat the above without a bias, so as to only keep the brighter 'positive' edges.</p>
 <div class="im-example">
 <div class="im-example-main">
@@ -898,7 +898,7 @@ Forming a output range from -1.8e+02 to 1.8e+02 (Zero-Summing)
 <p>Like the above, these kernels look for slopes in the color intensity of the image, but rather than any slope, these look for slopes in a specific direction. Mathematically this is known as a 'derivative' which is really just fancy way of saying 'slope'.</p>
 <p>But knowing slope information for different directions can also be useful as a means from which you can determine the angle or 'compass' direction of the slope or image edge. That is, the 2-dimensional direction of the slope in an image at some particular point.</p>
 <p>Slopes are also used in image processing techniques known as 'embossing' and 'shading' of images.</p>
-<p>At this time no 'generated' kernels are available, only 'named' pre-defined kernels, such as <a href="#sobel">Sobel</a> and <a href="#roberts">Roberts</a>. However I am certain that the embossing and shading kernel generation functions will be moved into the morphology/convolution kernel set, at some point in the future.</p>
+<p>No 'generated' kernels are available, only 'named' pre-defined kernels, such as <a href="#sobel">Sobel</a> and <a href="#roberts">Roberts</a>.</p>
 <p>So let's have a look at some of the 'named' directional kernels.</p>
 
 <h3 id="directional_kernels">Directional Kernels</h3>
@@ -986,7 +986,7 @@ magick slope_both.gif -define convolve:scale='50%!' -bias 50% \
 <figure class="im-output"><a href="face_sobel_maximum_3.png"><img src="face_sobel_maximum_3.png" width="80" height="80" alt="Example output: face_sobel_maximum_3.png" loading="lazy"></a></figure>
 </div>
 <p>This is typically good enough for most purposes.</p>
-<p>A more exact magnitude of all the slopes can be extracted by doing a vector addition of the two X and Y derivatives (as per <a href="http://en.wikipedia.org/wiki/Pythagorean_theorem">Pythagorean Theorem</a>).</p>
+<p>A more exact magnitude of all the slopes can be extracted by doing a vector addition of the two X and Y derivatives (as per <a href="https://en.wikipedia.org/wiki/Pythagorean_theorem">Pythagorean Theorem</a>).</p>
 <div class="im-example">
 <div class="im-example-main">
 <pre class="im-code"><code>magick face.png -define convolve:scale='50%!' -bias 50% \
@@ -1250,8 +1250,8 @@ let me know, so I can include it here for others to use.</code></pre>
 <p>As you can see <code><a href="#correlate">Correlate</a></code> also expanded the single pixel, to form a 'L' shape but it was a 'rotated' 'L' shape.</p>
 <p>This is essentially the only difference between these two methods. The <code><a href="#correlate">Correlate</a></code> method applies the kernel 'AS IS' which results in the single pixel expanding into a 'rotated' form. On the other hand <code><a href="#convolve">Convolve</a></code> actually uses an 180 degree 'rotated' form of the kernel so that each pixel gets expanded into the same non-rotated shape.</p>
 <p>If you like to see some great examples of how <code><a href="#convolve">Convolve</a></code> actually does work, I recommend you also have a look at <a href="http://www.archive.org/2/items/Lectures_on_Image_Processing/EECE253_07_Convolution.pdf">EECE \ CS 253 Image Processing, Lecture 7, Spatial Convolution</a>. The diagram on page 22, where it actually applies the 'reflected' kernel to a single pixel, just as I did above.</p>
-<p>This rotation difference may not seem like much, but it means that in terms of the mathematics, a convolve operation (represented by an asterisk (<code>*</code>) symbol) is <a href="http://en.wikipedia.org/wiki/Commutativity">Commutative</a> in that if both kernel and image were treated as just an array of values (or two images), then <code>F * G == G * F</code>. It also means convolve is <a href="http://en.wikipedia.org/wiki/Associativity">Associtive</a> in that <code>( F * G ) * H == F * ( G * H )</code>. See <a href="http://en.wikipedia.org/wiki/Convolve#Properties">Convolution Properties, Wikipedia</a> for more information on this.</p>
-<p>The <code><a href="#correlate">Correlate</a></code> operation is neither <a href="http://en.wikipedia.org/wiki/Commutativity">Commutative</a> or <a href="http://en.wikipedia.org/wiki/Associativity">Associtive</a>. Even though it is closely related (by rotation of the kernel). Basically <code><a href="#convolve">Convolve</a></code> acts more like a mathematical 'multiply', while <code><a href="#correlate">Correlate</a></code> does not.</p>
+<p>This rotation difference may not seem like much, but it means that in terms of the mathematics, a convolve operation (represented by an asterisk (<code>*</code>) symbol) is <a href="https://en.wikipedia.org/wiki/Commutativity">Commutative</a> in that if both kernel and image were treated as just an array of values (or two images), then <code>F * G == G * F</code>. It also means convolve is <a href="https://en.wikipedia.org/wiki/Associativity">Associative</a> in that <code>( F * G ) * H == F * ( G * H )</code>. See <a href="https://en.wikipedia.org/wiki/Convolve#Properties">Convolution Properties, Wikipedia</a> for more information on this.</p>
+<p>The <code><a href="#correlate">Correlate</a></code> operation is neither <a href="https://en.wikipedia.org/wiki/Commutativity">Commutative</a> or <a href="https://en.wikipedia.org/wiki/Associativity">Associative</a>. Even though it is closely related (by rotation of the kernel). Basically <code><a href="#convolve">Convolve</a></code> acts more like a mathematical 'multiply', while <code><a href="#correlate">Correlate</a></code> does not.</p>
 <p>The exception to all this fuss, is when the kernel being used is, identical when rotated 180 degrees. That is, the kernel is symmetrical about the 'origin'. In that special case both operations generate equivalent results.</p>
 <p>What confuses people, is that most of the kernels that are used for convolution, such as Gaussian Blurs, Laplacian, and so on are symmetrical, in which case it does not really matter whether you are in fact doing a convolution, or a correlation. So people get relaxed and fuzzy on the meanings.</p>
 <p>It is only when they are not symmetrical, as in the case of <a href="#correlate_search">Shape Searching</a> (see next), or with directional kernels such as <a href="#sobel">Sobel</a>, that the difference really becomes important.</p>
@@ -1269,7 +1269,7 @@ let me know, so I can include it here for others to use.</code></pre>
   magick convolve_shape.gif -scale 800% convolve_shape_mag.gif
   magick correlate.gif -scale 800% correlate_mag.gif
 </CODE>-->
-<p>Note that I used IM's <a href="#convolve_normalize">Kernel Normalization</a> to prevent the final results becoming too bright, and swamping the 'peak' in a sea of white points.</p>
+<p>Note that I used IM's <a href="#normalize">Kernel Normalization</a> to prevent the final results becoming too bright, and swamping the 'peak' in a sea of white points.</p>
 <p>As you can see the <code><a href="#correlate">Correlate</a></code> method produced a maximum brightness at the point where the kernel 'origin' exactly matches the same shape in the image. But it also produces less bright results where you only get a partial match of the shape. The more of the shape that matched, the brighter the pixel becomes.</p>
 <p>I would warn you however that while <code><a href="#correlate">Correlate</a></code> succeeded in this case, it is not really a great way of doing so. For example, it can generate a very large number of false matches in areas of very high brightness.</p>
 <p>This problem can be mitigated by using negative values for areas that should match the dark background of the image instead. That is, areas that do not match the background should make the resulting pixel less bright.</p>
@@ -1324,7 +1324,7 @@ let me know, so I can include it here for others to use.</code></pre>
 <p>You may like to look at the 'peak finding' section of <a href="../compare/#sub-image">Compare and Sub-Image Searching</a>. But also look at Fred Weinhaus's script <code><a href="http://www.fmwconcepts.com/imagemagick/maxima/">maxima</a></code>.</p>
 <p><em>FUTURE: Normalized Cross Correlation with the Fast Fourier Transform, for generating very fast image Correlations with very large images (both source image and sub-image).</em></p>
 
-<h3 id="correlate_vs_hitandmiss">Correlation vs HitAnd Miss Morphology</h3>
+<h3 id="correlate_vs_hitandmiss">Correlation vs Hit-And-Miss Morphology</h3>
 <p>If you compare the kernel image as I represented it to kernels that are used by the <a href="../morphology/#hitmiss">Hit-And-Miss Morphology Method</a>, you will find they actually represent the same thing.</p>
 <div class="table-responsive">
 <table class="im-table">
@@ -1400,7 +1400,7 @@ let me know, so I can include it here for others to use.</code></pre>
 <p>Of course we could have used the original image as a mask to remove the uninteresting pixels too.</p>
 
 <h3 id="life">The Game of Life</h3>
-<p>In 1970 a British mathematician, John Horton Conway, publish in Scientific American, a special simulation which became very popular. It is now known as <a href="http://en.wikipedia.org/wiki/Conway&#x27;s_Game_of_Life">Conway's Game of Life</a>.</p>
+<p>In 1970 a British mathematician, John Horton Conway, publish in Scientific American, a special simulation which became very popular. It is now known as <a href="https://en.wikipedia.org/wiki/Conway&#x27;s_Game_of_Life">Conway's Game of Life</a>.</p>
 <p>It was based on a grid of points where each point was either 'alive', or 'dead'. What 'cells' were then classed as being 'alive' or 'dead' in the next 'generation' depended of a set of very simple rules purely based on the number living neighbouring cells around them.</p>
 <ul>
 <li>The neighbourhood is the 8 pixels surrounding each 'cell'.</li>
@@ -1409,7 +1409,7 @@ let me know, so I can include it here for others to use.</code></pre>
 <li>Otherwise the cell becomes or remains 'dead'.</li>
 </ul>
 <p>The results of these rules on binary patterns was remarkable, in that you get clusters of 'cells' that seem to expand, and shrink, oscillate, or even move slowly across the grid. It became a major point of theoretical research, to see if you could even generate 'DNA' style replication of larger 'life patterns. Aside: It seems it was possible but it was so fragile as to be impractical, which makes current DNA life so much more remarkable.</p>
-<p>It also sparked major interest in the study and implementation of other forms of <a href="http://en.wikipedia.org/wiki/Cellular_automaton">Cellular Automation</a>, as a method of generating and studying large effects using very simple rules at very small scales. Much like what happens in chemistry at the atomic and molecular level, but with greater complexity.</p>
+<p>It also sparked major interest in the study and implementation of other forms of <a href="https://en.wikipedia.org/wiki/Cellular_automaton">Cellular Automation</a>, as a method of generating and studying large effects using very simple rules at very small scales. Much like what happens in chemistry at the atomic and molecular level, but with greater complexity.</p>
 <p>So let's implement 'Life' using ImageMagick.</p>
 <p>First to make things easy we will make 'live' cells white, and 'dead' cells black. That way we are only counting 'white' pixels, surrounding each cell, in a 8 pixel neighbourhood. However we could also implemented with black and white swapped, though it would be harder to follow how it is done.</p>
 <p>However the rules has a strong dependency on if the central cell is alive or dead. So we need to separate the neighbourhood counts for a 'dead' cell from those of a 'live' cell. That can be simply done by giving the central cell a larger value than the sum of all its neighbours. A value of '10' is good for this. It is a nice round number that is larger than the maximum neighbourhood count of 8.</p>
@@ -1460,7 +1460,7 @@ magick life_gen_003.gif -define convolve:scale=0.05 \
 </CODE> -->
 <p>Remember the above images have been enlarged, to see the original 'tiny' image generated click the enlarged image.</p>
 <p>As you can see the 'Life' patterns behave as they should (if you are familiar with the patterns). The 'blinker' in the top left corner flips back and forth, while the 'glider' in the bottom moved 1 diagonal step toward it, over the 4 'generations' we iterated the life rules.</p>
-<p><a href="../images/glider_gun.gif"><img src="../images/glider_gun.gif" width="50" height="36" alt="Example output: glider_gun.gif" loading="lazy"></a> And here is a larger example known as <a href="http://en.wikipedia.org/wiki/Gun_%28cellular_automaton%29">Gosper's Glider Gun</a>, where I generate an animation of 60 frames from a special life pattern. The actual size of the image being used is shown to the right, but I scale the resulting animation for better viewing.</p>
+<p><a href="../images/glider_gun.gif"><img src="../images/glider_gun.gif" width="50" height="36" alt="Example output: glider_gun.gif" loading="lazy"></a> And here is a larger example known as <a href="https://en.wikipedia.org/wiki/Gun_%28cellular_automaton%29">Gosper's Glider Gun</a>, where I generate an animation of 60 frames from a special life pattern. The actual size of the image being used is shown to the right, but I scale the resulting animation for better viewing.</p>
 <pre class="im-code"><code>magick glider_gun.gif life_pattern.gif
 for i in `seq 59`; do
   magick life_pattern.gif -define convolve:scale=0.05 \
